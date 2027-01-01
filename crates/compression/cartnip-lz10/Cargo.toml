@@ -1,0 +1,16 @@
+[package]
+name = "cartnip-lz10"
+description = "LZ10 (LZ77 type 0x10) decompression for GBA, DS and 3DS"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+cartnip-core.workspace = true
+cartnip-cx-common.workspace = true
