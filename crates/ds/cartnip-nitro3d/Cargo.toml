@@ -1,0 +1,15 @@
+[package]
+name = "cartnip-nitro3d"
+description = "The container and dictionaries shared by DS 3D files"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+cartnip-core.workspace = true
