@@ -36,6 +36,13 @@ name = "cartnip-core"
 version = "0.1.0"
 
 [[package]]
+name = "cartnip-ctr-romfs"
+version = "0.1.0"
+dependencies = [
+ "cartnip-core",
+]
+
+[[package]]
 name = "cartnip-cx"
 version = "0.1.0"
 dependencies = [
