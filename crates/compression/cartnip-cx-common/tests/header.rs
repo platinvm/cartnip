@@ -52,8 +52,18 @@ fn every_type_byte_and_short_input() {
         assert!(header(&data[..end]).is_err());
     }
     assert_eq!(header(&data[..4]), Ok((Scheme::Rle, 5, 4)));
-    // A zero size with no room for an extended one is an empty output.
+    // A zero size with no room for an extended one is an empty output, except for LZ11: nlzss11
+    // 1.10 refuses b"\x11\0\0\0" and the same with one or two more bytes, and ndspy 4.2.0
+    // reads b"\x10\0\0\0" as empty.
     assert_eq!(header(&[0x24, 0, 0, 0]), Ok((Scheme::Huffman4, 0, 4)));
+    assert_eq!(header(&[0x10, 0, 0, 0, 1, 2, 3]), Ok((Scheme::Lz10, 0, 4)));
+    for end in 4..8 {
+        assert!(header(&[0x11, 0, 0, 0, 0, 0, 0, 0][..end]).is_err());
+    }
+    assert_eq!(
+        header(&[0x11, 0, 0, 0, 0, 0, 0, 0]),
+        Ok((Scheme::Lz11, 0, 8))
+    );
     assert_eq!(
         header(&[0x28, 0, 0, 0, 7, 0, 0, 0]),
         Ok((Scheme::Huffman8, 7, 8))

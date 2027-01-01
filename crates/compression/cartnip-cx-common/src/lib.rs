@@ -12,7 +12,8 @@
 //! Not checked: the extended size for schemes other than LZ11 (no independent writer was found; the
 //! BIOS itself only has the short size), and any real game file. A header with size 0 followed by
 //! at least four more bytes is read as an extended size, so an empty block that is followed by
-//! other data is misread.
+//! other data is misread. For LZ11 a size of 0 without the extended size is an error, as in
+//! nlzss11; for the other schemes it is an empty block, as in ndspy.
 #![no_std]
 
 extern crate alloc;
@@ -69,6 +70,9 @@ pub fn header(data: &[u8]) -> Result<(Scheme, usize, usize)> {
     // Outputs of 16 MiB and more store zero here and a 32-bit size after it.
     match data.get(4..8) {
         Some(ext) => Ok((scheme, le::u32(ext, 0) as usize, 8)),
+        // nlzss11 refuses this for LZ11, where a zero size always has an extended size after it.
+        None if scheme == Scheme::Lz11 => Err(Error::Invalid("compressed data is too short")),
+        // ndspy reads it as an empty LZ10 block.
         None => Ok((scheme, 0, 4)),
     }
 }
