@@ -1,0 +1,9 @@
+two 2 16 16 1 many_pl
+sixteen 3 16 16 0 many_pl
+many 4 16 16 1 many_pl
+glass.1 1 16 16 0 glass
+smoke 6 16 16 0 many_pl
+photo 7 16 16 0 -
+packed 5 16 8 0 many_pl
+palette many_pl
+palette glass
