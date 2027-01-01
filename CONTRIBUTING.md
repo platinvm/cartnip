@@ -31,6 +31,18 @@ starting at 0.1.0. A pull request that changes a crate also updates both:
 
 Crates that expose types of a crate with a breaking change need a breaking version too.
 
+## What GitHub enforces
+
+`main` only changes through a pull request, for everyone, administrators included. It cannot be
+force-pushed or deleted. The `rules` check must pass on top of the latest `main`:
+
+- every changed crate has a higher version, or 0.1.0 if it is new, and a changelog section for it;
+- the description says how the change was verified;
+- formatting, lints and tests pass.
+
+The check cannot tell whether the evidence is true, or whether a change is breaking. That is what the
+review is for. To run the first part locally: `python3 tools/check_rules.py origin/main`.
+
 ## Commit messages
 
 `feat(lz10): ...`, `fix(lz10): ...`, or `test`, `docs` and `chore` for the rest. Add `!` for a breaking
