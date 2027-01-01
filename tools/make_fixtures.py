@@ -290,10 +290,10 @@ assert ndspy.narc.NARC(narc).files == narc_files
 save("nitro.files", b"".join(pack("<I", len(f)) + f for f in narc_files))
 
 
-# --- DS graphics: NCLR, NCGR ---------------------------------------------------------------------
+# --- DS graphics: NCLR, NCGR, NSCR ---------------------------------------------------------------
 # Our own code writes the headers, because ndspy has no reader or writer for these files. What
-# ndspy decides is the content: the colours (`unpack255`) and the tile pixels (`loadImageTiles`, the
-# `tiles*.indices` above).
+# ndspy decides is the content: the colours (`unpack255`), the tile pixels (`loadImageTiles`, the
+# `tiles*.indices` above) and the map entries (`TilemapTile`, the `map.fields` above).
 def nitro(magic, *sections):
     body = b"".join(tag + pack("<I", len(d) + 8) + d for tag, d in sections)
     return magic + pack("<HHIHH", 0xFEFF, 0x100, 16 + len(body), 16, len(sections)) + body
@@ -313,6 +313,9 @@ for name, code, width in (("4", 3, 4), ("8", 4, 3)):
     raw = (OUT / f"tiles{name}.bin").read_bytes()
     head = pack("<HHIIIII", 12 // width, width, code, 0, 0, len(raw), 0x18)
     save(f"sprite{name}.ncgr", nitro(b"RGCN", (b"RAHC", head + raw)))
+
+map_raw = (OUT / "map.bin").read_bytes()
+save("sprite.nscr", nitro(b"RCSN", (b"NRCS", pack("<HHHHI", 256, 256, 0, 0, len(map_raw)) + map_raw)))
 
 
 # --- GBA -----------------------------------------------------------------------------------------
