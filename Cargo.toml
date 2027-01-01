@@ -1,7 +1,6 @@
 [workspace]
 resolver = "2"
 members = [
-    "crates/cartnip",
     "crates/archive/*",
     "crates/audio/*",
     "crates/base/*",

@@ -32,7 +32,7 @@ use cartnip::{
 
 macro_rules! data {
     ($name:literal) => {
-        include_bytes!(concat!("../../../testdata/", $name)).as_slice()
+        include_bytes!(concat!("../../../../testdata/", $name)).as_slice()
     };
 }
 
@@ -62,7 +62,7 @@ fn icon_and_titles() {
         assert_eq!(icon, data!("test.smdh"));
         let smdh = icon.as_smdh().unwrap();
         let title = smdh.title(Language::English).unwrap();
-        let line = include_str!("../../../testdata/test.smdh.fields")
+        let line = include_str!("../../../../testdata/test.smdh.fields")
             .lines()
             .nth(1)
             .unwrap();

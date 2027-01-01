@@ -33,7 +33,7 @@ use cartnip::{
 
 macro_rules! data {
     ($name:literal) => {
-        include_bytes!(concat!("../../../testdata/", $name)).as_slice()
+        include_bytes!(concat!("../../../../testdata/", $name)).as_slice()
     };
 }
 
@@ -168,7 +168,7 @@ fn a_wave_from_the_sound_archive() {
 #[cfg(feature = "std")]
 #[test]
 fn the_same_from_a_file_on_disk() {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/nested.nds");
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../testdata/nested.nds");
     let rom = cartnip::core::open_file(path).unwrap();
     let packed = member(rom, "sprite8.nclr.lz").unwrap();
     assert_eq!(
