@@ -1,0 +1,17 @@
+[package]
+name = "cartnip-narc"
+description = "DS NARC archives"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+cartnip-core.workspace = true
+cartnip-nitro.workspace = true
+cartnip-nitrofs.workspace = true
