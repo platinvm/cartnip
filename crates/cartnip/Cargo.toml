@@ -1,0 +1,125 @@
+[package]
+name = "cartnip"
+description = "The cartnip crates for Nintendo file formats, each behind a feature"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = ["std"]
+# File access and std::io adapters of `cartnip::core`
+std = ["cartnip-core?/std"]
+# Every format
+full = [
+    "core",
+    "bgr555",
+    "tiles",
+    "lz10",
+    "lz11",
+    "huffman",
+    "rle",
+    "blz",
+    "cx",
+    "cx-common",
+    "gba",
+    "nclr",
+    "ncgr",
+    "nscr",
+    "nsbtx",
+    "nsbmd",
+    "nitro3d",
+    "swav",
+    "swar",
+    "sdat",
+    "narc",
+    "nds",
+    "nitro",
+    "nitrofs",
+    "etc1",
+    "sarc",
+    "ctr-romfs",
+    "smdh",
+    "exefs",
+    "ncch",
+    "ncsd",
+    "cia",
+    "dsp-adpcm",
+    "bcstm",
+]
+# One feature for each crate. A feature turns on those of the crates it is built on.
+core = ["dep:cartnip-core"]
+bgr555 = ["core", "dep:cartnip-bgr555"]
+tiles = ["core", "bgr555", "dep:cartnip-tiles"]
+lz10 = ["core", "cx-common", "dep:cartnip-lz10"]
+lz11 = ["core", "cx-common", "dep:cartnip-lz11"]
+huffman = ["core", "cx-common", "dep:cartnip-huffman"]
+rle = ["core", "cx-common", "dep:cartnip-rle"]
+blz = ["core", "dep:cartnip-blz"]
+cx = ["core", "cx-common", "huffman", "lz10", "lz11", "rle", "dep:cartnip-cx"]
+cx-common = ["core", "dep:cartnip-cx-common"]
+gba = ["core", "cx", "dep:cartnip-gba"]
+nclr = ["core", "bgr555", "nitro", "tiles", "dep:cartnip-nclr"]
+ncgr = ["core", "nitro", "tiles", "dep:cartnip-ncgr"]
+nscr = ["core", "nitro", "tiles", "dep:cartnip-nscr"]
+nsbtx = ["core", "bgr555", "nitro3d", "dep:cartnip-nsbtx"]
+nsbmd = ["core", "bgr555", "nitro3d", "nsbtx", "dep:cartnip-nsbmd"]
+nitro3d = ["core", "dep:cartnip-nitro3d"]
+swav = ["core", "dep:cartnip-swav"]
+swar = ["core", "swav", "dep:cartnip-swar"]
+sdat = ["core", "dep:cartnip-sdat"]
+narc = ["core", "nitro", "nitrofs", "dep:cartnip-narc"]
+nds = ["core", "nitrofs", "dep:cartnip-nds"]
+nitro = ["core", "dep:cartnip-nitro"]
+nitrofs = ["core", "dep:cartnip-nitrofs"]
+etc1 = ["dep:cartnip-etc1"]
+sarc = ["core", "dep:cartnip-sarc"]
+ctr-romfs = ["core", "dep:cartnip-ctr-romfs"]
+smdh = ["core", "dep:cartnip-smdh"]
+exefs = ["core", "dep:cartnip-exefs"]
+ncch = ["core", "dep:cartnip-ncch"]
+ncsd = ["core", "dep:cartnip-ncsd"]
+cia = ["core", "dep:cartnip-cia"]
+dsp-adpcm = ["core", "dep:cartnip-dsp-adpcm"]
+bcstm = ["core", "dsp-adpcm", "dep:cartnip-bcstm"]
+
+[dependencies]
+cartnip-core = { workspace = true, optional = true }
+cartnip-bgr555 = { workspace = true, optional = true }
+cartnip-tiles = { workspace = true, optional = true }
+cartnip-lz10 = { workspace = true, optional = true }
+cartnip-lz11 = { workspace = true, optional = true }
+cartnip-huffman = { workspace = true, optional = true }
+cartnip-rle = { workspace = true, optional = true }
+cartnip-blz = { workspace = true, optional = true }
+cartnip-cx = { workspace = true, optional = true }
+cartnip-cx-common = { workspace = true, optional = true }
+cartnip-gba = { workspace = true, optional = true }
+cartnip-nclr = { workspace = true, optional = true }
+cartnip-ncgr = { workspace = true, optional = true }
+cartnip-nscr = { workspace = true, optional = true }
+cartnip-nsbtx = { workspace = true, optional = true }
+cartnip-nsbmd = { workspace = true, optional = true }
+cartnip-nitro3d = { workspace = true, optional = true }
+cartnip-swav = { workspace = true, optional = true }
+cartnip-swar = { workspace = true, optional = true }
+cartnip-sdat = { workspace = true, optional = true }
+cartnip-narc = { workspace = true, optional = true }
+cartnip-nds = { workspace = true, optional = true }
+cartnip-nitro = { workspace = true, optional = true }
+cartnip-nitrofs = { workspace = true, optional = true }
+cartnip-etc1 = { workspace = true, optional = true }
+cartnip-sarc = { workspace = true, optional = true }
+cartnip-ctr-romfs = { workspace = true, optional = true }
+cartnip-smdh = { workspace = true, optional = true }
+cartnip-exefs = { workspace = true, optional = true }
+cartnip-ncch = { workspace = true, optional = true }
+cartnip-ncsd = { workspace = true, optional = true }
+cartnip-cia = { workspace = true, optional = true }
+cartnip-dsp-adpcm = { workspace = true, optional = true }
+cartnip-bcstm = { workspace = true, optional = true }
