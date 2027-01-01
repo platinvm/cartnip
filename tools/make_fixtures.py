@@ -34,3 +34,8 @@ lz10("noise", bytes(rng.randrange(256) for _ in range(300)))
 # A match at the largest distance, 4096.
 far = bytes(rng.randrange(256) for _ in range(4096))
 lz10("far", far + far + b"x")
+
+
+# The headers quoted in cartnip-cx-common's tests.
+assert ndspy.lz10.compress(bytes(1))[:6].hex() == "100100000000"
+assert ndspy.lz10.compress(bytes(0xFF_FFFF))[:6].hex() == "10ffffff1f00"
