@@ -13,6 +13,10 @@ publish = false
 [workspace.dependencies]
 cartnip-core = { path = "crates/base/cartnip-core" }
 cartnip-cx-common = { path = "crates/compression/cartnip-cx-common" }
+cartnip-huffman = { path = "crates/compression/cartnip-huffman" }
+cartnip-lz10 = { path = "crates/compression/cartnip-lz10" }
+cartnip-lz11 = { path = "crates/compression/cartnip-lz11" }
+cartnip-rle = { path = "crates/compression/cartnip-rle" }
 
 [workspace.lints.rust]
 unsafe_code = "deny"
