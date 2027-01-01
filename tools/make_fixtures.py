@@ -8,7 +8,7 @@ Rust tests do not just agree with themselves.
 import pathlib, random, shutil, subprocess, tempfile
 from struct import pack
 
-import ndspy.color, ndspy.graphics2D as g2, ndspy.lz10
+import ndspy.color, ndspy.fnt, ndspy.graphics2D as g2, ndspy.lz10, ndspy.narc
 
 OUT = pathlib.Path(__file__).parent.parent / "testdata"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -277,6 +277,17 @@ for e in entries:
     flipped += bytes(px[0] for px in t.renderSingle(ramp[0], identity))
 save("map.fields", fields)
 save("map.flipped", flipped)
+
+
+# --- Nitro sections ----------------------------------------------------------------------------
+# A NARC has the 16-byte header and tagged sections (BTAF, BTNF, GMIF) that NCLR and the other DS
+# graphics files have. ndspy writes it and reads it back; `nitro.files` holds what it found inside,
+# each file after its length.
+narc_files = [b"first", b"", bytes(rng.randrange(256) for _ in range(77)), b"last!"]
+names = ndspy.fnt.Folder(files=["a", "b", "c", "d"], firstID=0)
+narc = save("nitro.narc", ndspy.narc.NARC.fromFilesAndNames(narc_files, names).save())
+assert ndspy.narc.NARC(narc).files == narc_files
+save("nitro.files", b"".join(pack("<I", len(f)) + f for f in narc_files))
 
 
 # --- GBA -----------------------------------------------------------------------------------------

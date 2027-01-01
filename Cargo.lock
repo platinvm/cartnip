@@ -76,6 +76,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "cartnip-nitro"
+version = "0.1.0"
+dependencies = [
+ "cartnip-core",
+]
+
+[[package]]
 name = "cartnip-rle"
 version = "0.1.0"
 dependencies = [
