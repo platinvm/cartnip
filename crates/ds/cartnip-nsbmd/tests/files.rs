@@ -4,7 +4,8 @@
 //! code or from the script, and we match it bit for bit.
 //!
 //! Not compared with anything independent: the skeleton, the materials and the bounding box
-//! (checked against the values the script put in), and real files: none were tried.
+//! (checked against the values the script put in), texture names (ndspy wrote only the TEX0
+//! block), and real files: none were tried.
 
 use cartnip_nsbmd::NsbmdExt;
 
@@ -58,4 +59,36 @@ fn parts_of_a_model() {
         .find_texture(materials[1].texture_name().as_bytes())
         .unwrap()
         .is_some());
+}
+
+/// Reads everything the crate offers. Errors are fine, panics and big allocations are not.
+fn use_it(data: &[u8]) {
+    let Ok(file) = data.as_nsbmd() else { return };
+    if let Some(tex0) = file.textures() {
+        assert!(tex0.len() <= 255);
+    }
+    let Ok(models) = file.models() else { return };
+    for model in models.filter_map(Result::ok) {
+        let _ = (model.bounding_box(), model.scale(), model.nodes());
+        let _ = (model.materials(), model.shapes());
+        if let Ok(mesh) = model.mesh() {
+            for group in mesh.groups {
+                assert_eq!(group.vertices.len() % 3, 0);
+            }
+        }
+    }
+}
+
+#[test]
+fn every_byte_damaged_and_every_length_cut() {
+    for i in 0..FILE.len() {
+        for value in [0x00, 0x01, 0x7F, 0x80, 0xFF, FILE[i] ^ 0x55] {
+            let mut damaged = FILE.to_vec();
+            damaged[i] = value;
+            use_it(&damaged);
+        }
+    }
+    for len in 0..=FILE.len() {
+        use_it(&FILE[..len]);
+    }
 }
