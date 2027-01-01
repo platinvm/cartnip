@@ -1,0 +1,13 @@
+dir	/
+dir	/sub
+dir	/sub/deeper
+dir	/sub/deeper/nothing
+file	/sub/deeper/z	1440	1
+file	/sub/x	656	768
+file	/sub/y	1424	3
+dir	/日本 😀
+file	/日本 😀/a	1456	43
+file	/zz.txt	576	40
+file	/empty	624	0
+file	/héllo wörld.bin	624	5
+file	/a.txt	640	2
