@@ -1,0 +1,4 @@
+round.bcstm 32000 2 285 30
+whole.bcstm 32000 2 285 30
+pcm8.bcstm 32000 2 150 -1
+pcm16.bcstm 32000 3 85 0

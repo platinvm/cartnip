@@ -15,6 +15,7 @@ cartnip-bgr555 = { path = "crates/base/cartnip-bgr555" }
 cartnip-core = { path = "crates/base/cartnip-core" }
 cartnip-cx = { path = "crates/compression/cartnip-cx" }
 cartnip-cx-common = { path = "crates/compression/cartnip-cx-common" }
+cartnip-dsp-adpcm = { path = "crates/3ds/cartnip-dsp-adpcm" }
 cartnip-huffman = { path = "crates/compression/cartnip-huffman" }
 cartnip-lz10 = { path = "crates/compression/cartnip-lz10" }
 cartnip-lz11 = { path = "crates/compression/cartnip-lz11" }
