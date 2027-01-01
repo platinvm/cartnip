@@ -1,0 +1,169 @@
+//! `sprite4.ncgr` (12 tiles of 4 bits, 4 per row) and `sprite8.ncgr` (12 of 8 bits, 3 per row)
+//! have their headers written by our own fixture script, because no tool reads NCGR files: ndspy
+//! 4.2.0 has no reader. What ndspy decides is the pixels: `loadImageTiles` gives the indices
+//! and `renderImageTiles` the coloured image, both in `testdata` and compared here. So the
+//! meaning of the header fields (depth code, size in tiles, linear flag, mapping) is *not*
+//! checked against anything independent, nor are linear pixels, for which ndspy has no mode.
+//! Not tried on real files.
+
+use cartnip_bgr555::Palette;
+use cartnip_ncgr::NcgrExt;
+use cartnip_tiles::Depth;
+
+struct Case {
+    file: &'static [u8],
+    depth: Depth,
+    columns: usize,
+    indices: &'static [u8],
+    rgba: &'static [u8],
+}
+
+const CASES: [Case; 2] = [
+    Case {
+        file: include_bytes!("../../../../testdata/sprite4.ncgr"),
+        depth: Depth::Bpp4,
+        columns: 4,
+        indices: include_bytes!("../../../../testdata/tiles4.indices"),
+        rgba: include_bytes!("../../../../testdata/tiles4.rgba"),
+    },
+    Case {
+        file: include_bytes!("../../../../testdata/sprite8.ncgr"),
+        depth: Depth::Bpp8,
+        columns: 3,
+        indices: include_bytes!("../../../../testdata/tiles8.indices"),
+        rgba: include_bytes!("../../../../testdata/tiles8.rgba"),
+    },
+];
+const PALETTE: &[u8] = include_bytes!("../../../../testdata/palette256.pal");
+
+#[test]
+fn tiles_and_image_like_ndspy() {
+    let palette = Palette::new(PALETTE);
+    for c in &CASES {
+        let ncgr = c.file.as_ncgr().unwrap();
+        assert_eq!(ncgr.depth(), c.depth);
+        assert_eq!(
+            ncgr.size_in_tiles(),
+            Some((c.columns as u16, 12 / c.columns as u16))
+        );
+        assert!(!ncgr.is_linear());
+        assert_eq!(ncgr.tile_step(), None);
+        let tiles = ncgr.tiles();
+        assert_eq!(tiles.len(), 12);
+        for (i, want) in c.indices.chunks(64).enumerate() {
+            assert_eq!(tiles.get(i).unwrap()[..], *want, "{:?} tile {i}", c.depth);
+        }
+        // The file's own width wins over the one passed in.
+        let image = ncgr.to_image(1).unwrap();
+        assert_eq!(image, ncgr.to_image(99).unwrap());
+        assert_eq!(
+            (image.width, image.height),
+            (c.columns * 8, 12 / c.columns * 8)
+        );
+        let rgba = image.to_rgba8(&palette).unwrap();
+        assert_eq!(rgba.len(), c.rgba.len());
+        for (i, (got, want)) in rgba.chunks(4).zip(c.rgba.chunks(4)).enumerate() {
+            assert_eq!(got[3], want[3], "{:?} pixel {i}", c.depth);
+            if want[3] != 0 {
+                assert_eq!(got, want, "{:?} pixel {i}", c.depth);
+            }
+        }
+    }
+}
+
+#[test]
+fn linear_pixels_run_along_rows() {
+    // Not compared with ndspy. In a linear file the first row of pixels is the first bytes, low
+    // nibble first for 4 bits.
+    let raw = include_bytes!("../../../../testdata/tiles4.bin");
+    let mut file = CASES[0].file.to_vec();
+    file[0x18 + 0xC] = 1;
+    let ncgr = file.as_ncgr().unwrap();
+    assert!(ncgr.is_linear());
+    let image = ncgr.to_image(1).unwrap();
+    assert_eq!((image.width, image.height), (32, 24));
+    for x in 0..32 {
+        let byte = raw[x / 2];
+        assert_eq!(
+            image.pixels[x],
+            if x % 2 == 0 { byte & 15 } else { byte >> 4 }
+        );
+    }
+    assert_eq!(image.pixels[32], raw[16] & 15);
+}
+
+#[test]
+fn huge_column_counts_do_not_overflow() {
+    let mut file = CASES[0].file.to_vec();
+    file[0x18 + 0xC] = 1;
+    file[0x18..0x1C].fill(0xFF); // no size of its own
+    let ncgr = file.as_ncgr().unwrap();
+    assert!(ncgr.is_linear() && ncgr.size_in_tiles().is_none());
+    for columns in [usize::MAX, usize::MAX / 8 + 2] {
+        // Not even one row is that wide.
+        assert_eq!(ncgr.to_image(columns).unwrap().height, 0);
+    }
+    assert!(ncgr.to_image(0).is_err());
+}
+
+#[test]
+fn the_mapping_sets_the_tile_step() {
+    let mut file = CASES[0].file.to_vec();
+    for (mapping, step) in [
+        (0x10u32, Some(32)),
+        (0x10 | 1 << 20, Some(64)),
+        (0x10 | 3 << 20, Some(256)),
+        (3 << 20, None),
+    ] {
+        file[0x18 + 8..0x18 + 12].copy_from_slice(&mapping.to_le_bytes());
+        assert_eq!(file.as_ncgr().unwrap().tile_step(), step);
+    }
+}
+
+#[test]
+fn other_files_are_rejected() {
+    assert!(include_bytes!("../../../../testdata/sprite4.nclr")
+        .as_ncgr()
+        .is_err());
+    assert!(CASES[0].file[..0x20].as_ncgr().is_err());
+    let mut file = CASES[0].file.to_vec();
+    file[0x18 + 4] = 7; // not a depth
+    assert!(file.as_ncgr().is_err());
+}
+
+/// Reads everything the crate offers. Errors are fine, panics and big allocations are not.
+fn use_it(data: &[u8]) {
+    if let Ok(ncgr) = data.as_ncgr() {
+        let _ = (ncgr.size_in_tiles(), ncgr.tile_step());
+        assert!(ncgr.data().len() <= data.len());
+        let _ = ncgr.tiles().iter().map(|t| t.for_each(drop));
+        for columns in [0, 1, 5, usize::MAX] {
+            if let Ok(image) = ncgr.to_image(columns) {
+                assert_eq!(image.pixels.len(), image.width * image.height);
+                // Two pixels per byte at most, and one row of padding.
+                assert!(image.pixels.len() <= data.len() * 2 + 64 * 64);
+            }
+        }
+    }
+}
+
+#[test]
+fn every_byte_damaged_and_every_length_cut() {
+    for c in &CASES {
+        for i in 0..c.file.len() {
+            for value in [0x00, 0x01, 0x7F, 0x80, 0xFF, c.file[i] ^ 0x55] {
+                let mut damaged = c.file.to_vec();
+                damaged[i] = value;
+                use_it(&damaged);
+            }
+            // A linear file shares the data but not the image code.
+            let mut linear = c.file.to_vec();
+            linear[0x18 + 0xC] = 1;
+            linear[i] ^= 0xFF;
+            use_it(&linear);
+        }
+        for len in 0..=c.file.len() {
+            use_it(&c.file[..len]);
+        }
+    }
+}

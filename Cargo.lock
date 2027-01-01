@@ -76,6 +76,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "cartnip-ncgr"
+version = "0.1.0"
+dependencies = [
+ "cartnip-bgr555",
+ "cartnip-core",
+ "cartnip-nitro",
+ "cartnip-tiles",
+]
+
+[[package]]
 name = "cartnip-nclr"
 version = "0.1.0"
 dependencies = [
