@@ -1,0 +1,17 @@
+[package]
+name = "cartnip-core"
+description = "Byte sources, zero-copy views and the traits every format crate here implements"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = ["std"]
+# File access and std::io adapters
+std = []
