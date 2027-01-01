@@ -16,8 +16,8 @@
 //! Compared with gbafix and mGBA, but not tried on real ROMs. Only the fixed byte 0x96 is needed
 //! to parse a header (the checksum is checked by [`Probe`] only), and the logo is neither read nor
 //! checked. Scanning for compressed data reads every aligned word, and for each candidate decodes
-//! up to 256 KiB: a ROM made to do so can make [`Gba::find_compressed`] slow, though not use much
-//! memory. Save files, multiboot images and the BIOS are not handled.
+//! up to 256 KiB. The time is not bounded for a ROM made to be slow (not tried), but the memory
+//! is. Save files, multiboot images and the BIOS are not handled.
 #![no_std]
 
 use cartnip_core::{le, Bytes, Confidence, Error, Format, Probe, Result};
