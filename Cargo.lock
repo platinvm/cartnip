@@ -73,6 +73,13 @@ name = "cartnip-etc1"
 version = "0.1.0"
 
 [[package]]
+name = "cartnip-exefs"
+version = "0.1.0"
+dependencies = [
+ "cartnip-core",
+]
+
+[[package]]
 name = "cartnip-gba"
 version = "0.1.0"
 dependencies = [
