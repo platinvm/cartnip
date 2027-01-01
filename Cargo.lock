@@ -20,3 +20,11 @@ dependencies = [
  "cartnip-core",
  "cartnip-cx-common",
 ]
+
+[[package]]
+name = "cartnip-lz11"
+version = "0.1.0"
+dependencies = [
+ "cartnip-core",
+ "cartnip-cx-common",
+]
