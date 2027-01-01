@@ -509,7 +509,15 @@ save_paths("test.paths", rom.filenames)
 save("test.arm9", rom.arm9)
 save("test.arm7", rom.arm7)
 save("test.banner", rom.iconBanner)
-save("test.fields", "\n".join([
+import ndspy.code
+overlays = ndspy.code.loadOverlayTable(
+    back.arm9OverlayTable, lambda ov, file: ndspy.codeCompression.compress(b"x" * 8), None
+)
+overlay_lines = [
+    f"overlay {i} {o.ramAddress:#x} {o.ramSize} {o.bssSize} {o.fileID} {int(o.compressed)}"
+    for i, o in overlays.items()
+]
+save("test.fields", "\n".join(overlay_lines + [
     f"name {back.name.decode()}", f"code {back.idCode.decode()}", f"maker {back.developerCode.decode()}",
     f"unit {back.unitCode}", f"version {back.version}",
     f"arm9_entry {back.arm9EntryAddress:#x}", f"arm9_ram {back.arm9RamAddress:#x}",

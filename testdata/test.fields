@@ -1,3 +1,5 @@
+overlay 0 0x2100000 64 32 0 0
+overlay 1 0x2200000 16 0 1 1
 name FIXTURE ROM
 code TSTE
 maker 01
