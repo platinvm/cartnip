@@ -290,6 +290,25 @@ assert ndspy.narc.NARC(narc).files == narc_files
 save("nitro.files", b"".join(pack("<I", len(f)) + f for f in narc_files))
 
 
+# --- DS graphics: NCLR ---------------------------------------------------------------------------
+# Our own code writes the headers, because ndspy has no reader or writer for these files. What
+# ndspy decides is the content: the colours (`unpack255`).
+def nitro(magic, *sections):
+    body = b"".join(tag + pack("<I", len(d) + 8) + d for tag, d in sections)
+    return magic + pack("<HHIHH", 0xFEFF, 0x100, 16 + len(body), 16, len(sections)) + body
+
+
+def nclr(code, pal):
+    data = b"".join(pack("<H", c) for c in pal)
+    return nitro(b"RLCN", (b"TTLP", pack("<IIII", code, 0, len(data), 16) + data))
+
+
+save("sprite4.nclr", nclr(3, pal256[:32]))  # two palettes of 16
+save("sprite8.nclr", nclr(4, pal256))
+save("sprite4.rgb", b"".join(bytes(ndspy.color.unpack255(c)[:3]) for c in pal256[:32]))
+save("sprite8.rgb", b"".join(bytes(ndspy.color.unpack255(c)[:3]) for c in pal256))
+
+
 # --- GBA -----------------------------------------------------------------------------------------
 # gbafix from devkitPro/gba-tools (commit 054d507, built with `gcc gbafix.c -o gbafix`) writes the
 # header: it sets the fixed byte and the checksum, and the title, game code, maker code and version
