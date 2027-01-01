@@ -1,6 +1,8 @@
-//! The header vectors are the first bytes of what ndspy 4.2.0 (`lz10.compress`) and nlzss11 1.10
-//! (`compress`) wrote for inputs of the given sizes. ndspy cannot write outputs of 16 MiB and more,
-//! nlzss11 writes them with the extended size. Everything else is compared with a plain loop.
+//! The header vectors are the first bytes that ndspy 4.2.0 (`lz10.compress`) and nlzss11 1.10
+//! (`compress`) gave for inputs of 1, 0xFF_FFFF, 0x100_0000 and 0x100_0001 zero bytes. ndspy cannot
+//! write outputs of 16 MiB and more, nlzss11 writes them with the extended size. They were copied
+//! by hand from a run of the tools; `tools/make_fixtures.py` in the `lz10` and `lz11` pull requests
+//! repeats the calls and asserts the same bytes. Everything else is compared with a plain loop.
 //!
 //! Not tried on real game files.
 

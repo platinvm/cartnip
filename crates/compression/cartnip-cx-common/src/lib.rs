@@ -6,7 +6,8 @@
 //! # What was checked, and what was not
 //!
 //! Headers were compared with what ndspy 4.2.0 and nlzss11 1.10 write, including the extended size
-//! of outputs from 16 MiB (nlzss11 only). The sinks were compared with a byte-by-byte loop. The LZ
+//! of outputs from 16 MiB (nlzss11 only). The vectors were copied by hand from a run of the tools;
+//! the scripts that repeat the run come with `cartnip-lz10` and `cartnip-lz11`. The sinks were compared with a byte-by-byte loop. The LZ
 //! loop is checked through `cartnip-lz10` and `cartnip-lz11`, against the same two tools.
 //!
 //! Not checked: the extended size for schemes other than LZ11 (no independent writer was found; the
