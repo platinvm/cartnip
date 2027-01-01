@@ -10,6 +10,9 @@ repository = "https://github.com/platinvm/cartnip"
 # Nothing is published to crates.io yet, see docs/development.md.
 publish = false
 
+[workspace.dependencies]
+cartnip-core = { path = "crates/base/cartnip-core" }
+
 [workspace.lints.rust]
 unsafe_code = "deny"
 missing_docs = "warn"
