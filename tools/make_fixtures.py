@@ -290,9 +290,10 @@ assert ndspy.narc.NARC(narc).files == narc_files
 save("nitro.files", b"".join(pack("<I", len(f)) + f for f in narc_files))
 
 
-# --- DS graphics: NCLR ---------------------------------------------------------------------------
+# --- DS graphics: NCLR, NCGR ---------------------------------------------------------------------
 # Our own code writes the headers, because ndspy has no reader or writer for these files. What
-# ndspy decides is the content: the colours (`unpack255`).
+# ndspy decides is the content: the colours (`unpack255`) and the tile pixels (`loadImageTiles`, the
+# `tiles*.indices` above).
 def nitro(magic, *sections):
     body = b"".join(tag + pack("<I", len(d) + 8) + d for tag, d in sections)
     return magic + pack("<HHIHH", 0xFEFF, 0x100, 16 + len(body), 16, len(sections)) + body
@@ -307,6 +308,11 @@ save("sprite4.nclr", nclr(3, pal256[:32]))  # two palettes of 16
 save("sprite8.nclr", nclr(4, pal256))
 save("sprite4.rgb", b"".join(bytes(ndspy.color.unpack255(c)[:3]) for c in pal256[:32]))
 save("sprite8.rgb", b"".join(bytes(ndspy.color.unpack255(c)[:3]) for c in pal256))
+
+for name, code, width in (("4", 3, 4), ("8", 4, 3)):
+    raw = (OUT / f"tiles{name}.bin").read_bytes()
+    head = pack("<HHIIIII", 12 // width, width, code, 0, 0, len(raw), 0x18)
+    save(f"sprite{name}.ncgr", nitro(b"RGCN", (b"RAHC", head + raw)))
 
 
 # --- GBA -----------------------------------------------------------------------------------------
