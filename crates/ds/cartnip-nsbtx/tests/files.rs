@@ -165,15 +165,9 @@ fn use_it(data: &[u8]) {
     assert!(tex0.len() <= 255);
     let palettes: Vec<_> = tex0.palettes().filter_map(Result::ok).collect();
     for texture in tex0.textures().filter_map(Result::ok) {
-        let mut tries = vec![None];
+        let guessed = tex0.guess_palette(&texture).ok().flatten();
+        let mut tries = vec![None, guessed.as_ref()];
         tries.extend(palettes.iter().map(Some));
-        tries.push(
-            tex0.guess_palette(&texture)
-                .ok()
-                .flatten()
-                .as_ref()
-                .map(|_| &palettes[0]),
-        );
         for palette in tries {
             if let Ok(pixels) = tex0.decode(&texture, palette) {
                 let count = usize::from(texture.width) * usize::from(texture.height);
