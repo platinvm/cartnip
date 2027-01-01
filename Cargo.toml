@@ -11,6 +11,7 @@ repository = "https://github.com/platinvm/cartnip"
 publish = false
 
 [workspace.dependencies]
+cartnip-bgr555 = { path = "crates/base/cartnip-bgr555" }
 cartnip-core = { path = "crates/base/cartnip-core" }
 cartnip-cx-common = { path = "crates/compression/cartnip-cx-common" }
 cartnip-huffman = { path = "crates/compression/cartnip-huffman" }
