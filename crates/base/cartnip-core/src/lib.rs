@@ -27,6 +27,16 @@
 //! assert_eq!(pair.right, b"!");
 //! # Ok::<(), Error>(())
 //! ```
+//! # What was checked, and what was not
+//!
+//! Reads, slices, views, files and the `std::io` reader were compared with slice indexing,
+//! `from_le_bytes` and `std::io::Cursor` over every range near the edges, including `u64::MAX`.
+//! Ranges are refused before anything is allocated or read.
+//!
+//! Not checked: the Windows and non-Unix file paths (only Linux was run), files that are changed
+//! by another program while open (they give errors, but the size is not measured again), and
+//! any real game file. A [`Source`] that reports a size it cannot deliver is the implementor's
+//! fault: `read_all` allocates as much as the source claims to have.
 #![no_std]
 
 extern crate alloc;
