@@ -103,6 +103,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "cartnip-nitrofs"
+version = "0.1.0"
+dependencies = [
+ "cartnip-core",
+]
+
+[[package]]
 name = "cartnip-nscr"
 version = "0.1.0"
 dependencies = [
