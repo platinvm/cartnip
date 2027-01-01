@@ -40,6 +40,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "cartnip-gba"
+version = "0.1.0"
+dependencies = [
+ "cartnip-core",
+ "cartnip-cx",
+]
+
+[[package]]
 name = "cartnip-huffman"
 version = "0.1.0"
 dependencies = [
