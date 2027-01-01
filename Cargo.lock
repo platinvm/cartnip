@@ -3,6 +3,13 @@
 version = 3
 
 [[package]]
+name = "cartnip-bgr555"
+version = "0.1.0"
+dependencies = [
+ "cartnip-core",
+]
+
+[[package]]
 name = "cartnip-blz"
 version = "0.1.0"
 dependencies = [
