@@ -1,0 +1,9 @@
+name FIXTURE ROM
+code TSTE
+maker 01
+unit 0
+version 2
+arm9_entry 0x2000010
+arm9_ram 0x2000000
+arm7_entry 0x2380008
+arm7_ram 0x2380000
