@@ -3,6 +3,46 @@
 version = 3
 
 [[package]]
+name = "cartnip"
+version = "0.1.0"
+dependencies = [
+ "cartnip-bcstm",
+ "cartnip-bgr555",
+ "cartnip-blz",
+ "cartnip-cia",
+ "cartnip-core",
+ "cartnip-ctr-romfs",
+ "cartnip-cx",
+ "cartnip-cx-common",
+ "cartnip-dsp-adpcm",
+ "cartnip-etc1",
+ "cartnip-exefs",
+ "cartnip-gba",
+ "cartnip-huffman",
+ "cartnip-lz10",
+ "cartnip-lz11",
+ "cartnip-narc",
+ "cartnip-ncch",
+ "cartnip-ncgr",
+ "cartnip-nclr",
+ "cartnip-ncsd",
+ "cartnip-nds",
+ "cartnip-nitro",
+ "cartnip-nitro3d",
+ "cartnip-nitrofs",
+ "cartnip-nsbmd",
+ "cartnip-nsbtx",
+ "cartnip-nscr",
+ "cartnip-rle",
+ "cartnip-sarc",
+ "cartnip-sdat",
+ "cartnip-smdh",
+ "cartnip-swar",
+ "cartnip-swav",
+ "cartnip-tiles",
+]
+
+[[package]]
 name = "cartnip-bcstm"
 version = "0.1.0"
 dependencies = [
