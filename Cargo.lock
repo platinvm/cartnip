@@ -160,6 +160,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "cartnip-sarc"
+version = "0.1.0"
+dependencies = [
+ "cartnip-core",
+]
+
+[[package]]
 name = "cartnip-sdat"
 version = "0.1.0"
 dependencies = [

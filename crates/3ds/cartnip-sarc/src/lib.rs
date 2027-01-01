@@ -1,0 +1,179 @@
+//! SARC, an archive format used from late 3DS games on, and on later consoles.
+//!
+//! Both byte orders are supported.
+#![no_std]
+
+use cartnip_core::{Bytes, Confidence, Error, Format, Probe, Result};
+
+/// A SARC archive.
+#[derive(Debug, Clone, Copy)]
+pub struct Sarc<B> {
+    nodes: B,
+    names: B,
+    data: B,
+    hash_key: u32,
+    big: bool,
+}
+
+/// One file's record.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Node {
+    /// Hash of the full path.
+    pub hash: u32,
+    name: Option<u32>,
+    start: u32,
+    end: u32,
+}
+
+fn u16_at(src: &impl Bytes, at: u64, big: bool) -> Result<u16> {
+    Ok(if big {
+        src.u16_be_at(at)?
+    } else {
+        src.u16_at(at)?
+    })
+}
+
+fn word(raw: &[u8; 4], big: bool) -> u32 {
+    if big {
+        u32::from_be_bytes(*raw)
+    } else {
+        u32::from_le_bytes(*raw)
+    }
+}
+
+fn u32_at(src: &impl Bytes, at: u64, big: bool) -> Result<u32> {
+    Ok(word(&src.array_at(at)?, big))
+}
+
+impl<B: Bytes> Format<B> for Sarc<B> {
+    fn parse(src: B) -> Result<Self> {
+        src.expect_magic(0, b"SARC")?;
+        let big = match src.array_at(6)? {
+            [0xFF, 0xFE] => false,
+            [0xFE, 0xFF] => true,
+            _ => return Err(Error::Invalid("SARC byte order")),
+        };
+        let sfat = u64::from(u16_at(&src, 4, big)?);
+        src.expect_magic(sfat, b"SFAT")?;
+        let count = u64::from(u16_at(&src, sfat + 6, big)?);
+        let nodes = src.slice(sfat + 12, count * 16)?;
+        let sfnt = sfat + 12 + count * 16;
+        src.expect_magic(sfnt, b"SFNT")?;
+        let data_at = u64::from(u32_at(&src, 12, big)?);
+        let names_len = data_at
+            .checked_sub(sfnt + 8)
+            .ok_or(Error::Invalid("SARC data offset"))?;
+        Ok(Sarc {
+            nodes,
+            names: src.slice(sfnt + 8, names_len)?,
+            data: src.slice_from(data_at)?,
+            hash_key: u32_at(&src, sfat + 8, big)?,
+            big,
+        })
+    }
+}
+
+impl<B: Bytes> Probe<B> for Sarc<B> {
+    fn probe(src: &B) -> Confidence {
+        match Sarc::parse(src.clone()) {
+            Ok(_) => Confidence::Certain,
+            Err(_) => Confidence::No,
+        }
+    }
+}
+
+impl<B: Bytes> Sarc<B> {
+    /// Number of files.
+    pub fn len(&self) -> usize {
+        (self.nodes.size() / 16) as usize
+    }
+
+    /// Whether there are no files.
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+
+    /// A record by index. They are sorted by hash.
+    pub fn node(&self, index: usize) -> Result<Node> {
+        let raw: [u8; 16] = self.nodes.array_at((index as u64).saturating_mul(16))?;
+        let field = |i: usize| word(&[raw[i], raw[i + 1], raw[i + 2], raw[i + 3]], self.big);
+        let name = field(4);
+        Ok(Node {
+            hash: field(0),
+            name: (name >> 24 != 0).then_some((name & 0xFF_FFFF) * 4),
+            start: field(8),
+            end: field(12),
+        })
+    }
+
+    /// A file's full path, or `None` if the archive only stores its hash.
+    pub fn name(&self, node: &Node) -> Result<Option<B>> {
+        let Some(at) = node.name else { return Ok(None) };
+        let text = self.names.slice_from(at.into())?;
+        let mut len = 0;
+        while text.u8_at(len)? != 0 {
+            len += 1;
+            if len == 0x1000 {
+                return Err(Error::Invalid("SARC name is too long"));
+            }
+        }
+        text.slice(0, len).map(Some)
+    }
+
+    /// A file's contents.
+    pub fn data(&self, node: &Node) -> Result<B> {
+        let len = node
+            .end
+            .checked_sub(node.start)
+            .ok_or(Error::Invalid("file ends before it starts"))?;
+        self.data.slice(node.start.into(), len.into())
+    }
+
+    /// The hash this archive uses for a path.
+    pub fn hash(&self, path: &str) -> u32 {
+        // Bytes are sign-extended, like `char` on the original compiler.
+        path.bytes().fold(0u32, |h, b| {
+            h.wrapping_mul(self.hash_key).wrapping_add(b as i8 as u32)
+        })
+    }
+
+    /// A file by full path, found by binary search.
+    pub fn file(&self, path: &str) -> Result<Option<B>> {
+        let hash = self.hash(path);
+        let (mut low, mut high) = (0, self.len());
+        while low < high {
+            let middle = low + (high - low) / 2;
+            if self.node(middle)?.hash < hash {
+                low = middle + 1;
+            } else {
+                high = middle;
+            }
+        }
+        // Different paths can share a hash; names tell them apart when present.
+        for index in low..self.len() {
+            let node = self.node(index)?;
+            if node.hash != hash {
+                break;
+            }
+            let matches = match self.name(&node)? {
+                Some(name) => *name.read_all()? == *path.as_bytes(),
+                None => true,
+            };
+            if matches {
+                return self.data(&node).map(Some);
+            }
+        }
+        Ok(None)
+    }
+}
+
+/// Adds [`as_sarc`](SarcExt::as_sarc) to any bytes.
+pub trait SarcExt: Bytes {
+    /// Interprets these bytes as a SARC archive.
+    #[allow(clippy::wrong_self_convention)]
+    fn as_sarc(self) -> Result<Sarc<Self>> {
+        self.parse_as()
+    }
+}
+
+impl<B: Bytes> SarcExt for B {}
