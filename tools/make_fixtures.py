@@ -744,6 +744,7 @@ model_fixture()
 # size in the flags, and the flag that marks compressed code, so the tests do not compare those.
 import collections, hashlib, io
 from pyctr.type.cci import CCIReader
+from pyctr.type.cia import CIAReader, CIASection
 from pyctr.crypto.engine import CryptoEngine
 from pyctr.type.ncch import NCCHReader, NCCHSection
 
@@ -852,3 +853,45 @@ def ncsd_fields(name, data):
 
 cci = save("test.cci", ncsd({0: cxi, 1: cfa, 7: cfa}))
 ncsd_fields("test.cci.fields", cci)
+
+
+def cia(name, signature, contents, present, meta=b""):
+    """`contents` is (id, index, type, data) for every content in the metadata; `present` the indexes kept."""
+    chunks = b"".join(pack(">IHHQ", i, n, t, len(d)) + hashlib.sha256(d).digest() for i, n, t, d in contents)
+    infos = (pack(">HH", 0, len(contents)) + hashlib.sha256(chunks).digest()).ljust(64 * 0x24, b"\0")
+    head = bytearray(0xC4)
+    head[0x4C:0x54] = pack(">Q", PROGRAM)
+    head[0x9E:0xA0] = pack(">H", len(contents))
+    head[0xA4:0xC4] = hashlib.sha256(infos).digest()
+    size, pad_size = {0x10003: 0x200, 0x10004: 0x100}[signature], 0x3C
+    tmd = pack(">I", signature) + bytes(size + pad_size) + bytes(head) + infos + chunks
+    ticket, cert = b"T" * 0x350, b"C" * 0xA00
+    kept = b"".join(d for _, n, _, d in contents if n in present)
+    bitmap = bytearray(0x2000)
+    for n in present:
+        bitmap[n // 8] |= 0x80 >> (n % 8)
+    data = words32(0x2020, 0, len(cert), len(ticket), len(tmd), len(meta)) + pack("<Q", len(kept)) + bitmap
+    data = b"".join(pad(p, 64) for p in (data, cert, ticket, tmd)) + pad(kept, 64) + meta
+    save(name, data)
+
+    class NoKeys(CryptoEngine):
+        def load_from_ticket(self, ticket):
+            assert ticket[:4] == b"TTTT"
+
+    with CIAReader(io.BytesIO(data), crypto=NoKeys(setup_b9_keys=False), load_contents=False) as r:
+        lines = [(label, r.sections[s].offset, r.sections[s].size) for label, s in (
+            ("certificates", CIASection.CertificateChain), ("ticket", CIASection.Ticket),
+            ("tmd", CIASection.TitleMetadata), ("meta", CIASection.Meta)) if s in r.sections]
+        for record in r.content_info:
+            region = r.sections[record.cindex]
+            lines.append(("content", int(record.id, 16), record.cindex, int(record.type.encrypted), region.offset, region.size))
+            if not record.type.encrypted:  # reading the others would need the title key
+                with r.open_raw_section(record.cindex) as f:
+                    assert f.read() == next(d for _, n, _, d in contents if n == record.cindex)
+        lines.append(("contents", len(r.content_info)))
+        fields(name + ".fields", lines)
+    return data
+
+
+cia("test.cia", 0x10004, [(7, 0, 0, cxi), (9, 2, 0, cxi), (8, 5, 0, bytes(0x200))], {0, 2})
+cia("meta.cia", 0x10003, [(1, 0, 1, cxi), (2, 1, 0, cfa), (3, 2, 1, cfa), (4, 3, 0, bytes(0x40))], {0, 1, 3}, bytes(range(256)) * 4)
