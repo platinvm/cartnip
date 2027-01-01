@@ -3,7 +3,7 @@
 An independent implementation writes each file, or has to read back what this script wrote, so the
 Rust tests do not just agree with themselves.
 
-    pip install ndspy==4.2.0 nlzss11==1.10 texture2ddecoder==1.0.6 audioop-lts==0.3.1
+    pip install ndspy==4.2.0 nlzss11==1.10 texture2ddecoder==1.0.6 audioop-lts==0.3.1 oead==1.3.0
 """
 import pathlib, random, shutil, subprocess, tempfile
 from struct import pack
@@ -594,3 +594,45 @@ def nsbtx_fixtures():
 
 
 nsbtx_fixtures()
+
+
+# --- SARC --------------------------------------------------------------------------------------
+# oead (pip install oead==1.3.0, Nintendo's own SARC code) writes the archives and reads them back.
+# `*.files` holds what it found, in archive order (sorted by hash): each name and file after its
+# length.
+import oead
+
+
+def sarc_fixtures():
+    own = random.Random(2)  # not the shared generator, so other sections keep their bytes
+    sarc_files = {
+        "blyt/menu.bin": b"layout",
+        "timg/a.bclim": b"image",
+        "z": b"",
+        "a/very/deep/path/with/a/long/name.bin": bytes(own.randrange(256) for _ in range(301)),
+        "msg/\u00fc.txt": "h\u00e9".encode(),
+        "bin": b"\x00\xff" * 33,
+    }
+    sarc_files.update({f"n{i}": bytes([i]) * i for i in range(20)})
+
+    def sarc(name, endianness, alignment=1, sarc_files=sarc_files):
+        writer = oead.SarcWriter(endianness)
+        writer.set_min_alignment(alignment)
+        for path, content in sarc_files.items():
+            writer.files[path] = oead.Bytes(content)
+        data = save(name, bytes(writer.write()[1]))
+        found = list(oead.Sarc(data).get_files())
+        assert {f.name: bytes(f.data) for f in found} == sarc_files
+        save(name.replace(".sarc", ".files"), b"".join(
+            pack("<I", len(f.name.encode())) + f.name.encode() + pack("<I", len(f.data)) + bytes(f.data)
+            for f in found))
+
+    sarc("layout.sarc", oead.Endianness.Little)
+    sarc("layout.be.sarc", oead.Endianness.Big)
+    sarc("layout.aligned.sarc", oead.Endianness.Little, 0x80)
+    # Two paths with the same hash (found by trying random names): the names tell them apart.
+    sarc("clash.sarc", oead.Endianness.Little, 1, {"pvcrdcm": b"first", "aybooqd": b"second"})
+
+
+sarc_fixtures()
+
