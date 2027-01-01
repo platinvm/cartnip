@@ -21,6 +21,7 @@ cartnip-lz11 = { path = "crates/compression/cartnip-lz11" }
 cartnip-nitro = { path = "crates/ds/cartnip-nitro" }
 cartnip-nitrofs = { path = "crates/ds/cartnip-nitrofs" }
 cartnip-rle = { path = "crates/compression/cartnip-rle" }
+cartnip-swav = { path = "crates/ds/cartnip-swav" }
 cartnip-tiles = { path = "crates/base/cartnip-tiles" }
 
 [workspace.lints.rust]

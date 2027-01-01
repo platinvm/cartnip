@@ -144,6 +144,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "cartnip-swar"
+version = "0.1.0"
+dependencies = [
+ "cartnip-core",
+ "cartnip-swav",
+]
+
+[[package]]
 name = "cartnip-swav"
 version = "0.1.0"
 dependencies = [
