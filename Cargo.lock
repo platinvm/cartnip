@@ -47,6 +47,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "cartnip-dsp-adpcm"
+version = "0.1.0"
+dependencies = [
+ "cartnip-core",
+]
+
+[[package]]
 name = "cartnip-etc1"
 version = "0.1.0"
 
