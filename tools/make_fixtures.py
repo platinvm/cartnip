@@ -743,6 +743,7 @@ model_fixture()
 # `*.fields` files: one "name value..." line per item, numbers in decimal. It ignores the media unit
 # size in the flags, and the flag that marks compressed code, so the tests do not compare those.
 import collections, hashlib, io
+from pyctr.type.cci import CCIReader
 from pyctr.crypto.engine import CryptoEngine
 from pyctr.type.ncch import NCCHReader, NCCHSection
 
@@ -827,3 +828,27 @@ ncch_fields("test.cxi.fields", cxi)
 cfa = save("test.cfa", ncch(PROGRAM + 1, romfs=tiny_romfs(), flags=0))
 ncch_fields("test.cfa.fields", cfa)
 
+
+
+def ncsd(parts, size=None):
+    """`parts` maps a partition number to an NCCH; the first one starts at 0x4000."""
+    head = bytearray(0x4000)
+    head[0x100:0x104] = b"NCSD"
+    head[0x108:0x110] = pack("<Q", PROGRAM)
+    at = 0x4000 // 0x200
+    for slot, data in parts.items():
+        head[0x120 + 8 * slot : 0x128 + 8 * slot] = words32(at, len(data) // 0x200)
+        at += len(data) // 0x200
+    head[0x104:0x108] = words32(size or at)
+    return bytes(head) + b"".join(parts.values())
+
+
+def ncsd_fields(name, data):
+    with CCIReader(io.BytesIO(data), load_contents=False) as r:
+        lines = [("media_id", int(r.media_id, 16))]
+        lines += [("partition", int(s), g.offset, g.size) for s, g in r.sections.items() if s >= 0]
+    fields(name, lines)
+
+
+cci = save("test.cci", ncsd({0: cxi, 1: cfa, 7: cfa}))
+ncsd_fields("test.cci.fields", cci)
