@@ -8,7 +8,8 @@ Rust crates for the file formats of Nintendo consoles.
 - **Read from anywhere:** memory, a file, or storage of your own, without loading it whole.
 - **Safe on damaged files.** They give an error, not a panic or runaway memory use.
 - **Easy to embed:** `no_std` + `alloc`, no `unsafe`, and no dependencies outside this workspace.
-- **In the long run, every Nintendo console** from the NES to the Switch.
+- **In the long run, every Nintendo console** from the NES to the Switch. See the
+  [roadmap](ROADMAP.md).
 
 Not goals:
 
