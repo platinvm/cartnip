@@ -17,6 +17,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "cartnip-cia"
+version = "0.1.0"
+dependencies = [
+ "cartnip-core",
+]
+
+[[package]]
 name = "cartnip-core"
 version = "0.1.0"
 
