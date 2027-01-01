@@ -14,6 +14,18 @@ name = "cartnip-core"
 version = "0.1.0"
 
 [[package]]
+name = "cartnip-cx"
+version = "0.1.0"
+dependencies = [
+ "cartnip-core",
+ "cartnip-cx-common",
+ "cartnip-huffman",
+ "cartnip-lz10",
+ "cartnip-lz11",
+ "cartnip-rle",
+]
+
+[[package]]
 name = "cartnip-cx-common"
 version = "0.1.0"
 dependencies = [
