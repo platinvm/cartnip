@@ -70,3 +70,11 @@ dependencies = [
  "cartnip-core",
  "cartnip-cx-common",
 ]
+
+[[package]]
+name = "cartnip-tiles"
+version = "0.1.0"
+dependencies = [
+ "cartnip-bgr555",
+ "cartnip-core",
+]

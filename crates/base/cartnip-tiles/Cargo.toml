@@ -1,0 +1,16 @@
+[package]
+name = "cartnip-tiles"
+description = "4bpp and 8bpp tiles and tile map entries of the GBA and DS"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+cartnip-core.workspace = true
+cartnip-bgr555.workspace = true
