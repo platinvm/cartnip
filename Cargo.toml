@@ -2,11 +2,14 @@
 resolver = "2"
 members = [
     "crates/cartnip",
-    "crates/3ds/*",
+    "crates/archive/*",
+    "crates/audio/*",
     "crates/base/*",
     "crates/compression/*",
-    "crates/ds/*",
-    "crates/gba/*",
+    "crates/image/*",
+    "crates/meta/*",
+    "crates/model/*",
+    "crates/rom/*",
 ]
 
 [workspace.package]
@@ -18,40 +21,40 @@ repository = "https://github.com/platinvm/cartnip"
 publish = false
 
 [workspace.dependencies]
-cartnip-bcstm = { path = "crates/3ds/cartnip-bcstm" }
-cartnip-bgr555 = { path = "crates/base/cartnip-bgr555" }
+cartnip-bcstm = { path = "crates/audio/cartnip-bcstm" }
+cartnip-bgr555 = { path = "crates/image/cartnip-bgr555" }
 cartnip-blz = { path = "crates/compression/cartnip-blz" }
-cartnip-cia = { path = "crates/3ds/cartnip-cia" }
+cartnip-cia = { path = "crates/rom/cartnip-cia" }
 cartnip-core = { path = "crates/base/cartnip-core" }
-cartnip-ctr-romfs = { path = "crates/3ds/cartnip-ctr-romfs" }
+cartnip-ctr-romfs = { path = "crates/archive/cartnip-ctr-romfs" }
 cartnip-cx = { path = "crates/compression/cartnip-cx" }
 cartnip-cx-common = { path = "crates/compression/cartnip-cx-common" }
-cartnip-dsp-adpcm = { path = "crates/3ds/cartnip-dsp-adpcm" }
-cartnip-etc1 = { path = "crates/3ds/cartnip-etc1" }
-cartnip-exefs = { path = "crates/3ds/cartnip-exefs" }
-cartnip-gba = { path = "crates/gba/cartnip-gba" }
+cartnip-dsp-adpcm = { path = "crates/audio/cartnip-dsp-adpcm" }
+cartnip-etc1 = { path = "crates/image/cartnip-etc1" }
+cartnip-exefs = { path = "crates/archive/cartnip-exefs" }
+cartnip-gba = { path = "crates/rom/cartnip-gba" }
 cartnip-huffman = { path = "crates/compression/cartnip-huffman" }
 cartnip-lz10 = { path = "crates/compression/cartnip-lz10" }
 cartnip-lz11 = { path = "crates/compression/cartnip-lz11" }
-cartnip-narc = { path = "crates/ds/cartnip-narc" }
-cartnip-ncch = { path = "crates/3ds/cartnip-ncch" }
-cartnip-ncgr = { path = "crates/ds/cartnip-ncgr" }
-cartnip-nclr = { path = "crates/ds/cartnip-nclr" }
-cartnip-ncsd = { path = "crates/3ds/cartnip-ncsd" }
-cartnip-nds = { path = "crates/ds/cartnip-nds" }
-cartnip-nitro = { path = "crates/ds/cartnip-nitro" }
-cartnip-nitro3d = { path = "crates/ds/cartnip-nitro3d" }
-cartnip-nitrofs = { path = "crates/ds/cartnip-nitrofs" }
-cartnip-nsbmd = { path = "crates/ds/cartnip-nsbmd" }
-cartnip-nsbtx = { path = "crates/ds/cartnip-nsbtx" }
-cartnip-nscr = { path = "crates/ds/cartnip-nscr" }
+cartnip-narc = { path = "crates/archive/cartnip-narc" }
+cartnip-ncch = { path = "crates/archive/cartnip-ncch" }
+cartnip-ncgr = { path = "crates/image/cartnip-ncgr" }
+cartnip-nclr = { path = "crates/image/cartnip-nclr" }
+cartnip-ncsd = { path = "crates/rom/cartnip-ncsd" }
+cartnip-nds = { path = "crates/rom/cartnip-nds" }
+cartnip-nitro = { path = "crates/archive/cartnip-nitro" }
+cartnip-nitro3d = { path = "crates/model/cartnip-nitro3d" }
+cartnip-nitrofs = { path = "crates/archive/cartnip-nitrofs" }
+cartnip-nsbmd = { path = "crates/model/cartnip-nsbmd" }
+cartnip-nsbtx = { path = "crates/image/cartnip-nsbtx" }
+cartnip-nscr = { path = "crates/image/cartnip-nscr" }
 cartnip-rle = { path = "crates/compression/cartnip-rle" }
-cartnip-sarc = { path = "crates/3ds/cartnip-sarc" }
-cartnip-sdat = { path = "crates/ds/cartnip-sdat" }
-cartnip-smdh = { path = "crates/3ds/cartnip-smdh" }
-cartnip-swar = { path = "crates/ds/cartnip-swar" }
-cartnip-swav = { path = "crates/ds/cartnip-swav" }
-cartnip-tiles = { path = "crates/base/cartnip-tiles" }
+cartnip-sarc = { path = "crates/archive/cartnip-sarc" }
+cartnip-sdat = { path = "crates/audio/cartnip-sdat" }
+cartnip-smdh = { path = "crates/meta/cartnip-smdh" }
+cartnip-swar = { path = "crates/audio/cartnip-swar" }
+cartnip-swav = { path = "crates/audio/cartnip-swav" }
+cartnip-tiles = { path = "crates/image/cartnip-tiles" }
 
 [workspace.lints.rust]
 unsafe_code = "deny"
