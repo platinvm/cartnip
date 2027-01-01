@@ -1,0 +1,192 @@
+//! What the DS's 3D files (NSBMD, NSBTX and the animations) have in common.
+//!
+//! * [`Nitro3d`]: a signature and a list of tagged blocks.
+//! * [`Dictionary`]: a named list of fixed-size entries, used everywhere inside blocks.
+#![no_std]
+
+use cartnip_core::{le, Bytes, Error, Result};
+use core::fmt;
+
+/// A file made of a 16-byte header, a table of offsets and tagged blocks.
+#[derive(Debug, Clone, Copy)]
+pub struct Nitro3d<B> {
+    src: B,
+    count: u16,
+}
+
+/// A tagged part of a [`Nitro3d`] file.
+#[derive(Debug, Clone, Copy)]
+pub struct Block<B> {
+    /// The tag, such as `MDL0` or `TEX0`.
+    pub magic: [u8; 4],
+    /// The whole block, tag and size included: offsets inside it count from its start.
+    pub data: B,
+}
+
+impl<B: Bytes> Nitro3d<B> {
+    /// Reads the header, requiring the signature `magic`.
+    pub fn open(src: B, magic: &[u8; 4]) -> Result<Self> {
+        src.expect_magic(0, magic)?;
+        let count = src.u16_at(14)?;
+        Ok(Nitro3d { src, count })
+    }
+
+    /// All blocks, in order.
+    pub fn blocks(&self) -> impl Iterator<Item = Result<Block<B>>> + '_ {
+        (0..u64::from(self.count)).map(|i| {
+            let at = u64::from(self.src.u32_at(16 + 4 * i)?);
+            let head: [u8; 8] = self.src.array_at(at)?;
+            let data = self.src.slice(at, le::u32(&head, 4).into())?;
+            Ok(Block {
+                magic: le::array(&head, 0),
+                data,
+            })
+        })
+    }
+
+    /// The first block tagged `magic`, if there is one.
+    pub fn find(&self, magic: &[u8; 4]) -> Result<Option<B>> {
+        for block in self.blocks() {
+            let block = block?;
+            if &block.magic == magic {
+                return Ok(Some(block.data));
+            }
+        }
+        Ok(None)
+    }
+}
+
+/// The name of a dictionary entry, up to 16 bytes.
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+pub struct Name([u8; 16]);
+
+impl Name {
+    /// The name without its zero padding.
+    pub fn as_bytes(&self) -> &[u8] {
+        &self.0[..self.0.iter().position(|&b| b == 0).unwrap_or(16)]
+    }
+
+    /// The name as text, if it is valid UTF-8.
+    pub fn to_str(&self) -> Option<&str> {
+        core::str::from_utf8(self.as_bytes()).ok()
+    }
+}
+
+impl fmt::Debug for Name {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "\"{}\"", self.as_bytes().escape_ascii())
+    }
+}
+
+/// A named list of fixed-size entries.
+///
+/// Files also store a search tree for looking names up. It is ignored: lists have at most 255
+/// entries, so scanning them is quick.
+#[derive(Debug, Clone, Copy)]
+pub struct Dictionary<B> {
+    entries: B,
+    names: B,
+    count: u8,
+    entry_size: u16,
+}
+
+impl<B: Bytes> Dictionary<B> {
+    /// Reads the dictionary at `at` in `block`.
+    pub fn new(block: &B, at: u64) -> Result<Self> {
+        let src = block.slice_from(at)?;
+        let count = src.u8_at(1)?;
+        let start = u64::from(src.u16_at(6)?);
+        let (entry_size, names) = (src.u16_at(start)?, src.u16_at(start + 2)?);
+        Ok(Dictionary {
+            entries: src.slice(start + 4, u64::from(count) * u64::from(entry_size))?,
+            names: src.slice(start + u64::from(names), u64::from(count) * 16)?,
+            count,
+            entry_size,
+        })
+    }
+
+    /// Number of entries.
+    pub fn len(&self) -> usize {
+        self.count.into()
+    }
+
+    /// Whether there are no entries.
+    pub fn is_empty(&self) -> bool {
+        self.count == 0
+    }
+
+    /// An entry's data.
+    pub fn get(&self, index: usize) -> Result<B> {
+        let size = u64::from(self.entry_size);
+        if index >= self.len() {
+            return Err(Error::Invalid("no such dictionary entry"));
+        }
+        self.entries.slice(index as u64 * size, size)
+    }
+
+    /// An entry's name.
+    pub fn name(&self, index: usize) -> Result<Name> {
+        self.names
+            .array_at((index as u64).saturating_mul(16))
+            .map(Name)
+    }
+
+    /// Every entry, with its name.
+    pub fn iter(&self) -> impl ExactSizeIterator<Item = Result<(Name, B)>> + '_ {
+        (0..self.len()).map(|i| Ok((self.name(i)?, self.get(i)?)))
+    }
+
+    /// The index of the first entry with this name.
+    pub fn find(&self, name: &[u8]) -> Result<Option<usize>> {
+        for index in 0..self.len() {
+            if self.name(index)?.as_bytes() == name {
+                return Ok(Some(index));
+            }
+        }
+        Ok(None)
+    }
+}
+
+/// Converts a 20.12 fixed-point number.
+pub fn fx32(raw: u32) -> f32 {
+    raw as i32 as f32 / 4096.0
+}
+
+/// Converts a 4.12 fixed-point number.
+pub fn fx16(raw: u16) -> f32 {
+    f32::from(raw as i16) / 4096.0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Two entries, `a` = 1 and `bc` = 2, after 3 bytes of something else.
+    const DICTIONARY: &[u8] = b"xyz\x00\x02\x34\x00\x08\x00\x08\x00\x04\x00\x0C\x00\
+        \x01\x00\x00\x00\x02\x00\x00\x00a\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0bc\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+
+    #[test]
+    fn dictionaries() {
+        let dictionary = Dictionary::new(&DICTIONARY, 3).unwrap();
+        assert_eq!(dictionary.len(), 2);
+        assert_eq!(dictionary.find(b"bc").unwrap(), Some(1));
+        assert_eq!(dictionary.find(b"b").unwrap(), None);
+        assert_eq!(dictionary.get(1).unwrap(), [2, 0, 0, 0]);
+        assert!(dictionary.get(2).is_err() && dictionary.name(2).is_err());
+        assert!(Dictionary::new(&&DICTIONARY[..40], 3).is_err());
+    }
+
+    #[test]
+    fn blocks() {
+        let file = &b"BTX0\xFF\xFE\x01\x00\x20\0\0\0\x10\0\x01\0\x14\0\0\0TEX0\x0A\0\0\0hi"[..];
+        let file = Nitro3d::open(file, b"BTX0").unwrap();
+        assert_eq!(file.find(b"TEX0").unwrap(), Some(&b"TEX0\x0A\0\0\0hi"[..]));
+        assert_eq!(file.find(b"MDL0").unwrap(), None);
+        assert!(Nitro3d::open(&b"BMD0"[..], b"BTX0").is_err());
+    }
+
+    #[test]
+    fn fixed_point() {
+        assert_eq!((fx32(0xFFFF_F800), fx16(0x1800)), (-0.5, 1.5));
+    }
+}
