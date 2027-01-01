@@ -18,7 +18,9 @@ cartnip-cx-common = { path = "crates/compression/cartnip-cx-common" }
 cartnip-huffman = { path = "crates/compression/cartnip-huffman" }
 cartnip-lz10 = { path = "crates/compression/cartnip-lz10" }
 cartnip-lz11 = { path = "crates/compression/cartnip-lz11" }
+cartnip-nitro = { path = "crates/ds/cartnip-nitro" }
 cartnip-rle = { path = "crates/compression/cartnip-rle" }
+cartnip-tiles = { path = "crates/base/cartnip-tiles" }
 
 [workspace.lints.rust]
 unsafe_code = "deny"
