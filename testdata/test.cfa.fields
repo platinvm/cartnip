@@ -1,0 +1,10 @@
+product_code CTR-P-TEST
+program_id 1125900174491393
+marked_encrypted 1
+extended_header 0 0
+plain 0 0
+logo 0 0
+exefs 0 0
+romfs 512 4608
+has_exefs 0
+has_romfs 1

@@ -3,7 +3,7 @@
 An independent implementation writes each file, or has to read back what this script wrote, so the
 Rust tests do not just agree with themselves.
 
-    pip install ndspy==4.2.0 nlzss11==1.10 texture2ddecoder==1.0.6 audioop-lts==0.3.1 oead==1.3.0
+    pip install ndspy==4.2.0 nlzss11==1.10 texture2ddecoder==1.0.6 audioop-lts==0.3.1 oead==1.3.0 pyctr==0.7.6
 """
 import pathlib, random, shutil, subprocess, tempfile
 from struct import pack
@@ -736,3 +736,94 @@ def model_fixture():
 
 
 model_fixture()
+
+
+# --- 3DS containers: NCCH -------------------------------------------------------------
+# pyctr (pip install pyctr==0.7.6) reads each file back and lists what it found, in the
+# `*.fields` files: one "name value..." line per item, numbers in decimal. It ignores the media unit
+# size in the flags, and the flag that marks compressed code, so the tests do not compare those.
+import collections, hashlib, io
+from pyctr.crypto.engine import CryptoEngine
+from pyctr.type.ncch import NCCHReader, NCCHSection
+
+words32 = lambda *w: pack(f"<{len(w)}I", *w)
+pad = lambda data, n: bytes(data) + bytes(-len(data) % n)
+PROGRAM = 0x000400000FF3FF00
+
+
+def fields(name, lines):
+    save(name, "".join(" ".join(str(v) for v in line) + "\n" for line in lines).encode())
+
+
+def tiny_romfs():
+    """An IVFC wrapped level 3 with only the root directory."""
+    none = 0xFFFFFFFF
+    level3 = words32(0x28, 0x28, 12, 0x34, 0x18, 0x4C, 12, 0x58, 0, 0x58) + words32(0, none, none)
+    level3 += words32(0, none, none, none, none, 0) + words32(none, none, none)
+    ivfc = b"IVFC" + words32(0x10000, 0x20) + pack("<QQII", 0, 0x20, 12, 0) * 2
+    ivfc += pack("<QQII", 0, len(level3), 12, 0) + words32(0x5C, 0)
+    return pad(pad(ivfc, 0x1000) + level3, 0x200)
+
+
+def tiny_exefs(code):
+    table = b".code".ljust(8, b"\0") + words32(0, len(code))
+    hashes = hashlib.sha256(code).digest()
+    return table.ljust(0x140, b"\0") + hashes.rjust(0xC0, b"\0") + pad(code, 0x200)
+
+
+def ncch(program, exheader=None, exefs=None, romfs=None, plain=b"", logo=b"", flags=4):
+    """Lays the sections out in units, in the order the header lists them."""
+    units = lambda d: len(d) // 0x200
+    head = bytearray(0x200)
+    head[0x100:0x104] = b"NCCH"
+    head[0x108:0x110] = head[0x118:0x120] = pack("<Q", program)
+    head[0x110:0x114] = b"00" + pack("<H", 2)
+    head[0x150:0x15A] = b"CTR-P-TEST"
+    head[0x18C:0x190] = bytes([1, 3 if exheader else 0, 0, flags])
+    body, at = b"", 1
+    if exheader:
+        head[0x180:0x184] = words32(0x400)
+        body += exheader
+        at += units(exheader)
+    for offset, section in ((0x190, plain), (0x198, logo), (0x1A0, exefs), (0x1B0, romfs)):
+        if section:
+            head[offset : offset + 8] = words32(at, units(section))
+            body += section
+            at += units(section)
+    head[0x104:0x108] = words32(at)
+    return bytes(head) + body
+
+
+def read_ncch(data):
+    engine = CryptoEngine(setup_b9_keys=False)
+    engine.key_x = collections.defaultdict(int, engine.key_x)  # nothing is encrypted
+    return NCCHReader(io.BytesIO(data), crypto=engine, case_insensitive=False, assume_decrypted=True)
+
+
+def ncch_fields(name, data):
+    with read_ncch(data) as r:
+        lines = [("product_code", r.product_code), ("program_id", int(r.program_id, 16)),
+                 ("marked_encrypted", int(not r.flags.no_crypto))]
+        for label, section in (("extended_header", NCCHSection.ExtendedHeader), ("plain", NCCHSection.Plain),
+                               ("logo", NCCHSection.Logo), ("exefs", NCCHSection.ExeFS), ("romfs", NCCHSection.RomFS)):
+            region = r.sections.get(section)
+            lines.append((label, region.offset, region.size) if region else (label, 0, 0))
+        lines.append(("has_exefs", int(r.exefs is not None)))
+        lines.append(("has_romfs", int(r.romfs is not None)))
+        if r.exefs:
+            assert r.exefs.open(".code").read() == exefs_code
+        if r.romfs:
+            assert list(r.romfs.get_info_from_path("/").contents) == []
+    fields(name, lines)
+
+
+exefs_code = bytes(random.Random(3).randrange(256) for _ in range(0x300))  # not the shared generator
+exheader = bytearray(0x800)  # the extended header and its access descriptor
+exheader[0xD] = 1  # the code is compressed
+cxi = save("test.cxi", ncch(PROGRAM, bytes(exheader), tiny_exefs(exefs_code), tiny_romfs(),
+                           plain=b"plain text".ljust(0x200, b"\0"), logo=bytes(range(256)) * 2, flags=4))
+ncch_fields("test.cxi.fields", cxi)
+# A data archive: no extended header, no ExeFS, and it says it is encrypted (pyctr is told otherwise).
+cfa = save("test.cfa", ncch(PROGRAM + 1, romfs=tiny_romfs(), flags=0))
+ncch_fields("test.cfa.fields", cfa)
+
