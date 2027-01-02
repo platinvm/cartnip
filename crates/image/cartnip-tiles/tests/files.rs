@@ -122,6 +122,9 @@ fn depth_codes_of_ds_files() {
     assert_eq!(Depth::from_nitro(3), Ok(Depth::Bpp4));
     assert_eq!(Depth::from_nitro(4), Ok(Depth::Bpp8));
     for code in [0, 1, 2, 5, 0x1_0003, u32::MAX] {
-        assert!(Depth::from_nitro(code).is_err());
+        assert!(matches!(
+            Depth::from_nitro(code),
+            Err(cartnip_core::Error::Invalid(_))
+        ));
     }
 }
