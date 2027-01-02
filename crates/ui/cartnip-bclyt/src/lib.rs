@@ -21,13 +21,17 @@
 //! (see the pull request). Not read: the window (`wnd1`) beyond the fields every pane has, the parts of a
 //! material after the texture maps, matrices and coordinate generators (texture combiner stages, alpha
 //! test, blending, and what follows), and the `prt1` pane of later games (it is skipped, and a `pas1` after it is an error). The meaning of the user data
-//! of a pane is not known. Big-endian files are refused.
+//! of a pane is not known. Big-endian files are refused, and so are texture and font names of 4096 bytes or
+//! more.
 #![no_std]
 
 use cartnip_core::{le, trim_zero, Bytes, Confidence, Error, Format, Probe, Result};
 
 /// The size of the header, where the sections start.
 const HEADER: u64 = 0x14;
+
+/// The most bytes read to find the end of a texture or font name.
+const MAX_NAME: u64 = 0x1000;
 
 /// A name in a fixed-size field, padded with zeros.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -177,11 +181,13 @@ impl<B: Bytes> NameList<B> {
         // The offsets count from the end of the number of names.
         let start = 4 + u64::from(self.body.u32_at(4 + index as u64 * 4)?);
         let rest = self.body.slice_from(start)?;
-        let all = rest.read_all()?;
-        let end = all
-            .iter()
-            .position(|&b| b == 0)
-            .ok_or(Error::Invalid("name has no end"))?;
+        // One read of a bounded length: many names can point into the same long text.
+        let window = rest.bytes_at(0, rest.size().min(MAX_NAME))?;
+        let end = match window.iter().position(|&b| b == 0) {
+            Some(end) => end,
+            None if rest.size() > MAX_NAME => return Err(Error::Unsupported("name is too long")),
+            None => return Err(Error::Invalid("name has no end")),
+        };
         rest.slice(0, end as u64)
     }
 }
