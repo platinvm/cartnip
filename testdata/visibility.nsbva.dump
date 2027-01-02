@@ -1,0 +1,17 @@
+animation eyes frames 7 nodes 5
+f 0 11110
+f 1 10001
+f 2 11110
+f 3 00000
+f 4 10011
+f 5 01011
+f 6 01101
+animation full frames 8 nodes 4
+f 0 0110
+f 1 1000
+f 2 0101
+f 3 0100
+f 4 1111
+f 5 0101
+f 6 1001
+f 7 0111
