@@ -67,6 +67,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "cartnip-bcwav"
+version = "0.1.0"
+dependencies = [
+ "cartnip-core",
+ "cartnip-dsp-adpcm",
+]
+
+[[package]]
 name = "cartnip-bgr555"
 version = "0.1.1"
 dependencies = [
