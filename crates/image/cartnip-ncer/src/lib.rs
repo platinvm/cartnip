@@ -8,10 +8,17 @@
 //! as well, and it is unclear which is right), and the bounds flag, of which only the values 0 and 1
 //! occur in the real files. The name (`LABL`), extension (`UEXT`), transfer and attribute tables
 //! are not read. Damaged and cut files give errors, and nothing is allocated for them.
+//!
+//! [`Cell::to_image`] draws a cell. It was compared with a slow reading of the hardware rules, pixel by
+//! pixel, in our own tests, and with no other program.
 #![no_std]
 
-use cartnip_core::{le, Bytes, Format, Result};
+extern crate alloc;
+
+use alloc::{vec, vec::Vec};
+use cartnip_core::{le, Bytes, Error, Format, Result};
 use cartnip_nitro::NitroFile;
+use cartnip_tiles::{IndexedImage, Tiles};
 
 /// Sprites built from hardware objects (`.NCER`).
 #[derive(Debug, Clone, Copy)]
@@ -39,6 +46,9 @@ impl<B: Bytes> Format<B> for Ncer<B> {
         })
     }
 }
+
+/// The most objects of a cell that is drawn. The hardware has 128 in all.
+const MOST_DRAWN: u64 = 1024;
 
 /// One sprite.
 #[derive(Debug, Clone, Copy)]
@@ -97,6 +107,101 @@ impl<B: Bytes> Cell<B> {
                 le::u16(&raw, 4),
             ]))
         })
+    }
+
+    /// Draws the cell with the tiles of its NCGR, and gives the position of the top left corner relative to the
+    /// cell. The image is as large as the objects need, and has no pixels if there are none.
+    ///
+    /// `step` is [`Ncer::tile_step`]. Colours of palette `n` are `n * 16` and up if the tiles have 16 colours,
+    /// so a palette with all of them gives the right ones. Pixels of no object, and tiles that are not there, are
+    /// 0, which is transparent. Cells of more than 1024 objects are not drawn. Objects that rotate or scale are drawn as they are stored, because what turns
+    /// them is not in this file. Not for tiles that are [linear](https://docs.rs/cartnip-ncgr).
+    pub fn to_image<T: Bytes>(
+        &self,
+        tiles: &Tiles<T>,
+        step: Option<u32>,
+    ) -> Result<(IndexedImage, [i16; 2])> {
+        if self.objects.size() / 6 > MOST_DRAWN {
+            return Err(Error::Unsupported("a cell of more than 1024 objects"));
+        }
+        let mut objects = Vec::new();
+        let [mut left, mut top, mut right, mut bottom] = [i32::MAX, i32::MAX, i32::MIN, i32::MIN];
+        for object in self.objects() {
+            let object = object?;
+            let (w, h) = object.size().ok_or(Error::Invalid("object shape"))?;
+            let (w, h) = (i32::from(w), i32::from(h));
+            // The area is twice the size, and the object is in the middle of it.
+            let (dx, dy) = if object.is_double_size() {
+                (w / 2, h / 2)
+            } else {
+                (0, 0)
+            };
+            let (x, y) = (i32::from(object.x()) + dx, i32::from(object.y()) + dy);
+            (left, top) = (left.min(x), top.min(y));
+            (right, bottom) = (right.max(x + w), bottom.max(y + h));
+            objects.push((object, x, y, w, h));
+        }
+        if objects.is_empty() {
+            let (width, height, pixels) = (0, 0, Vec::new());
+            return Ok((
+                IndexedImage {
+                    width,
+                    height,
+                    pixels,
+                },
+                [0, 0],
+            ));
+        }
+        let (width, height) = ((right - left) as usize, (bottom - top) as usize);
+        let mut pixels = vec![0; width * height];
+        // From the back to the front: a low priority is in front, and then the first object is.
+        objects.reverse();
+        objects.sort_by_key(|(object, ..)| core::cmp::Reverse(object.priority()));
+        let tile_size = tiles.depth().tile_size() as u32;
+        for (object, x, y, w, h) in objects {
+            let first = u32::from(object.tile()) * step.unwrap_or(32);
+            let row_bytes = if step.is_some() {
+                w as u32 / 8 * tile_size
+            } else {
+                1024
+            };
+            for (row, column) in
+                (0..h as u32 / 8).flat_map(|r| (0..w as u32 / 8).map(move |c| (r, c)))
+            {
+                let at = first + row * row_bytes + column * tile_size;
+                // A tile number can point between two tiles of 256 colours.
+                let Some(tile) = tiles.at_byte(at.into())? else {
+                    continue;
+                };
+                for (i, &color) in tile.iter().enumerate().filter(|(_, &color)| color != 0) {
+                    let (mut px, mut py) = (
+                        column as i32 * 8 + i as i32 % 8,
+                        row as i32 * 8 + i as i32 / 8,
+                    );
+                    if object.flip_x() {
+                        px = w - 1 - px;
+                    }
+                    if object.flip_y() {
+                        py = h - 1 - py;
+                    }
+                    let bank = if tile_size == 32 {
+                        object.palette() << 4
+                    } else {
+                        0
+                    };
+                    pixels[(y - top + py) as usize * width + (x - left + px) as usize] =
+                        bank | color;
+                }
+            }
+        }
+        Ok((
+            IndexedImage {
+                width,
+                height,
+                pixels,
+            },
+            [left as i16, top as i16],
+        ))
     }
 }
 
@@ -161,6 +266,11 @@ impl Object {
     #[must_use]
     pub const fn tile(self) -> u16 {
         self.0[2] & 0x3FF
+    }
+    /// Where the object is from front to back: 0 is in front.
+    #[must_use]
+    pub const fn priority(self) -> u8 {
+        (self.0[2] >> 10 & 3) as u8
     }
     /// Which 16-colour palette to use.
     #[must_use]

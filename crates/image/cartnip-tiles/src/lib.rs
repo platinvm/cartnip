@@ -104,6 +104,18 @@ impl<B: Bytes> Tiles<B> {
         }
     }
 
+    /// Decodes the tile that starts at a byte of the data, or `None` if it does not fit there. Sprites can have
+    /// tiles of 256 colours that start halfway through another.
+    pub fn at_byte(&self, offset: u64) -> Result<Option<Tile>> {
+        let size = self.depth.tile_size() as u64;
+        if offset > self.data.size().saturating_sub(size) || size > self.data.size() {
+            return Ok(None);
+        }
+        Tiles::new(self.data.slice(offset, size)?, self.depth)
+            .get(0)
+            .map(Some)
+    }
+
     /// Decodes tiles one by one. Data in memory is borrowed.
     pub fn decode_all(&self) -> Result<impl Iterator<Item = Tile> + '_> {
         let (data, depth) = (self.data.read_all()?, self.depth);
@@ -255,6 +267,19 @@ mod tests {
         assert_eq!((image.width, image.height), (16, 16));
         assert_eq!(image.pixels[8], 7);
         assert_eq!(image.pixels[15 * 16 + 7], 9);
+    }
+
+    #[test]
+    fn a_tile_at_a_byte() {
+        let data: [u8; 96] = core::array::from_fn(|i| i as u8);
+        let tiles = Tiles::new(&data[..], Depth::Bpp8);
+        assert_eq!(tiles.at_byte(32).unwrap().unwrap()[..], data[32..]);
+        assert_eq!(tiles.at_byte(33).unwrap(), None);
+        assert_eq!(tiles.at_byte(u64::MAX).unwrap(), None);
+        assert_eq!(
+            Tiles::new(&data[..8], Depth::Bpp4).at_byte(0).unwrap(),
+            None
+        );
     }
 
     #[test]
