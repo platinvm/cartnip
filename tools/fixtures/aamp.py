@@ -7,7 +7,7 @@ import sys
 from .common import save
 
 
-# oead 1.3.0 (Nintendo's parameter archive code, GPL-2+) writes every file. Each is then read by oead
+# oead 1.3.0 (a community library by zeldamods, GPL-2+) writes every file. Each is then read by oead
 # and by the aamp 1.4.1.post1 package (pure Python, GPL-2+, its own parser), which must both give what
 # was written (REF_SITE as in the BYAML section). `*.dump` is that tree, in the order of the hashes of
 # the names (CRC-32): `aamp PIO_VERSION TYPE_HEX`, then `list CRC` and `object CRC` (children one

@@ -4,7 +4,7 @@
 //!
 //! # What was checked, and what was not
 //!
-//! Archives written by oead 1.3.0 (Nintendo's SARC code), little and big endian, with and without
+//! Archives written by oead 1.3.0 (a community library), little and big endian, with and without
 //! alignment and with two paths that share a hash, were read back and every file compared with
 //! what oead found. Every byte of them was damaged and every length cut: the result is an error
 //! or a file inside the archive, never a panic, and names are read with one bounded read. Not

@@ -7,7 +7,7 @@ from .common import OUT, save
 from . import nsbtx  # noqa: F401  (reads files that it writes)
 
 
-# oead (pip install oead==1.3.0, Nintendo's own SARC code) writes the archives and reads them back.
+# oead (pip install oead==1.3.0, a community library by zeldamods) writes the archives and reads them back.
 # `*.files` holds what it found, in archive order (sorted by hash): each name and file after its
 # length.
 import oead

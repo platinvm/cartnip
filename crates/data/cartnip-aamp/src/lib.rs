@@ -22,7 +22,7 @@
 //!
 //! # What was checked, and what was not
 //!
-//! Files written by oead 1.3.0 (Nintendo's parameter archive code, GPL) were read by this crate, by oead
+//! Files written by oead 1.3.0 (a community library, GPL) were read by this crate, by oead
 //! and by the `aamp` Python package 1.4.1 (a separate parser), and all three gave the same tree: every
 //! type of parameter, nested lists, 120 lists, 300 parameters in one object, empty lists, objects and
 //! buffers, strings of up to 4000 bytes. Every byte of them was damaged and every length cut, and pairs

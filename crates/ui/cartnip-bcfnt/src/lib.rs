@@ -12,7 +12,7 @@
 //! [`Bcfnt::glyph_cell`] says where a glyph is on its sheet.
 //!
 //! Compared with `bcfnt2charset` from dnasdw's 3dsfont (character codes to glyph indices, through
-//! every kind of map) and the layout of NintendoWare's `ResourceFormat.h` as written there; the
+//! every kind of map) and the structures in the `ResourceFormat.h` of that project; the
 //! glyph lookup, widths and cell positions were also compared with libctru's font code (see the
 //! pull request). Tried on the 7 different fonts of one game (Pokemon X). Not read: glyph-type fonts
 //! (`CGLP`, outlines), the `CFNA` signature, and the encoding is only reported, not applied. Sheets
