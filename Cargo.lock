@@ -289,6 +289,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "cartnip-sbnk"
+version = "0.1.0"
+dependencies = [
+ "cartnip-core",
+]
+
+[[package]]
 name = "cartnip-sdat"
 version = "0.1.1"
 dependencies = [
