@@ -58,7 +58,7 @@ The byte layer and the crate that collects the others.
 
 | Format | Status | Consoles | Tested | Evidence | Known gaps |
 |---|---|---|---|---|---|
-| [cartnip](crates/base/cartnip) | implemented | GBA, DS, 3DS | damage yes; fixtures yes; real files no | pyctr 0.7.6, ndspy 4.2.0 and oead 1.3.0 through the fixtures | Has a feature for every other crate (`tests/features.rs` checks that none is missing); only 34 of them are read together in its tests |
+| [cartnip](crates/base/cartnip) | implemented | GBA, DS, 3DS | damage yes; fixtures yes; real files yes: `tests/roms` reads eleven Pokemon ROMs of the GB, GBC, GBA, DS and 3DS, skipped where they are not there | pyctr 0.7.6, ndspy 4.2.0 and oead 1.3.0 through the fixtures | Has a feature for every other crate (`tests/features.rs` checks that none is missing); only 34 of them are read together in its tests |
 | [core](crates/base/cartnip-core) | implemented | all | damage yes; fixtures no; real files no | Compared with slice indexing, `from_le_bytes` and `std::io::Cursor`, which are the standard library, not another format reader | Windows and other non-Unix file paths not run; a file changed by another program while open is not measured again |
 
 ## compression
@@ -67,11 +67,11 @@ Compression schemes, alone and told apart by their first byte.
 
 | Format | Status | Consoles | Tested | Evidence | Known gaps |
 |---|---|---|---|---|---|
-| [blz](crates/compression/cartnip-blz) | implemented | DS, 3DS | damage yes; fixtures yes; real files no | ndspy 4.2.0, pyctr 0.7.6 (also thousands of random files outside the repository) | Encoders other than ndspy's; more lenient than ndspy and pyctr about the footer padding and unused input |
+| [blz](crates/compression/cartnip-blz) | implemented | DS, 3DS | damage yes; fixtures yes; real files yes: every compressed overlay of two DS Pokemon ROMs and the code of a 3DS one, in `tests/roms` | ndspy 4.2.0, pyctr 0.7.6 (also thousands of random files outside the repository) | Encoders other than ndspy's; more lenient than ndspy and pyctr about the footer padding and unused input |
 | [cx](crates/compression/cartnip-cx) | implemented | GBA, DS | damage yes; fixtures yes; real files no | The four scheme crates below (what each compared with is there) | The BIOS Diff filters and bit unpacking are not read |
 | [cx-common](crates/compression/cartnip-cx-common) | implemented | GBA, DS | damage yes; fixtures yes (vectors copied by hand); real files no | ndspy 4.2.0 and nlzss11 1.10 for headers; a byte-by-byte loop for the sinks | The extended size of LZ10, Huffman and RLE is a choice: no independent writer for it |
 | [huffman](crates/compression/cartnip-huffman) | implemented | GBA, DS | damage yes; fixtures yes (own encoder); real files no | mGBA `bios.c`, run outside the repository (no Python package reads or writes this scheme) | Trees written by real tools (the test encoder writes breadth first); a declared size of 0 is read with an extended size, which the BIOS does not have |
-| [lz10](crates/compression/cartnip-lz10) | implemented | GBA, DS, 3DS | damage yes; fixtures yes; real files no | ndspy 4.2.0 | Outputs of 16 MiB and more (no independent LZ10 writer); encoders other than ndspy's |
+| [lz10](crates/compression/cartnip-lz10) | implemented | GBA, DS, 3DS | damage yes; fixtures yes; real files yes: 7,561 files of three DS Pokemon ROMs and 5,023 blocks of three GBA ones, in `tests/roms` | ndspy 4.2.0 | Outputs of 16 MiB and more (no independent LZ10 writer); which encoders wrote the real files is not known |
 | [lz11](crates/compression/cartnip-lz11) | implemented | DS, 3DS | damage yes; fixtures yes; real files no | nlzss11 1.10 | Encoders other than nlzss11's; the 4-byte match form and the extended size come from our fixture script, kept only when nlzss11 reads them back |
 | [rle](crates/compression/cartnip-rle) | implemented | GBA, DS | damage yes; fixtures yes (own writer); real files no | mGBA `bios.c`, run outside the repository | Writers other than ours; a declared size of 0 is read with an extended size, which the BIOS does not have |
 | [yay0](crates/compression/cartnip-yay0) | implemented | N64, GC | damage yes; fixtures yes; real files no (none found in the Pokemon dumps searched) | szs crate 0.3.7 (six encoders), gclib dff7278 | Encoders other than those; differences between encoders only partly exercised; no N64 or GameCube file at hand |
@@ -138,7 +138,7 @@ Sound samples, streams, sequences and the codecs under them.
 | [bcwav](crates/audio/cartnip-bcwav) | implemented | 3DS | damage yes; fixtures yes; real files yes: 797 BCWAV of one 3DS Pokemon ROM (all one-channel DSP-ADPCM, no loop) and one stereo sound | vgmstream | PCM and loops only on test files; a starting history other than zero; IMA ADPCM; big-endian (Wii U) files are refused |
 | [dsp-adpcm](crates/audio/cartnip-dsp-adpcm) | implemented | GC, Wii, 3DS, Wii U, Switch | damage yes; fixtures yes; real files no | vgmstream; ffmpeg where its missing rounding makes no difference | The `.dsp` file header is not read; there is no encoder |
 | [sbnk](crates/audio/cartnip-sbnk) | implemented | DS | damage yes; fixtures yes; real files yes: every instrument in the banks of three DS games | ndspy 4.2.0 | Instrument types 4 and 5 (no file uses them); unused bytes of a record |
-| [sdat](crates/audio/cartnip-sdat) | implemented | DS | damage yes; fixtures yes; real files no | ndspy 4.2.0 | Players, groups and stream players are not read; the sizes in the header are not used; names of 4096 bytes or more are refused |
+| [sdat](crates/audio/cartnip-sdat) | implemented | DS | damage yes; fixtures yes; real files yes: the SDATs of three DS Pokemon ROMs, in `tests/roms` (sequences, banks and wave archives only) | ndspy 4.2.0 | Real sequence archives and streams; players, groups and stream players are not read; the sizes in the header are not used; names of 4096 bytes or more are refused |
 | [ssar](crates/audio/cartnip-ssar) | implemented | DS | damage yes; fixtures yes; real files no (the three DS games tried have none) | ndspy 4.2.0 | Real archives; two unused bytes of each record |
 | [sseq](crates/audio/cartnip-sseq) | implemented | DS | damage yes; fixtures yes; real files yes: the sequences in the SDATs of three DS games | ndspy 4.2.0; the command table also from NitroStudio2's specification and SSEQPlayer | Whether a sequence plays as the game plays it; player variables; some prefixed commands are refused |
 | [strm](crates/audio/cartnip-strm) | implemented | DS | damage yes; fixtures yes; real files no (the three DS games tried have none) | vgmstream r2168, ndspy 4.2.0 | Real streams; blocks whose size is not a multiple of four; more than two channels |
@@ -158,14 +158,14 @@ Containers and file systems that hold other files.
 
 | Format | Status | Consoles | Tested | Evidence | Known gaps |
 |---|---|---|---|---|---|
-| [ctr-romfs](crates/archive/cartnip-ctr-romfs) | implemented | 3DS | damage yes; fixtures yes; real files no | pyctr 0.7.6 (read back our files; pyctr does not write RomFS) | No file written by another tool; the 512-unit name limit is a choice |
+| [ctr-romfs](crates/archive/cartnip-ctr-romfs) | implemented | 3DS | damage yes; fixtures yes; real files yes: the three RomFS of one 3DS Pokemon ROM, in `tests/roms` | pyctr 0.7.6 (read back our files; pyctr does not write RomFS) | No file written by another tool; the 512-unit name limit is a choice |
 | [darc](crates/archive/cartnip-darc) | implemented | 3DS | damage yes; fixtures yes; real files yes: DARC of one 3DS Pokemon ROM | pk3DS | No real DARC with more than one directory level or a name offset out of order; the big-endian variant is refused |
-| [exefs](crates/archive/cartnip-exefs) | implemented | 3DS | damage yes; fixtures yes; real files no | pyctr 0.7.6 | Hashes are handed out, not checked |
+| [exefs](crates/archive/cartnip-exefs) | implemented | 3DS | damage yes; fixtures yes; real files yes: the ExeFS of one 3DS Pokemon ROM, in `tests/roms` | pyctr 0.7.6 | Hashes are handed out, not checked |
 | [garc](crates/archive/cartnip-garc) | implemented | 3DS | damage yes; fixtures yes; real files yes: all 272 GARC of one 3DS Pokemon ROM (version 4 only) | pk3DS (6daaca9) | Version 6 on real files; the size fields of the header are not read |
-| [narc](crates/archive/cartnip-narc) | implemented | DS | damage yes; fixtures yes; real files no | ndspy 4.2.0, the only reference | Real archives |
+| [narc](crates/archive/cartnip-narc) | implemented | DS | damage yes; fixtures yes; real files yes: every NARC of three DS Pokemon ROMs, in `tests/roms` | ndspy 4.2.0, the only reference | Real archives with names (only one name in the three games) |
 | [ncch](crates/archive/cartnip-ncch) | implemented | 3DS | damage yes; fixtures yes; real files yes: a decrypted 3DS Pokemon ROM (extended header, ExeFS, a RomFS of 653 files), read only | pyctr 0.7.6 | Encrypted files; signatures and hashes; a second reader on the real file |
 | [nitro](crates/archive/cartnip-nitro) | implemented | DS | damage yes; fixtures yes; real files yes: the sections of the DS Pokemon ROMs, read only | ndspy 4.2.0 (a NARC only) | Only a NARC was compared; the files of one game with oversize section sizes have no second reader |
-| [nitrofs](crates/archive/cartnip-nitrofs) | implemented | DS | damage yes; fixtures yes; real files no | ndspy 4.2.0 | Real tables; the 64 MiB limit on a listing is a choice |
+| [nitrofs](crates/archive/cartnip-nitrofs) | implemented | DS | damage yes; fixtures yes; real files yes: the tables of three DS Pokemon ROMs, in `tests/roms` | ndspy 4.2.0 | The 64 MiB limit on a listing is a choice |
 | [sarc](crates/archive/cartnip-sarc) | implemented | 3DS, Wii U, Switch | damage yes; fixtures yes; real files no | oead 1.3.0 | Archives without names, names that are not UTF-8, archives not written by oead |
 | DISA and DIFF (3DS saves) | not started | 3DS | none yet | none yet | Large; real files need the console's keys |
 | GBFS, THP and Moflex/MODS (video) | not started | GBA, GC, Wii, DS, 3DS | none yet | none yet | Few or no files in the ROMs at hand; not planned soon |
@@ -186,7 +186,7 @@ Cartridge and disc images, executables, save files and the headers of ROMs.
 | [gba](crates/rom/cartnip-gba) | implemented | GBA | damage yes; fixtures yes; real files yes: three GBA Pokemon ROMs parse, read only; `find_compressed` finds thousands of blocks, compared with nothing | gbafix, mGBA | The logo is neither read nor checked; the scan time is not bounded for a ROM made to be slow; save files, multiboot and BIOS are not handled |
 | [gba-save](crates/rom/cartnip-gba-save) | implemented | GBA | damage yes; fixtures yes; real files yes: three GBA Pokemon ROMs, read only | VBA-M libretro detection (756d042) | Other games' strings and positions; the lookalikes this crate refuses and the looser search accepts |
 | [ncsd](crates/rom/cartnip-ncsd) | implemented | 3DS | damage yes; fixtures yes; real files yes: a decrypted 3DS Pokemon ROM, read only | pyctr 0.7.6 | Card info and signature; a second reader on the real file |
-| [nds](crates/rom/cartnip-nds) | implemented | DS | damage yes; fixtures yes; real files no | ndspy 4.2.0 (the banner against our fixture script) | ROMs with a DSi header; banner version 0x103 beyond its first 0xA40 bytes |
+| [nds](crates/rom/cartnip-nds) | implemented | DS | damage yes; fixtures yes; real files yes: three DS Pokemon ROMs, in `tests/roms` | ndspy 4.2.0 (the banner against our fixture script) | The DSi part of the header (one of the ROMs has it); banner version 0x103 beyond its first 0xA40 bytes |
 | 3DSX | not started | 3DS | none yet | none yet | No file in the ROM at hand; only devkitPro's tool writes it |
 | CRR0 and CRS | not started | 3DS | none yet | none yet | Only a loader's source and a wiki as references; no runnable reader |
 | DOL | not started | GC, Wii | none yet | none yet | No file; `elf2dol` could make one |
@@ -240,7 +240,7 @@ Titles, tickets and other small records about a program.
 
 | Format | Status | Consoles | Tested | Evidence | Known gaps |
 |---|---|---|---|---|---|
-| [smdh](crates/meta/cartnip-smdh) | implemented | 3DS | damage yes; fixtures yes; real files no | pyctr 0.7.6 (not the version, ratings, EULA version or StreetPass id) | The fields pyctr does not read are checked against our script only |
+| [smdh](crates/meta/cartnip-smdh) | implemented | 3DS | damage yes; fixtures yes; real files yes: the titles of one 3DS Pokemon ROM, in `tests/roms` | pyctr 0.7.6 (not the version, ratings, EULA version or StreetPass id) | The fields pyctr does not read are checked against our script only |
 | [ticket](crates/meta/cartnip-ticket) | implemented | 3DS | damage yes; fixtures yes; real files no (no ticket at hand) | pyctr 0.7.6, ctrtool 1.3.0 | Fields neither tool reads rest on 3dbrew only |
 | [tmd](crates/meta/cartnip-tmd) | implemented | 3DS | damage yes; fixtures yes; real files no (no TMD at hand) | pyctr 0.7.6, ctrtool 1.3.0 | The reserved fields and the signature are not read |
 | CDN title layout (cetk, tmd, contents) | not started | 3DS | none yet | none yet | Thin; waits for ticket and tmd, which are done; pyctr `CDNReader` could check it |
