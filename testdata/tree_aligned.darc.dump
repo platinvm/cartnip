@@ -1,0 +1,12 @@
+darc entries 11
+dir 0 name  end 11
+dir 1 name . end 11
+file 2 name a.bin offset 384 length 10 data d978b67d93db68b3d913
+dir 3 name sub end 9
+file 4 name b.bin offset 396 length 33 data 84945f764b735f42246d960fdc40078d4b2b86e6df4783b677f9dbbadca03cb186
+dir 5 name deep end 8
+file 6 name c.bin offset 432 length 5 data e545e1e35a
+file 7 name empty.bin offset 440 length 0 data 
+file 8 name d.bin offset 440 length 64 data 96675bb681beeb868fca42fb787863bb4325dcedc701d9167348fee38151d380b367bf4679fe6c1513b7ae5d97625439735523db13e1af2f01409f3ed09a8927
+dir 9 name 日本 end 11
+file 10 name k.bin offset 504 length 9 data a2cbeb2c2317029c61

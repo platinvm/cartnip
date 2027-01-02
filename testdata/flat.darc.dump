@@ -1,0 +1,9 @@
+darc entries 8
+dir 0 name  end 8
+dir 1 name . end 8
+file 2 name 0.bin offset 224 length 0 data 
+file 3 name 1.bin offset 224 length 5 data e6f6c7aa1f
+file 4 name 2.bin offset 232 length 10 data 94de464b1a39bc506f9d
+file 5 name 3.bin offset 244 length 15 data 9bc69411b14133b8fbe2de16b39742
+file 6 name 4.bin offset 260 length 20 data 19a55540027f4c2df5be24b0876d18797ae163c9
+file 7 name 5.bin offset 280 length 25 data 1b1a3b46bdcb994c98852cbe1a0f5507368a2eaad952941438
