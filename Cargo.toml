@@ -38,6 +38,7 @@ cartnip-gba = { path = "crates/rom/cartnip-gba" }
 cartnip-huffman = { path = "crates/compression/cartnip-huffman" }
 cartnip-lz10 = { path = "crates/compression/cartnip-lz10" }
 cartnip-lz11 = { path = "crates/compression/cartnip-lz11" }
+cartnip-msbt = { path = "crates/text/cartnip-msbt" }
 cartnip-narc = { path = "crates/archive/cartnip-narc" }
 cartnip-ncch = { path = "crates/archive/cartnip-ncch" }
 cartnip-ncgr = { path = "crates/image/cartnip-ncgr" }
