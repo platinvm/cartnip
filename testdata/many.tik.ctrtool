@@ -1,0 +1,23 @@
+sigtype RSA-2048-SHA256 (0x10004)
+issuer Root-CA00000003-XS0000000c
+titlekey A0A1A2A3A4A5A6A7A8A9AAABACADAEAF
+ticketid 0123456789abcdef
+deviceid aabbccdd
+titleid 0004000000055d00
+ticketversion 7.2.0
+licensetype 01
+keyid 05
+ecaccountid 88776655
+demolaunchcnt 5
+enabled 0x0000
+enabled 0x000c
+enabled 0x0400
+enabled 0x0401
+enabled 0x0402
+enabled 0x0403
+enabled 0x0404
+enabled 0x0405
+enabled 0x0406
+enabled 0x0407
+enabled 0xfc00
+enabled 0xfc07
