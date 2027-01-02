@@ -90,7 +90,8 @@ fn data_archive_like_pyctr() {
     assert!(ncch.is_marked_encrypted());
     assert!(ncch.extended_header().unwrap().is_none());
     assert!(ncch.exefs().unwrap().is_none());
-    assert!(ncch.is_code_compressed().is_err());
+    // No extended header means no code, so nothing is compressed.
+    assert_eq!(ncch.is_code_compressed(), Ok(false));
 }
 
 #[test]
