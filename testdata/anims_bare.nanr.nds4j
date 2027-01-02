@@ -1,0 +1,6 @@
+animations 2
+anim 0 name  element 0 flags 1 mode 1 loop 0 frames 1
+ frame duration 3 cell 17812
+anim 1 name  element 1 flags 1 mode 2 loop 1 frames 2
+ frame duration 2 cell 57204 move -251 -260 turn -13006 scale 21086 -126099
+ frame duration 2 cell 40350 move -261 227 turn -16972 scale -127194 -100385
