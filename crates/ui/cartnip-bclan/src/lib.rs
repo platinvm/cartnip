@@ -112,15 +112,18 @@ fn section_at<B: Bytes>(src: &B, at: u64) -> Result<([u8; 4], B, u64)> {
     Ok(([raw[0], raw[1], raw[2], raw[3]], whole, size))
 }
 
-/// The bytes at `at` up to the zero that ends them.
+/// The bytes at `at` up to the zero that ends them. Reads one byte at a time up to that zero, and
+/// copies nothing.
 fn text_at<B: Bytes>(src: &B, at: u64) -> Result<B> {
-    let rest = src.slice_from(at)?;
-    let all = rest.read_all()?;
-    let end = all
-        .iter()
-        .position(|&b| b == 0)
-        .ok_or(Error::Invalid("name has no end"))?;
-    rest.slice(0, end as u64)
+    let mut end = at;
+    loop {
+        match src.u8_at(end) {
+            Ok(0) => break,
+            Ok(_) => end += 1,
+            Err(_) => return Err(Error::Invalid("name has no end")),
+        }
+    }
+    src.slice(at, end - at)
 }
 
 /// `offset + index * size`, which cannot pass 2^64 for 32-bit offsets and 16-bit indexes.

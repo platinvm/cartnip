@@ -421,3 +421,26 @@ fn the_probe_follows_the_rule() {
     assert_eq!(Bclan::probe(&&LAYOUT[..100]), Confidence::Likely);
     assert_eq!(Bclan::probe(&&b"NOPE"[..]), Confidence::No);
 }
+
+/// Names that never end are found without reading the rest of the section again for each one.
+#[test]
+fn names_without_an_end_are_errors_for_every_index() {
+    let mut data = LAYOUT.to_vec();
+    let pai = section(&data, b"pai1");
+    let size = at_u32(&data, pai + 4);
+    // Every byte after the fields and the offsets of the textures is not zero.
+    for b in &mut data[pai + 0x1C..pai + size] {
+        *b = b'a';
+    }
+    data[pai + 0xC..pai + 0xE].copy_from_slice(&2_u16.to_le_bytes());
+    data[pai + 0xE..pai + 0x10].copy_from_slice(&0_u16.to_le_bytes());
+    word(&mut data, pai + 0x14, 8);
+    word(&mut data, pai + 0x18, 9);
+    let animation = data.as_bclan().unwrap().animation().unwrap().unwrap();
+    for i in 0..2 {
+        assert_eq!(
+            animation.texture(i).err(),
+            Some(Error::Invalid("name has no end"))
+        );
+    }
+}
