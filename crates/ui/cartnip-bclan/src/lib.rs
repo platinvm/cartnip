@@ -12,8 +12,8 @@
 //!   a tag has curves ([`Curve`], one for each thing that changes, such as the x position), and a curve has key
 //!   frames ([`KeyFrame`]).
 //!
-//! Other sections are among the [`sections`](Bclan::sections) and are not read. Names are bytes
-//! (ASCII), as they are in the file.
+//! Other sections (`pah1` in most files of the game tried) are among the [`sections`](Bclan::sections) and are not
+//! read. Names are bytes (ASCII), as they are in the file.
 //!
 //! Compared with the CLAN reader of Switch-Toolbox (KillzXGaming, commit `cadd6f7`) on the fixtures and on
 //! every animation of one game (see the pull request). Not read: what lies between the fields of a
