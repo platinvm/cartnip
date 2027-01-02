@@ -19,7 +19,7 @@ edition = "2021"
 rust-version = "1.81"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/platinvm/cartnip"
-# Nothing is published to crates.io yet, see docs/development.md.
+# Nothing is published to crates.io yet.
 publish = false
 
 [workspace.dependencies]

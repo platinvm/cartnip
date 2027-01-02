@@ -1,7 +1,7 @@
 # Design ideas
 
-Where the code should go, and why. These are intentions: the first crates will show whether they
-hold, and this page changes with them.
+Where the code should go, and why. These are the rules the crates on `main` follow, and what is
+still only an intention is said so. This page changes when the code does.
 
 - **One crate per format.** A tool that needs one format should not have to build forty.
 - **Slicing bytes gives back the same type.** A file in an archive in a ROM in memory should still be
@@ -13,7 +13,9 @@ hold, and this page changes with them.
 - **Offsets, sizes and counts are never trusted.** Check them against the file before using them, and
   check limits before allocating rather than after. People will open files they did not make.
 - **No `unsafe`, no outside dependencies, and `no_std` with `alloc`.** This keeps the crates easy to
-  audit and to embed.
+  audit and to embed. The workspace denies `unsafe_code`; only a few test files allow it, to count
+  allocations. File access and `std::io` adapters are behind the `std` feature of `cartnip-core`
+  (and `cartnip-nds`), on by default and off with `default-features = false`.
 
 ## Errors
 
