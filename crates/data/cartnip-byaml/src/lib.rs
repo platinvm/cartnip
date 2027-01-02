@@ -30,7 +30,7 @@
 //!
 //! # What was checked, and what was not
 //!
-//! Files written by oead 1.3.0 (Nintendo's BYML code, GPL) in versions 1 to 4 and both byte orders
+//! Files written by oead 1.3.0 (a community library, GPL) in versions 1 to 4 and both byte orders
 //! were read by this crate, by oead, and by the `byml` Python package 2.4.5 (a separate parser), and
 //! all three gave the same tree: every type of node, empty and nested containers, unicode text, 700
 //! keys, arrays of 1 to 300 elements, 60 levels of nesting. Every byte of them was damaged and every

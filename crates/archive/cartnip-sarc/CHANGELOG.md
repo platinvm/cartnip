@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+Documentation: oead, which the results are compared with, is a community library, not Nintendo's own code.
+
 ## 0.2.0
 
 `Node` is `#[non_exhaustive]`. `Probe` follows the one rule of `cartnip-core`: a missing magic number is `No`, a matching one with everything agreeing is `Certain`, and a matching one with something that does not agree is `Likely` (a cut file used to be `No`). Error messages no longer name the format (`docs/design.md`). The documentation says what was and was not checked.

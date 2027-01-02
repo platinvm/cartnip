@@ -1,4 +1,4 @@
-//! Every archive was written by oead 1.3.0 (Nintendo's SARC code), see `tools/make_fixtures.py`, and
+//! Every archive was written by oead 1.3.0 (a community library), see `tools/make_fixtures.py`, and
 //! read back by it. `*.files` holds what oead found, in archive order: each path and file after
 //! its length. `layout` and `layout.be` are little and big endian; `layout.aligned` pads its files
 //! to 0x80; `clash` has two paths with one hash. Not tried on real files.

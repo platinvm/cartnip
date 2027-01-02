@@ -204,7 +204,7 @@ Layouts, layout animations and fonts.
 
 | Format | Status | Consoles | Tested | Evidence | Known gaps |
 |---|---|---|---|---|---|
-| [bcfnt](crates/ui/cartnip-bcfnt) | implemented | 3DS | damage yes; fixtures yes; real files yes: the 7 fonts of one 3DS Pokemon ROM | `bcfnt2charset` of 3dsfont, libctru, NintendoWare `ResourceFormat.h` | Glyph-type fonts (`CGLP`), the `CFNA` signature; the encoding is reported, not applied; compressed sheets are refused |
+| [bcfnt](crates/ui/cartnip-bcfnt) | implemented | 3DS | damage yes; fixtures yes; real files yes: the 7 fonts of one 3DS Pokemon ROM | `bcfnt2charset` and `ResourceFormat.h` of 3dsfont, libctru | Glyph-type fonts (`CGLP`), the `CFNA` signature; the encoding is reported, not applied; compressed sheets are refused |
 | [bclan](crates/ui/cartnip-bclan) | implemented | 3DS | damage yes; fixtures yes; real files yes: every animation of one 3DS Pokemon ROM | Switch-Toolbox (commit cadd6f7) | User-data entries are refused; some sections are not read; big-endian files are refused; names of 4096 bytes or more are refused |
 | [bclyt](crates/ui/cartnip-bclyt) | implemented | 3DS | damage yes; fixtures yes; real files yes: every layout of one 3DS Pokemon ROM | EveryFileExplorer (2015) | The window pane beyond common fields, later parts of materials, and the `prt1` pane of later games; big-endian files are refused, and texture and font names of 4096 bytes or more |
 | [nftr](crates/ui/cartnip-nftr) | implemented | DS | damage yes; fixtures yes; real files yes: the 5 fonts of DS Pokemon Black | Nds4j (`NitroFont`), NintyFont | The `TGLP` font type, rotated or vertical glyphs; version 0x0102 fonts only on our own files |

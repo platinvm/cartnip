@@ -7,7 +7,7 @@ import sys
 from .common import save
 
 
-# oead 1.3.0 (Nintendo's BYML code, GPL-2+) writes every file. Each file is then read by oead and by
+# oead 1.3.0 (a community library by zeldamods, GPL-2+) writes every file. Each file is then read by oead and by
 # the byml 2.4.5.post1 package (pure Python, GPL-2+, its own parser: it shares no code with oead), which
 # must both give what was written. REF_SITE names the site-packages folder of a throwaway venv that holds
 # byml (and sortedcontainers and PyYAML). `*.dump` is what was read, one node per line: `null`, `bool 1`,
