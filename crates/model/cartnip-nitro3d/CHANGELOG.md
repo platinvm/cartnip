@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+`Name::new`, for the lists of names that animation files keep outside dictionaries.
+
 ## 0.2.1
 
 `Steps` and `Curve`: how the animation files store a number that changes over time (a value every 1, 2 or 4 frames, then one per frame; a step of 8 is `Unsupported`, any other step or code `Invalid`), shared by the animation crates. The documentation no longer says animation files were not looked at.

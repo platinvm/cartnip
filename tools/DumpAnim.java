@@ -92,6 +92,13 @@ public class DumpAnim {
                 for (Map.Entry<Integer, TexturePatternAnimationSet.TexturePalette> e : m.getKeyframes().entrySet())
                     s.append("k ").append(e.getKey()).append(' ').append(e.getValue().getTexture()).append(' ')
                      .append(e.getValue().getPalette()).append('\n');
+                // What it shows at the first 40 frames, every 16th one and the last.
+                for (int fr = 0; fr < an.getFrameCount(); fr++) {
+                    if (fr >= 40 && fr % 16 != 0 && fr != an.getFrameCount() - 1) continue;
+                    TexturePatternAnimationSet.TexturePalette tp = m.at(fr);
+                    s.append("a ").append(fr).append(' ');
+                    s.append(tp == null ? "-" : tp.getTexture() + " " + tp.getPalette()).append('\n');
+                }
             }
         }
     }
