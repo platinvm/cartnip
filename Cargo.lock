@@ -249,6 +249,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "cartnip-msbt"
+version = "0.1.0"
+dependencies = [
+ "cartnip-core",
+]
+
+[[package]]
 name = "cartnip-nanr"
 version = "0.1.0"
 dependencies = [
