@@ -18,43 +18,115 @@
 //! stops when the output is complete, without insisting that all of the input was used. ndspy
 //! guesses at data appended after the block; this crate does not, so `data` must end where the block
 //! does.
+//!
+//! # A footer that grows nothing
+//!
+//! If the growth in the footer (the last 4 bytes) is 0, the data is not compressed: nothing
+//! could be decompressed to the same size. That is not an error. The result is the whole input,
+//! footer included, unchanged, which is what ndspy 4.2.0 does with data that is "probably not
+//! compressed". The [`Info`] of such data has the same compressed and decompressed size, and
+//! nothing else tells it apart. A footer that is not valid, with a growth that is not 0, is an
+//! error.
+//!
+//! # The same functions as the other compression crates
+//!
+//! [`decompress`], [`decompress_into`] with a limit, and [`measure`], which decodes through a
+//! window of 8 KiB instead of an output buffer, so it does not allocate. [`Info`] has no scheme:
+//! there is no header to read it from.
 
 #![no_std]
 
 extern crate alloc;
 
-use alloc::{vec, vec::Vec};
+use alloc::vec::Vec;
 use cartnip_core::{le, Error, Result};
+use cartnip_cx_common::TRUNCATED;
 
-/// Largest output this crate will produce: 256 MiB.
-pub const LIMIT: usize = 256 << 20;
+/// Largest output [`decompress`] will produce: 256 MiB.
+pub const LIMIT: usize = cartnip_cx_common::DEFAULT_LIMIT;
 
-const TRUNCATED: Error = Error::Invalid("compressed data ends too early");
+const OVER_LIMIT: Error = Error::Unsupported("decompressed size is over the limit");
 
-/// Decompresses `data`, which must end exactly where the compressed block does.
-///
-/// A footer that says "not compressed" yields a plain copy.
-pub fn decompress(data: &[u8]) -> Result<Vec<u8>> {
+/// What a compressed block says about itself.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Info {
+    /// Size of the block: all of the input, as it must end where the block does.
+    pub compressed_size: usize,
+    /// Size of the output.
+    pub decompressed_size: usize,
+}
+
+/// Where the decoder reads and writes bytes that have been put out.
+trait Output {
+    fn put(&mut self, at: usize, byte: u8);
+    fn get(&self, at: usize) -> u8;
+}
+
+impl Output for Vec<u8> {
+    fn put(&mut self, at: usize, byte: u8) {
+        self[at] = byte;
+    }
+    fn get(&self, at: usize) -> u8 {
+        self[at]
+    }
+}
+
+/// The last 8 KiB written. A match reaches back at most 4098 bytes, in output order.
+struct Window([u8; 8192]);
+
+impl Output for Window {
+    fn put(&mut self, at: usize, byte: u8) {
+        self.0[at & 8191] = byte;
+    }
+    fn get(&self, at: usize) -> u8 {
+        self.0[at & 8191]
+    }
+}
+
+/// What the footer says, checked against the input.
+struct Plan {
+    /// Size of the output.
+    size: usize,
+    /// Where the compressed part starts.
+    stop: usize,
+    /// Bytes the footer takes up.
+    footer_len: usize,
+}
+
+/// Reads the footer. `None` means "not compressed".
+fn plan(data: &[u8], limit: usize) -> Result<Option<Plan>> {
     let footer = data.last_chunk::<8>().ok_or(TRUNCATED)?;
     let extra = le::u32(footer, 4) as usize;
     if extra == 0 {
-        return Ok(data.to_vec());
+        return Ok(None);
     }
     let info = le::u32(footer, 0) as usize;
     let (packed, footer_len) = (info & 0xFF_FFFF, info >> 24);
     if packed > data.len() || footer_len < 8 || footer_len > packed {
         return Err(Error::Invalid("backwards LZ footer"));
     }
-    let size = data.len().checked_add(extra).filter(|&n| n <= LIMIT);
-    let size = size.ok_or(Error::Unsupported("decompressed size is over the limit"))?;
+    let size = data.len().checked_add(extra).filter(|&n| n <= limit);
+    let size = size.ok_or(OVER_LIMIT)?;
     let stop = data.len() - packed;
     // A match turns 2 bytes into at most 18, plus a flag byte for every 8 of them.
     if size - stop > packed.saturating_mul(9) {
         return Err(Error::Invalid("backwards LZ output size"));
     }
+    Ok(Some(Plan {
+        size,
+        stop,
+        footer_len,
+    }))
+}
 
-    let mut out = vec![0; size];
-    out[..stop].copy_from_slice(&data[..stop]);
+/// Decodes the compressed part of `data`, from the end, into `out`. The part before `stop` is
+/// not touched.
+fn decode(data: &[u8], plan: &Plan, out: &mut impl Output) -> Result<()> {
+    let Plan {
+        size,
+        stop,
+        footer_len,
+    } = *plan;
     let mut src = data.len() - footer_len;
     let mut dst = size;
     let mut next = || -> Result<u8> {
@@ -72,7 +144,7 @@ pub fn decompress(data: &[u8]) -> Result<Vec<u8>> {
             }
             if flags >> bit & 1 == 0 {
                 dst -= 1;
-                out[dst] = next()?;
+                out.put(dst, next()?);
                 continue;
             }
             let (high, low) = (next()?, next()?);
@@ -82,11 +154,67 @@ pub fn decompress(data: &[u8]) -> Result<Vec<u8>> {
             }
             for _ in 0..(usize::from(high >> 4) + 3).min(dst - stop) {
                 dst -= 1;
-                out[dst] = out[dst + back];
+                out.put(dst, out.get(dst + back));
             }
         }
     }
+    Ok(())
+}
+
+/// Decompresses `data`, which must end exactly where the compressed block does, into a new
+/// vector. Fails if the output would be larger than [`LIMIT`].
+///
+/// Data that is not compressed (see the crate documentation) is returned as it is.
+pub fn decompress(data: &[u8]) -> Result<Vec<u8>> {
+    let mut out = Vec::new();
+    decompress_into(data, &mut out, LIMIT)?;
     Ok(out)
+}
+
+/// Decompresses `data` into `out`, replacing its contents but reusing its memory.
+///
+/// Fails if the output would be larger than `limit`. `out` is empty after an error.
+pub fn decompress_into(data: &[u8], out: &mut Vec<u8>, limit: usize) -> Result<Info> {
+    out.clear();
+    let Some(plan) = plan(data, limit)? else {
+        if data.len() > limit {
+            return Err(OVER_LIMIT);
+        }
+        out.extend_from_slice(data);
+        return Ok(Info {
+            compressed_size: data.len(),
+            decompressed_size: data.len(),
+        });
+    };
+    // The size has been checked against the input: it is at most 9 times as much.
+    out.resize(plan.size, 0);
+    out[..plan.stop].copy_from_slice(&data[..plan.stop]);
+    if let Err(error) = decode(data, &plan, out) {
+        out.clear();
+        return Err(error);
+    }
+    Ok(Info {
+        compressed_size: data.len(),
+        decompressed_size: plan.size,
+    })
+}
+
+/// Checks that `data` decompresses, without allocating or producing output.
+pub fn measure(data: &[u8]) -> Result<Info> {
+    let Some(plan) = plan(data, LIMIT)? else {
+        if data.len() > LIMIT {
+            return Err(OVER_LIMIT);
+        }
+        return Ok(Info {
+            compressed_size: data.len(),
+            decompressed_size: data.len(),
+        });
+    };
+    decode(data, &plan, &mut Window([0; 8192]))?;
+    Ok(Info {
+        compressed_size: data.len(),
+        decompressed_size: plan.size,
+    })
 }
 
 #[cfg(test)]

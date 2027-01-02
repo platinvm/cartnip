@@ -2,7 +2,7 @@
 //! which also reads them back, and so does pyctr 0.7.6 (`decompress_code`, for 3DS `.code`) for all
 //! of them but `noise.blz`, which ndspy stores as it is, with a footer that says so.
 
-use cartnip_blz::decompress;
+use cartnip_blz::{decompress, decompress_into, measure, Info};
 
 const PLAIN: &[u8] = include_bytes!("../../../../testdata/plain.bin");
 const FAR: &[u8] = include_bytes!("../../../../testdata/far.bin");
@@ -30,12 +30,29 @@ fn files() -> Vec<(&'static str, &'static [u8], Vec<u8>)> {
 fn reads_what_ndspy_and_pyctr_agree_with() {
     for (name, packed, plain) in files() {
         assert!(decompress(packed).unwrap() == plain, "{name}");
+        // `measure` decodes through a window and says the same, and so does `decompress_into`.
+        let info = Info {
+            compressed_size: packed.len(),
+            decompressed_size: plain.len(),
+        };
+        assert_eq!(measure(packed).unwrap(), info, "{name}");
+        let mut out = vec![1, 2, 3];
+        assert_eq!(
+            decompress_into(packed, &mut out, plain.len()).unwrap(),
+            info
+        );
+        assert!(out == plain, "{name}");
+        // One byte less than the output is over the limit, and leaves nothing behind.
+        assert!(decompress_into(packed, &mut out, plain.len() - 1).is_err());
+        assert!(out.is_empty());
     }
 }
 
 #[test]
 fn a_footer_that_says_not_compressed_gives_a_copy() {
     assert_eq!(decompress(&[0; 8]).unwrap(), [0; 8]);
+    let info = measure(&[0; 8]).unwrap();
+    assert_eq!((info.compressed_size, info.decompressed_size), (8, 8));
     assert_eq!(decompress(&[9, 0, 0, 0, 0, 0, 0, 0]).unwrap().len(), 8);
 }
 
@@ -53,8 +70,12 @@ fn the_uncompressed_beginning_is_kept() {
 /// Errors are fine; panics are not, and neither is more output than the format can expand to: a
 /// match makes at most 18 bytes from 2, plus a flag byte for every eight.
 fn check(data: &[u8]) {
+    let measured = measure(data);
     if let Ok(out) = decompress(data) {
         assert!(out.len() <= 9 * data.len());
+        assert_eq!(measured.unwrap().decompressed_size, out.len());
+    } else {
+        assert!(measured.is_err());
     }
 }
 

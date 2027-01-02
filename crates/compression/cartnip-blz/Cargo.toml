@@ -1,7 +1,7 @@
 [package]
 name = "cartnip-blz"
 description = "Backwards LZ decompression for DS and 3DS code"
-version = "0.1.0"
+version = "0.1.1"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -13,3 +13,4 @@ workspace = true
 
 [dependencies]
 cartnip-core.workspace = true
+cartnip-cx-common.workspace = true
