@@ -22,13 +22,16 @@
 //! files. It only applies when no section follows `RAHC`, so that the pixels never reach into
 //! the bytes of another section.
 //!
-//! Not handled: 3,341 NCGRs of Pokemon Black (version 0x0101) store a `RAHC` size larger than the
-//! whole file, although the declared pixels fit. `cartnip-nitro` refuses a section that goes
-//! past the end of the file, so they give an error.
+//! # A section size larger than the file
+//!
+//! 3,341 of the 9,324 NCGRs of Pokemon Black (version 0x0101) store a `RAHC` size larger than the
+//! whole file, although the declared pixels fit. `cartnip-nitro` cuts a last section to the end
+//! of the file, so they are read. If the declared pixels do not fit in what is left, the file
+//! is cut and gives an error.
 #![no_std]
 
 use cartnip_core::{le, Bytes, Error, Format, Result};
-use cartnip_nitro::{payload, NitroFile};
+use cartnip_nitro::NitroFile;
 use cartnip_tiles::{unpack_linear, Depth, IndexedImage, Tiles};
 
 /// Tiles (`.NCGR`).
@@ -44,14 +47,15 @@ pub struct Ncgr<B> {
 impl<B: Bytes> Format<B> for Ncgr<B> {
     fn parse(src: B) -> Result<Self> {
         let file = NitroFile::open(src.clone(), b"RGCN")?;
-        let section = file.require(b"RAHC")?;
+        let part = file.require_section(b"RAHC")?;
+        let section = part.data.clone();
         let head: [u8; 0x18] = section.array_at(0)?;
         let (height, width) = (le::u16(&head, 0), le::u16(&head, 2));
         let (size, offset) = (
             u64::from(le::u32(&head, 0x10)),
             u64::from(le::u32(&head, 0x14)),
         );
-        let mut data = payload(&section, offset, size)?;
+        let mut data = part.payload(offset, size)?;
         // Some files store a section size that is too small for the pixels they declare, and
         // the file goes on after it. If the whole declared size is there, use it.
         if size > section.size().saturating_sub(offset) {

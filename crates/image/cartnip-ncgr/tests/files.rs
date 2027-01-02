@@ -209,3 +209,22 @@ fn every_byte_damaged_and_every_length_cut() {
         }
     }
 }
+
+/// 3,341 real NCGRs of Pokemon Black store a section size (and file size) larger than the file,
+/// with all the declared pixels there. A cut file is not that: the pixels are missing.
+#[test]
+fn a_section_size_larger_than_the_file_is_forgiven_only_if_the_pixels_are_there() {
+    for c in &CASES {
+        let mut file = c.file.to_vec();
+        file[8..12].copy_from_slice(&0x2030u32.to_le_bytes());
+        file[0x14..0x18].copy_from_slice(&0x2020u32.to_le_bytes());
+        let ncgr = file.as_ncgr().unwrap();
+        assert_eq!(ncgr.data(), c.file.as_ncgr().unwrap().data());
+        assert_eq!(
+            ncgr.to_image(c.columns).unwrap(),
+            c.file.as_ncgr().unwrap().to_image(c.columns).unwrap()
+        );
+        // One pixel byte less than declared.
+        assert!(file[..file.len() - 1].as_ncgr().is_err());
+    }
+}

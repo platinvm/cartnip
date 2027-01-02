@@ -93,3 +93,12 @@ fn every_byte_damaged_and_every_length_cut() {
         use_it(&FILE[..len]);
     }
 }
+
+#[test]
+fn a_section_size_larger_than_the_file_is_forgiven_only_if_the_entries_are_there() {
+    let mut file = FILE.to_vec();
+    file[8..12].copy_from_slice(&0x2030u32.to_le_bytes());
+    file[0x14..0x18].copy_from_slice(&0x2020u32.to_le_bytes());
+    assert_eq!(file.as_nscr().unwrap().len(), 128);
+    assert!(file[..file.len() - 1].as_nscr().is_err());
+}

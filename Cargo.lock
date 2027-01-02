@@ -4,7 +4,7 @@ version = 3
 
 [[package]]
 name = "cartnip"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "cartnip-bcstm",
  "cartnip-bgr555",
@@ -191,7 +191,7 @@ dependencies = [
 
 [[package]]
 name = "cartnip-ncgr"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "cartnip-bgr555",
  "cartnip-core",
@@ -201,7 +201,7 @@ dependencies = [
 
 [[package]]
 name = "cartnip-nclr"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "cartnip-bgr555",
  "cartnip-core",
@@ -226,7 +226,7 @@ dependencies = [
 
 [[package]]
 name = "cartnip-nitro"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "cartnip-core",
 ]
@@ -266,7 +266,7 @@ dependencies = [
 
 [[package]]
 name = "cartnip-nscr"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cartnip-core",
  "cartnip-nitro",

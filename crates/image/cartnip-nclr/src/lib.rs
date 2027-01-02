@@ -23,8 +23,8 @@
 #![no_std]
 
 use cartnip_bgr555::Palette;
-use cartnip_core::{Bytes, Format, Result};
-use cartnip_nitro::{payload, NitroFile};
+use cartnip_core::{le, Bytes, Error, Format, Result};
+use cartnip_nitro::NitroFile;
 use cartnip_tiles::Depth;
 
 /// Bytes in one palette: 16 colours for 4bpp tiles, 256 for 8bpp.
@@ -46,7 +46,8 @@ pub struct Nclr<B> {
 impl<B: Bytes> Format<B> for Nclr<B> {
     fn parse(src: B) -> Result<Self> {
         let file = NitroFile::open(src, b"RLCN")?;
-        let section = file.require(b"TTLP")?;
+        let part = file.require_section(b"TTLP")?;
+        let section = &part.data;
         let depth = Depth::from_nitro(section.u16_at(0)?.into())?;
         let (size, offset) = (section.u32_at(8)?, section.u32_at(12)?);
         // Files that leave out unused palettes list the numbers of the ones they have.
@@ -62,11 +63,18 @@ impl<B: Bytes> Format<B> for Nclr<B> {
             // write 16 palettes' worth (or 256 colours) minus what is stored there, so it is
             // too small, and too big if the palettes are few. The list says how many there are.
             Some(numbers) => {
-                let rest = payload(&section, offset.into(), 0)?;
                 let stored = (numbers.size() / 2).saturating_mul(palette_bytes(depth));
+                let rest = part.payload(offset.into(), 0)?;
+                if part.truncated && stored > rest.size() {
+                    return Err(Error::OutOfBounds {
+                        offset: offset.into(),
+                        len: stored,
+                        size: section.size(),
+                    });
+                }
                 rest.slice(0, stored.min(rest.size()))?
             }
-            None => payload(&section, offset.into(), size.into())?,
+            None => part.payload(offset.into(), size.into())?,
         };
         Ok(Nclr {
             data,
@@ -95,14 +103,10 @@ impl<B: Bytes> Nclr<B> {
     pub fn palette(&self, number: usize) -> Result<Option<Palette<B>>> {
         let index = match &self.numbers {
             Some(numbers) => {
-                let mut found = None;
-                for i in 0..numbers.size() / 2 {
-                    if usize::from(numbers.u16_at(i * 2)?) == number {
-                        found = Some(i);
-                        break;
-                    }
-                }
-                found
+                let list = numbers.read_all()?;
+                list.chunks_exact(2)
+                    .position(|pair| usize::from(le::u16(pair, 0)) == number)
+                    .map(|index| index as u64)
             }
             None => Some(number as u64),
         };

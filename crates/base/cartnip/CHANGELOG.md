@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+Breaking, because `cartnip::nitro` is `cartnip-nitro` 0.2.0: see its changelog.
+
 ## 0.1.1
 
 Fixed the documentation of the `std` feature: it is now real, because no format crate turns `std` on
