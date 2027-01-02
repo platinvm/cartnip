@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+`Encoding` is `#[non_exhaustive]`. Samples are widened with `cartnip_core::pcm`. Error messages no longer name the format (`docs/design.md`).
+
 ## 0.1.2
 
 Added `decode_adpcm`, the ADPCM decoder that `Swav::decode` uses, for the blocks of a stream.

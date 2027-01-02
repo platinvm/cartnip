@@ -43,6 +43,7 @@ fn line(at: u64, next: u64, event: &Event) -> String {
         Event::AllocateTracks(bits) => format!("alloc {bits}"),
         Event::End => "end".into(),
         Event::Command { command, value } => format!("command {command} {value}"),
+        _ => unreachable!("a command added later needs a line here"),
     };
     format!("{at} {} {what}", next - at)
 }

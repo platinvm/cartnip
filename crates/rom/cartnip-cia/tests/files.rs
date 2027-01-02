@@ -109,7 +109,7 @@ fn mostly_zeros_are_not_a_cia() {
     file[..2].copy_from_slice(&[0x20, 0x20]);
     assert_eq!(Cia::probe(&&file[..]), Confidence::No);
     for (file, _) in FILES {
-        assert_eq!(Cia::probe(&file), Confidence::Certain);
+        assert_eq!(Cia::probe(&file), Confidence::Likely); // there is no magic number
     }
     assert_eq!(
         Cia::probe(&&include_bytes!("../../../../testdata/test.cxi")[..]),

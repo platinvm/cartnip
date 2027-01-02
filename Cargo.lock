@@ -4,7 +4,7 @@ version = 3
 
 [[package]]
 name = "cartnip"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "cartnip-bcstm",
  "cartnip-bgr555",
@@ -44,7 +44,7 @@ dependencies = [
 
 [[package]]
 name = "cartnip-bcstm"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "cartnip-core",
  "cartnip-dsp-adpcm",
@@ -52,7 +52,7 @@ dependencies = [
 
 [[package]]
 name = "cartnip-bgr555"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cartnip-core",
 ]
@@ -67,7 +67,7 @@ dependencies = [
 
 [[package]]
 name = "cartnip-cia"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "cartnip-core",
 ]
@@ -78,14 +78,14 @@ version = "0.2.0"
 
 [[package]]
 name = "cartnip-ctr-romfs"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "cartnip-core",
 ]
 
 [[package]]
 name = "cartnip-cx"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "cartnip-core",
  "cartnip-cx-common",
@@ -97,46 +97,46 @@ dependencies = [
 
 [[package]]
 name = "cartnip-cx-common"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "cartnip-core",
 ]
 
 [[package]]
 name = "cartnip-darc"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "cartnip-core",
 ]
 
 [[package]]
 name = "cartnip-dsp-adpcm"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cartnip-core",
 ]
 
 [[package]]
 name = "cartnip-etc1"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "cartnip-exefs"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "cartnip-core",
 ]
 
 [[package]]
 name = "cartnip-garc"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "cartnip-core",
 ]
 
 [[package]]
 name = "cartnip-gba"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "cartnip-core",
  "cartnip-cx",
@@ -144,7 +144,7 @@ dependencies = [
 
 [[package]]
 name = "cartnip-huffman"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "cartnip-core",
  "cartnip-cx-common",
@@ -152,7 +152,7 @@ dependencies = [
 
 [[package]]
 name = "cartnip-lz10"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "cartnip-core",
  "cartnip-cx-common",
@@ -160,7 +160,7 @@ dependencies = [
 
 [[package]]
 name = "cartnip-lz11"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "cartnip-core",
  "cartnip-cx-common",
@@ -168,7 +168,7 @@ dependencies = [
 
 [[package]]
 name = "cartnip-narc"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "cartnip-core",
  "cartnip-nitro",
@@ -177,14 +177,14 @@ dependencies = [
 
 [[package]]
 name = "cartnip-ncch"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "cartnip-core",
 ]
 
 [[package]]
 name = "cartnip-ncer"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "cartnip-core",
  "cartnip-nitro",
@@ -192,7 +192,7 @@ dependencies = [
 
 [[package]]
 name = "cartnip-ncgr"
-version = "0.1.2"
+version = "0.2.0"
 dependencies = [
  "cartnip-bgr555",
  "cartnip-core",
@@ -202,7 +202,7 @@ dependencies = [
 
 [[package]]
 name = "cartnip-nclr"
-version = "0.1.2"
+version = "0.2.0"
 dependencies = [
  "cartnip-bgr555",
  "cartnip-core",
@@ -212,14 +212,14 @@ dependencies = [
 
 [[package]]
 name = "cartnip-ncsd"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "cartnip-core",
 ]
 
 [[package]]
 name = "cartnip-nds"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "cartnip-core",
  "cartnip-nitrofs",
@@ -227,28 +227,28 @@ dependencies = [
 
 [[package]]
 name = "cartnip-nitro"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "cartnip-core",
 ]
 
 [[package]]
 name = "cartnip-nitro3d"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "cartnip-core",
 ]
 
 [[package]]
 name = "cartnip-nitrofs"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "cartnip-core",
 ]
 
 [[package]]
 name = "cartnip-nsbmd"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "cartnip-bgr555",
  "cartnip-core",
@@ -258,7 +258,7 @@ dependencies = [
 
 [[package]]
 name = "cartnip-nsbtx"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "cartnip-bgr555",
  "cartnip-core",
@@ -267,7 +267,7 @@ dependencies = [
 
 [[package]]
 name = "cartnip-nscr"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "cartnip-core",
  "cartnip-nitro",
@@ -276,7 +276,7 @@ dependencies = [
 
 [[package]]
 name = "cartnip-rle"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "cartnip-core",
  "cartnip-cx-common",
@@ -284,35 +284,35 @@ dependencies = [
 
 [[package]]
 name = "cartnip-sarc"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "cartnip-core",
 ]
 
 [[package]]
 name = "cartnip-sbnk"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "cartnip-core",
 ]
 
 [[package]]
 name = "cartnip-sdat"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "cartnip-core",
 ]
 
 [[package]]
 name = "cartnip-smdh"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "cartnip-core",
 ]
 
 [[package]]
 name = "cartnip-ssar"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "cartnip-core",
  "cartnip-sseq",
@@ -320,14 +320,14 @@ dependencies = [
 
 [[package]]
 name = "cartnip-sseq"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "cartnip-core",
 ]
 
 [[package]]
 name = "cartnip-strm"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "cartnip-core",
  "cartnip-swav",
@@ -335,7 +335,7 @@ dependencies = [
 
 [[package]]
 name = "cartnip-swar"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "cartnip-core",
  "cartnip-swav",
@@ -343,14 +343,14 @@ dependencies = [
 
 [[package]]
 name = "cartnip-swav"
-version = "0.1.2"
+version = "0.2.0"
 dependencies = [
  "cartnip-core",
 ]
 
 [[package]]
 name = "cartnip-tiles"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "cartnip-bgr555",
  "cartnip-core",

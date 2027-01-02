@@ -39,7 +39,7 @@ fn decodes_like_ndspy() {
         let tiles = Tiles::new(c.bin, c.depth);
         assert_eq!(tiles.len(), 12);
         let want: Vec<&[u8]> = c.indices.chunks(64).collect();
-        for (i, tile) in tiles.iter().unwrap().enumerate() {
+        for (i, tile) in tiles.decode_all().unwrap().enumerate() {
             assert_eq!(tile[..], *want[i], "{:?} tile {i}", c.depth);
             assert_eq!(tiles.get(i).unwrap()[..], *want[i]);
         }
@@ -103,7 +103,7 @@ fn every_length_and_index_is_an_error_or_a_tile() {
             let tiles = Tiles::new(&c.bin[..cut], c.depth);
             let n = cut / c.depth.tile_size();
             assert_eq!(tiles.len(), n);
-            assert_eq!(tiles.iter().unwrap().count(), n);
+            assert_eq!(tiles.decode_all().unwrap().count(), n);
             for i in [n, n + 1, usize::MAX / 64, usize::MAX] {
                 assert!(tiles.get(i).is_err(), "cut {cut}, index {i}");
             }

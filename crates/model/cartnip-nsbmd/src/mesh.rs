@@ -7,6 +7,7 @@ use cartnip_nitro3d::{fx16, fx32};
 
 /// Triangles, grouped by material.
 #[derive(Debug, Clone, PartialEq, Default)]
+#[non_exhaustive]
 pub struct Mesh {
     /// The groups, in the order they are first drawn.
     pub groups: Vec<Group>,
@@ -14,6 +15,7 @@ pub struct Mesh {
 
 /// The triangles that share a material.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct Group {
     /// Index of the material in [`Model::materials`].
     pub material: Option<usize>,
@@ -23,6 +25,7 @@ pub struct Group {
 
 /// A corner of a triangle.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[non_exhaustive]
 pub struct Vertex {
     /// Position.
     pub position: [f32; 3],

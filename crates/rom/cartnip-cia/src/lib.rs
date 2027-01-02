@@ -1,9 +1,17 @@
 //! CIA, an installable 3DS title.
 //!
 //! Nothing here decrypts.
+//!
+//! # What was checked, and what was not
+//!
+//! Two synthetic files (both signature types, a meta section, an encrypted content, and a content
+//! that the file leaves out) read back by pyctr 0.7.6 agree with this crate in every offset and
+//! size, and every byte of them damaged and every length cut gives an error or a result, never a
+//! panic. There is no magic number, so [`Probe`](cartnip_core::Probe) says at most `Likely`. Not
+//! checked: any real CIA (none was available), the signatures, and encrypted contents.
 #![no_std]
 
-use cartnip_core::{le, Bytes, Error, Format, Result};
+use cartnip_core::{be, le, Bytes, Error, Format, Result};
 
 /// An installable title (`.cia`).
 #[derive(Debug, Clone, Copy)]
@@ -18,6 +26,7 @@ pub struct Cia<B> {
 
 /// One of the NCCHs in a [`Cia`].
 #[derive(Debug, Clone, Copy)]
+#[non_exhaustive]
 pub struct Content<B> {
     /// Content id, used in the file names of an installed title.
     pub id: u32,
@@ -34,7 +43,7 @@ impl<B: Bytes> Format<B> for Cia<B> {
         let head: [u8; 0x20] = src.array_at(0)?;
         let header_size = le::u32(&head, 0);
         if header_size != 0x2020 {
-            return Err(Error::Invalid("CIA header size"));
+            return Err(Error::Invalid("header size"));
         }
         // The header does not store offsets: sections follow each other, 64-byte aligned.
         let mut end = u64::from(header_size);
@@ -137,16 +146,16 @@ impl<B: Bytes> Cia<B> {
         pos: &mut u64,
     ) -> Result<Option<Content<B>>> {
         let raw: [u8; 16] = records.array_at(u64::from(n) * 0x30)?;
-        let index = u16::from_be_bytes(le::array(&raw, 4));
+        let index = be::u16(&raw, 4);
         // A bitmap in the CIA header says which contents are included.
         let present = self.src.u8_at(0x20 + u64::from(index / 8))?;
         if present & (0x80 >> (index % 8)) == 0 {
             return Ok(None);
         }
-        let data = all.slice(*pos, u64::from_be_bytes(le::array(&raw, 8)))?;
+        let data = all.slice(*pos, be::u64(&raw, 8))?;
         *pos += data.size();
         Ok(Some(Content {
-            id: u32::from_be_bytes(le::array(&raw, 0)),
+            id: be::u32(&raw, 0),
             index,
             encrypted: raw[7] & 1 != 0,
             data,
@@ -156,24 +165,18 @@ impl<B: Bytes> Cia<B> {
 
 impl<B: Bytes> cartnip_core::Probe<B> for Cia<B> {
     fn probe(src: &B) -> cartnip_core::Confidence {
-        use cartnip_core::Confidence;
-        // There is no magic number, and zeros make a valid header. The metadata's signature type
-        // is the first thing that other data would not have.
-        let contents = Cia::parse(src.clone()).and_then(|cia| cia.contents().map(drop));
-        match contents {
-            Ok(()) => Confidence::Certain,
-            Err(_) => Confidence::No,
-        }
+        // There is no magic number, and zeros make a valid header. Contents that all fit are
+        // the most that can be said.
+        cartnip_core::Confidence::unmarked(
+            Cia::parse(src.clone()).is_ok_and(|cia| cia.contents().is_ok()),
+        )
     }
 }
 
-/// Adds [`as_cia`](CiaExt::as_cia) to any bytes.
-pub trait CiaExt: Bytes {
-    /// Interprets these bytes as an installable title.
-    #[allow(clippy::wrong_self_convention)]
-    fn as_cia(self) -> Result<Cia<Self>> {
-        self.parse_as()
+cartnip_core::ext_trait! {
+    /// Adds [`as_cia`](CiaExt::as_cia) to any bytes.
+    pub trait CiaExt {
+        /// Interprets these bytes as an installable title.
+        fn as_cia -> Cia;
     }
 }
-
-impl<B: Bytes> CiaExt for B {}

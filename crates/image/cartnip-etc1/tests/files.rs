@@ -34,12 +34,12 @@ fn little_endian_is_the_3ds_order() {
 fn every_bit_of_every_block_decodes() {
     for block in BLOCKS.chunks_exact(8).take(64) {
         let bits = u64::from_be_bytes(block.try_into().unwrap());
-        decode_block(bits);
+        let _ = decode_block(bits);
         for bit in 0..64 {
-            decode_block(bits ^ 1 << bit);
+            let _ = decode_block(bits ^ 1 << bit);
         }
     }
     for bits in [0, u64::MAX, 1 << 33, u64::MAX ^ 1 << 33] {
-        decode_block(bits);
+        let _ = decode_block(bits);
     }
 }

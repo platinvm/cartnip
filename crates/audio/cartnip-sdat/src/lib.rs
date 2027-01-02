@@ -10,10 +10,11 @@
 extern crate alloc;
 
 use alloc::borrow::Cow;
-use cartnip_core::{le, Bytes, Confidence, Error, Format, Probe, Result};
+use cartnip_core::{le, Bytes, Error, Format, Result};
 
 /// The kinds of entry that are backed by a file.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum Kind {
     /// Music (`SSEQ`).
     Sequence = 0,
@@ -70,14 +71,7 @@ impl<B: Bytes> Format<B> for Sdat<B> {
     }
 }
 
-impl<B: Bytes> Probe<B> for Sdat<B> {
-    fn probe(src: &B) -> Confidence {
-        match Sdat::parse(src.clone()) {
-            Ok(_) => Confidence::Certain,
-            Err(_) => Confidence::No,
-        }
-    }
-}
+cartnip_core::probe_by_magic!(Sdat, b"SDAT");
 
 /// Finds item `index` of list `kind` in a SYMB or INFO block. Zero offsets mark empty slots.
 fn lookup<B: Bytes>(block: &B, kind: Kind, index: usize, stride: u64) -> Result<Option<u64>> {
@@ -169,13 +163,10 @@ pub fn name_to_string(name: &impl Bytes) -> Result<alloc::string::String> {
     Ok(alloc::string::String::from_utf8_lossy(&bytes).into_owned())
 }
 
-/// Adds [`as_sdat`](SdatExt::as_sdat) to any bytes.
-pub trait SdatExt: Bytes {
-    /// Interprets these bytes as a sound archive.
-    #[allow(clippy::wrong_self_convention)]
-    fn as_sdat(self) -> Result<Sdat<Self>> {
-        self.parse_as()
+cartnip_core::ext_trait! {
+    /// Adds [`as_sdat`](SdatExt::as_sdat) to any bytes.
+    pub trait SdatExt {
+        /// Interprets these bytes as a sound archive.
+        fn as_sdat -> Sdat;
     }
 }
-
-impl<B: Bytes> SdatExt for B {}

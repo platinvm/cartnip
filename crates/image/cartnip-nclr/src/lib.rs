@@ -29,10 +29,7 @@ use cartnip_tiles::Depth;
 
 /// Bytes in one palette: 16 colours for 4bpp tiles, 256 for 8bpp.
 fn palette_bytes(depth: Depth) -> u64 {
-    match depth {
-        Depth::Bpp4 => 16 * 2,
-        Depth::Bpp8 => 256 * 2,
-    }
+    depth.colors() as u64 * 2
 }
 
 /// Palettes (`.NCLR`).
@@ -45,7 +42,7 @@ pub struct Nclr<B> {
 
 impl<B: Bytes> Format<B> for Nclr<B> {
     fn parse(src: B) -> Result<Self> {
-        let file = NitroFile::open(src, b"RLCN")?;
+        let file = NitroFile::parse(src, b"RLCN")?;
         let part = file.require_section(b"TTLP")?;
         let section = &part.data;
         let depth = Depth::from_nitro(section.u16_at(0)?.into())?;
@@ -122,26 +119,12 @@ impl<B: Bytes> Nclr<B> {
     }
 }
 
-impl<B: Bytes> cartnip_core::Probe<B> for Nclr<B> {
-    fn probe(src: &B) -> cartnip_core::Confidence {
-        use cartnip_core::Confidence;
-        match Nclr::parse(src.clone()) {
-            Ok(_) => Confidence::Certain,
-            Err(cartnip_core::Error::BadMagic { .. } | cartnip_core::Error::OutOfBounds { .. }) => {
-                Confidence::No
-            }
-            Err(_) => Confidence::Maybe,
-        }
+cartnip_core::probe_by_magic!(Nclr, b"RLCN");
+
+cartnip_core::ext_trait! {
+    /// Adds [`as_nclr`](NclrExt::as_nclr) to any bytes.
+    pub trait NclrExt {
+        /// Interprets these bytes as palettes.
+        fn as_nclr -> Nclr;
     }
 }
-
-/// Adds [`as_nclr`](NclrExt::as_nclr) to any bytes.
-pub trait NclrExt: Bytes {
-    /// Interprets these bytes as palettes.
-    #[allow(clippy::wrong_self_convention)]
-    fn as_nclr(self) -> Result<Nclr<Self>> {
-        self.parse_as()
-    }
-}
-
-impl<B: Bytes> NclrExt for B {}

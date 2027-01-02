@@ -46,7 +46,7 @@ pub struct Ncgr<B> {
 
 impl<B: Bytes> Format<B> for Ncgr<B> {
     fn parse(src: B) -> Result<Self> {
-        let file = NitroFile::open(src.clone(), b"RGCN")?;
+        let file = NitroFile::parse(src.clone(), b"RGCN")?;
         let part = file.require_section(b"RAHC")?;
         let section = part.data.clone();
         let head: [u8; 0x18] = section.array_at(0)?;
@@ -148,26 +148,12 @@ impl<B: Bytes> Ncgr<B> {
     }
 }
 
-impl<B: Bytes> cartnip_core::Probe<B> for Ncgr<B> {
-    fn probe(src: &B) -> cartnip_core::Confidence {
-        use cartnip_core::Confidence;
-        match Ncgr::parse(src.clone()) {
-            Ok(_) => Confidence::Certain,
-            Err(cartnip_core::Error::BadMagic { .. } | cartnip_core::Error::OutOfBounds { .. }) => {
-                Confidence::No
-            }
-            Err(_) => Confidence::Maybe,
-        }
+cartnip_core::probe_by_magic!(Ncgr, b"RGCN");
+
+cartnip_core::ext_trait! {
+    /// Adds [`as_ncgr`](NcgrExt::as_ncgr) to any bytes.
+    pub trait NcgrExt {
+        /// Interprets these bytes as tiles.
+        fn as_ncgr -> Ncgr;
     }
 }
-
-/// Adds [`as_ncgr`](NcgrExt::as_ncgr) to any bytes.
-pub trait NcgrExt: Bytes {
-    /// Interprets these bytes as tiles.
-    #[allow(clippy::wrong_self_convention)]
-    fn as_ncgr(self) -> Result<Ncgr<Self>> {
-        self.parse_as()
-    }
-}
-
-impl<B: Bytes> NcgrExt for B {}

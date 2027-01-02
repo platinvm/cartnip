@@ -17,6 +17,7 @@ use cartnip_core::{le, Bytes, Error, Format, Result};
 
 /// How a sample is stored.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum Encoding {
     /// Signed 8-bit.
     Pcm8,
@@ -42,13 +43,13 @@ impl<B: Bytes> Format<B> for Swav<B> {
             0 => Encoding::Pcm8,
             1 => Encoding::Pcm16,
             2 => Encoding::Adpcm,
-            _ => return Err(Error::Invalid("SWAV sample encoding")),
+            _ => return Err(Error::Invalid("sample encoding")),
         };
         let start = le::u16(&head, 6);
         // Both lengths count 32-bit words.
         let size = (u64::from(start) + u64::from(le::u32(&head, 8))) * 4;
         if encoding == Encoding::Adpcm && size < 4 {
-            return Err(Error::Invalid("SWAV ADPCM has no decoder state"));
+            return Err(Error::Invalid("ADPCM has no decoder state"));
         }
         Ok(Swav {
             data: src.slice(12, size)?,
@@ -92,11 +93,8 @@ impl<B: Bytes> Swav<B> {
     pub fn decode(&self) -> Result<Vec<i16>> {
         let data = self.data.read_all()?;
         Ok(match self.encoding {
-            Encoding::Pcm8 => data.iter().map(|&b| i16::from(b as i8) << 8).collect(),
-            Encoding::Pcm16 => data
-                .chunks_exact(2)
-                .map(|b| i16::from_le_bytes([b[0], b[1]]))
-                .collect(),
+            Encoding::Pcm8 => cartnip_core::pcm::pcm8_to_i16(&data).collect(),
+            Encoding::Pcm16 => cartnip_core::pcm::pcm16_le(&data).collect(),
             Encoding::Adpcm => decode_adpcm(&data),
         })
     }
@@ -115,6 +113,7 @@ const STEPS: [u16; 89] = [
 /// index and a zero. The header itself gives no sample, and the nibbles follow, low one first.
 /// Streams (`cartnip-strm`) hold a block of this for every stretch of samples. Data shorter than
 /// the header gives no samples.
+#[must_use]
 pub fn decode_adpcm(data: &[u8]) -> Vec<i16> {
     let Some((head, body)) = data.split_first_chunk::<4>() else {
         return Vec::new();
@@ -146,16 +145,13 @@ pub fn decode_adpcm(data: &[u8]) -> Vec<i16> {
     out
 }
 
-/// Adds [`as_swav`](SwavExt::as_swav) to any bytes.
-pub trait SwavExt: Bytes {
-    /// Interprets these bytes as a headerless sample.
-    #[allow(clippy::wrong_self_convention)]
-    fn as_swav(self) -> Result<Swav<Self>> {
-        self.parse_as()
+cartnip_core::ext_trait! {
+    /// Adds [`as_swav`](SwavExt::as_swav) to any bytes.
+    pub trait SwavExt {
+        /// Interprets these bytes as a headerless sample.
+        fn as_swav -> Swav;
     }
 }
-
-impl<B: Bytes> SwavExt for B {}
 
 #[cfg(test)]
 mod tests {

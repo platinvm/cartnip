@@ -14,7 +14,7 @@
 extern crate alloc;
 
 use alloc::{string::String, vec::Vec};
-use cartnip_core::{le, Bytes, Confidence, Format, Probe, Result};
+use cartnip_core::{le, Bytes, Format, Result};
 
 /// Length of every SMDH.
 pub const SIZE: u64 = 0x36C0;
@@ -30,6 +30,7 @@ pub struct Smdh<B> {
 /// A language that has its own titles. The format has room for four more, which are unused.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[allow(missing_docs)]
+#[non_exhaustive]
 pub enum Language {
     Japanese,
     English,
@@ -47,6 +48,7 @@ pub enum Language {
 
 /// The names of a program in one language. All three can be empty.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Title {
     /// The short description: the name of the program.
     pub short: String,
@@ -68,14 +70,7 @@ impl<B: Bytes> Format<B> for Smdh<B> {
     }
 }
 
-impl<B: Bytes> Probe<B> for Smdh<B> {
-    fn probe(src: &B) -> Confidence {
-        match Smdh::parse(src.clone()) {
-            Ok(_) => Confidence::Certain,
-            Err(_) => Confidence::No,
-        }
-    }
-}
+cartnip_core::probe_by_magic!(Smdh, b"SMDH");
 
 /// Text that ends at the first zero unit. Units that are not UTF-16 become U+FFFD.
 fn text(raw: &[u8]) -> String {
@@ -165,13 +160,10 @@ fn rgb8(color: u16) -> [u8; 3] {
     ]
 }
 
-/// Adds [`as_smdh`](SmdhExt::as_smdh) to any bytes.
-pub trait SmdhExt: Bytes {
-    /// Interprets these bytes as an SMDH.
-    #[allow(clippy::wrong_self_convention)]
-    fn as_smdh(self) -> Result<Smdh<Self>> {
-        self.parse_as()
+cartnip_core::ext_trait! {
+    /// Adds [`as_smdh`](SmdhExt::as_smdh) to any bytes.
+    pub trait SmdhExt {
+        /// Interprets these bytes as an SMDH.
+        fn as_smdh -> Smdh;
     }
 }
-
-impl<B: Bytes> SmdhExt for B {}

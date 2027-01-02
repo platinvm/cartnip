@@ -9,7 +9,7 @@ extern crate alloc;
 
 use alloc::{vec, vec::Vec};
 use cartnip_bgr555::Bgr555;
-use cartnip_core::{le, Bytes, Confidence, Error, Format, Probe, Result};
+use cartnip_core::{le, Bytes, Error, Format, Result};
 pub use cartnip_nitro3d::Name;
 use cartnip_nitro3d::{Dictionary, Nitro3d};
 
@@ -21,22 +21,15 @@ pub struct Nsbtx<B> {
 
 impl<B: Bytes> Format<B> for Nsbtx<B> {
     fn parse(src: B) -> Result<Self> {
-        let block = Nitro3d::open(src, b"BTX0")?.find(b"TEX0")?;
-        let block = block.ok_or(Error::Invalid("NSBTX has no TEX0 block"))?;
+        let block = Nitro3d::parse(src, b"BTX0")?.find(b"TEX0")?;
+        let block = block.ok_or(Error::Invalid("no TEX0 block"))?;
         Ok(Nsbtx {
             textures: block.parse_as()?,
         })
     }
 }
 
-impl<B: Bytes> Probe<B> for Nsbtx<B> {
-    fn probe(src: &B) -> Confidence {
-        match Nsbtx::parse(src.clone()) {
-            Ok(_) => Confidence::Certain,
-            Err(_) => Confidence::No,
-        }
-    }
-}
+cartnip_core::probe_by_magic!(Nsbtx, b"BTX0");
 
 impl<B: Bytes> Nsbtx<B> {
     /// The textures and palettes.
@@ -47,6 +40,7 @@ impl<B: Bytes> Nsbtx<B> {
 
 /// How a texture stores its pixels.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum TextureFormat {
     /// 5-bit palette index, 3-bit alpha.
     A3I5 = 1,
@@ -141,7 +135,7 @@ impl<B: Bytes> Tex0<B> {
             5 => TextureFormat::Compressed,
             6 => TextureFormat::A5I3,
             7 => TextureFormat::Direct,
-            _ => return Err(Error::Unsupported("texture without a format")),
+            _ => return Err(Error::Invalid("texture has no format")),
         };
         Ok(Texture {
             name: self.textures.name(index)?,
@@ -364,16 +358,13 @@ fn similarity(a: &[u8], b: &[u8]) -> (usize, usize) {
     (longest.unwrap_or(0), common(a, b))
 }
 
-/// Adds [`as_nsbtx`](NsbtxExt::as_nsbtx) to any bytes.
-pub trait NsbtxExt: Bytes {
-    /// Interprets these bytes as a texture file.
-    #[allow(clippy::wrong_self_convention)]
-    fn as_nsbtx(self) -> Result<Nsbtx<Self>> {
-        self.parse_as()
+cartnip_core::ext_trait! {
+    /// Adds [`as_nsbtx`](NsbtxExt::as_nsbtx) to any bytes.
+    pub trait NsbtxExt {
+        /// Interprets these bytes as a texture file.
+        fn as_nsbtx -> Nsbtx;
     }
 }
-
-impl<B: Bytes> NsbtxExt for B {}
 
 #[cfg(test)]
 mod tests {

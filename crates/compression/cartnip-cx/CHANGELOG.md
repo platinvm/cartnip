@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+`Scheme` of `cartnip-cx-common` is `#[non_exhaustive]`: a scheme this crate does not know gives `Unsupported`.
+
 ## 0.1.1
 
 Test: what a zero size in a header does for every scheme. No change to the code.

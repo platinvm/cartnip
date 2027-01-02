@@ -25,6 +25,7 @@ const MODIFIERS: [[i32; 2]; 8] = [
 ///
 /// The first byte of a block in the ETC1 specification is the highest byte of `bits`. So use
 /// `u64::from_be_bytes` for standard files, and `u64::from_le_bytes` for 3DS textures.
+#[must_use]
 pub fn decode_block(bits: u64) -> [[u8; 3]; 16] {
     let field = |at: u32, len: u32| (bits >> at & ((1 << len) - 1)) as i32;
     let flip = field(32, 1) != 0;

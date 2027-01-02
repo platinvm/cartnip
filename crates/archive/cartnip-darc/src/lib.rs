@@ -14,7 +14,7 @@
 extern crate alloc;
 
 use alloc::{string::String, vec, vec::Vec};
-use cartnip_core::{le, Bytes, Confidence, Error, Format, Probe, Result};
+use cartnip_core::{le, Bytes, Error, Format, Result};
 
 const DIR: u32 = 0x0100_0000;
 
@@ -40,11 +40,13 @@ pub struct Entry {
 
 impl Entry {
     /// Whether this is a directory.
+    #[must_use]
     pub fn is_dir(&self) -> bool {
         self.name & DIR != 0
     }
 
     /// For a directory, the index just past the last entry inside it.
+    #[must_use]
     pub fn dir_end(&self) -> Option<u32> {
         self.is_dir().then_some(self.size)
     }
@@ -55,27 +57,19 @@ impl<B: Bytes> Format<B> for Darc<B> {
         src.expect_magic(0, b"darc")?;
         let head: [u8; 0x1C] = src.array_at(0)?;
         if le::u16(&head, 4) != 0xFEFF {
-            return Err(Error::Unsupported("big-endian DARC"));
+            return Err(Error::Unsupported("big-endian"));
         }
         let table = src.slice(le::u32(&head, 0x10).into(), le::u32(&head, 0x14).into())?;
         // The root directory spans every entry.
         let count = table.u32_at(8)?;
         if u64::from(count) * 12 > table.size() {
-            return Err(Error::Invalid("DARC entry count"));
+            return Err(Error::Invalid("entry count"));
         }
         Ok(Darc { src, table, count })
     }
 }
 
-impl<B: Bytes> Probe<B> for Darc<B> {
-    fn probe(src: &B) -> Confidence {
-        match Darc::parse(src.clone()) {
-            Ok(_) => Confidence::Certain,
-            Err(Error::Unsupported(_)) => Confidence::Likely,
-            Err(_) => Confidence::No,
-        }
-    }
-}
+cartnip_core::probe_by_magic!(Darc, b"darc");
 
 impl<B: Bytes> Darc<B> {
     /// Number of entries, including the root directory.
@@ -108,7 +102,7 @@ impl<B: Bytes> Darc<B> {
         loop {
             match self.table.u16_at(start + units.len() as u64 * 2)? {
                 0 => break,
-                _ if units.len() == 0x400 => return Err(Error::Invalid("DARC name is too long")),
+                _ if units.len() == 0x400 => return Err(Error::Invalid("name is too long")),
                 unit => units.push(unit),
             }
         }
@@ -133,17 +127,17 @@ impl<B: Bytes> Darc<B> {
             while open.len() > 1 && open.last().is_some_and(|&(end, _)| index >= end) {
                 open.pop();
             }
-            let (end, prefix) = open.last().ok_or(Error::Invalid("DARC directories"))?;
+            let (end, prefix) = open.last().ok_or(Error::Invalid("directories"))?;
             let entry = self.entry(index)?;
             let path = alloc::format!("{prefix}{}", self.name(&entry)?);
             text += path.len();
             if text > MAX_PATH_TEXT {
-                return Err(Error::Invalid("DARC directories"));
+                return Err(Error::Invalid("directories"));
             }
             match entry.dir_end() {
                 // Insisting on proper nesting also bounds how long paths can get.
                 Some(inner) if inner as usize > *end || open.len() > 64 => {
-                    return Err(Error::Invalid("DARC directories"))
+                    return Err(Error::Invalid("directories"))
                 }
                 Some(inner) => open.push((inner as usize, path + "/")),
                 None => out.push((path, self.data(&entry)?)),
@@ -153,16 +147,13 @@ impl<B: Bytes> Darc<B> {
     }
 }
 
-/// Adds [`as_darc`](DarcExt::as_darc) to any bytes.
-pub trait DarcExt: Bytes {
-    /// Interprets these bytes as a DARC archive.
-    #[allow(clippy::wrong_self_convention)]
-    fn as_darc(self) -> Result<Darc<Self>> {
-        self.parse_as()
+cartnip_core::ext_trait! {
+    /// Adds [`as_darc`](DarcExt::as_darc) to any bytes.
+    pub trait DarcExt {
+        /// Interprets these bytes as a DARC archive.
+        fn as_darc -> Darc;
     }
 }
-
-impl<B: Bytes> DarcExt for B {}
 
 #[cfg(test)]
 mod tests {

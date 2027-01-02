@@ -2,6 +2,17 @@
 //!
 //! Nothing here decrypts. Retail dumps must be decrypted first; [`Ncch::is_marked_encrypted`]
 //! tells you what the header claims.
+//!
+//! # What was checked, and what was not
+//!
+//! Synthetic files read back by pyctr 0.7.6 (product code, program id, the encryption mark, and
+//! the offset and size of each section) agree with this crate, and every byte of them damaged and
+//! every length cut gives an error or a result, never a panic. The media unit size and the flag
+//! for compressed code are not read by pyctr and rest on the fixture script. Read only, on a
+//! decrypted `.3ds` of Pokemon X (nothing is kept here): the three partitions are NCCHs, and for the
+//! game the extended header, the ExeFS (with `.code`, `icon` and `banner`) and a RomFS of 653 files
+//! can be read, and `.code` decompresses with `cartnip-blz`. Not checked: encrypted files (nothing
+//! is decrypted), the signature and hashes, and any second reader on the real file.
 #![no_std]
 
 use cartnip_core::{le, Bytes, Format, Result};
@@ -38,8 +49,7 @@ impl<B: Bytes> Ncch<B> {
 
     /// The product code, such as `CTR-P-XXXX`.
     pub fn product_code(&self) -> &[u8] {
-        let code = &self.head[0x150..0x160];
-        &code[..code.iter().position(|&b| b == 0).unwrap_or(16)]
+        cartnip_core::trim_zero(&self.head[0x150..0x160])
     }
 
     /// The two-character publisher code.
@@ -108,31 +118,25 @@ impl<B: Bytes> Ncch<B> {
 
 impl<B: Bytes> cartnip_core::Probe<B> for Ncch<B> {
     fn probe(src: &B) -> cartnip_core::Confidence {
-        use cartnip_core::Confidence;
-        let Ok(ncch) = Ncch::parse(src.clone()) else {
-            return Confidence::No;
-        };
-        // The signature alone is four bytes; sections that fit make it certain.
-        let sections = [ncch.extended_header(), ncch.exefs(), ncch.romfs()];
-        let fit = sections.iter().all(|section| section.is_ok());
-        let any = sections
-            .iter()
-            .any(|section| matches!(section, Ok(Some(_))));
-        if fit && any {
-            Confidence::Certain
-        } else {
-            Confidence::Likely
-        }
+        cartnip_core::Confidence::from_magic(src, 0x100, b"NCCH", || {
+            let Ok(ncch) = Ncch::parse(src.clone()) else {
+                return false;
+            };
+            // The signature alone is four bytes; sections that fit and exist make it certain.
+            let sections = [ncch.extended_header(), ncch.exefs(), ncch.romfs()];
+            let fit = sections.iter().all(|section| section.is_ok());
+            let any = sections
+                .iter()
+                .any(|section| matches!(section, Ok(Some(_))));
+            fit && any
+        })
     }
 }
 
-/// Adds [`as_ncch`](NcchExt::as_ncch) to any bytes.
-pub trait NcchExt: Bytes {
-    /// Interprets these bytes as an NCCH.
-    #[allow(clippy::wrong_self_convention)]
-    fn as_ncch(self) -> Result<Ncch<Self>> {
-        self.parse_as()
+cartnip_core::ext_trait! {
+    /// Adds [`as_ncch`](NcchExt::as_ncch) to any bytes.
+    pub trait NcchExt {
+        /// Interprets these bytes as an NCCH.
+        fn as_ncch -> Ncch;
     }
 }
-
-impl<B: Bytes> NcchExt for B {}

@@ -15,7 +15,7 @@
 //! command (those are refused).
 #![no_std]
 
-use cartnip_core::{le, Bytes, Confidence, Error, Format, Probe, Result};
+use cartnip_core::{le, Bytes, Error, Format, Result};
 
 /// A sequence.
 #[derive(Debug, Clone, Copy)]
@@ -43,14 +43,7 @@ impl<B: Bytes> Format<B> for Sseq<B> {
     }
 }
 
-impl<B: Bytes> Probe<B> for Sseq<B> {
-    fn probe(src: &B) -> Confidence {
-        match Sseq::parse(src.clone()) {
-            Ok(_) => Confidence::Certain,
-            Err(_) => Confidence::No,
-        }
-    }
-}
+cartnip_core::probe_by_magic!(Sseq, b"SSEQ");
 
 impl<B: Bytes> Sseq<B> {
     /// The bytes of the commands. Offsets given to [`event_at`](Self::event_at) and found in
@@ -119,6 +112,7 @@ impl<B: Bytes> Iterator for Events<'_, B> {
 
 /// What a prefix command changes about the command after it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Prefix {
     /// `0xA0`: the last value is a random number from `min` to `max`.
     Random {
@@ -133,6 +127,7 @@ pub enum Prefix {
 
 /// One command.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Event {
     /// `0x00..=0x7F`: plays a note. The byte is the pitch. Bit 7 of the velocity is kept in
     /// `velocity`, because its meaning is not known.
@@ -356,13 +351,10 @@ pub fn decode_event<B: Bytes>(data: &B, offset: u64) -> Result<(Event, u64)> {
     Ok((event, at))
 }
 
-/// Adds [`as_sseq`](SseqExt::as_sseq) to any bytes.
-pub trait SseqExt: Bytes {
-    /// Interprets these bytes as a sequence.
-    #[allow(clippy::wrong_self_convention)]
-    fn as_sseq(self) -> Result<Sseq<Self>> {
-        self.parse_as()
+cartnip_core::ext_trait! {
+    /// Adds [`as_sseq`](SseqExt::as_sseq) to any bytes.
+    pub trait SseqExt {
+        /// Interprets these bytes as a sequence.
+        fn as_sseq -> Sseq;
     }
 }
-
-impl<B: Bytes> SseqExt for B {}

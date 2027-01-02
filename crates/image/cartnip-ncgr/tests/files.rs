@@ -178,7 +178,7 @@ fn use_it(data: &[u8]) {
     if let Ok(ncgr) = data.as_ncgr() {
         let _ = (ncgr.size_in_tiles(), ncgr.tile_step());
         assert!(ncgr.data().len() <= data.len());
-        let _ = ncgr.tiles().iter().map(|t| t.for_each(drop));
+        let _ = ncgr.tiles().decode_all().map(|t| t.for_each(drop));
         for columns in [0, 1, 5, usize::MAX] {
             if let Ok(image) = ncgr.to_image(columns) {
                 assert_eq!(image.pixels.len(), image.width * image.height);

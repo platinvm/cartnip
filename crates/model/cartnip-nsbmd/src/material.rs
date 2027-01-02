@@ -7,6 +7,7 @@ use cartnip_nitro3d::Dictionary;
 
 /// How to draw a surface.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[non_exhaustive]
 pub struct Material {
     /// Its name.
     pub name: Name,
@@ -45,6 +46,7 @@ pub struct Material {
 
 impl Material {
     /// The assigned texture, or else the material's own name.
+    #[must_use]
     pub fn texture_name(&self) -> Name {
         self.texture.unwrap_or(self.name)
     }

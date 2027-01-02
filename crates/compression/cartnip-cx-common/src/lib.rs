@@ -36,6 +36,7 @@ pub const DEFAULT_LIMIT: usize = 256 << 20;
 
 /// A compression scheme, as named by the first byte of the data.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum Scheme {
     /// LZ77 with matches of 3 to 18 bytes. Type `0x10`.
     Lz10,
@@ -288,6 +289,7 @@ pub fn decode_lz(
 
 /// Joins the two bytes that hold a 12-bit match distance.
 #[inline]
+#[must_use]
 pub fn distance(high: u8, low: u8) -> usize {
     (usize::from(high & 0xF) << 8 | usize::from(low)) + 1
 }

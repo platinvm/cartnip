@@ -10,10 +10,11 @@
 //! archives a bank uses (the sound archive says).
 #![no_std]
 
-use cartnip_core::{le, Bytes, Confidence, Error, Format, Probe, Result};
+use cartnip_core::{le, Bytes, Error, Format, Result};
 
 /// One note definition: what plays, and how its envelope goes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Note {
     /// 1 for a sample, 2 for a square wave, 3 for noise, and 4 or 5 for the other single-note
     /// types that the player knows.
@@ -112,6 +113,7 @@ impl Regional {
     }
 
     /// The note definition for a pitch, or `None` above the last region.
+    #[must_use]
     pub fn get(&self, pitch: u8) -> Option<Note> {
         self.regions()
             .find(|region| pitch <= region.last_pitch)
@@ -121,6 +123,7 @@ impl Regional {
 
 /// An instrument.
 #[derive(Debug, Clone, Copy)]
+#[non_exhaustive]
 pub enum Instrument<B> {
     /// The same note for every pitch (types 1 to 5).
     Single(Note),
@@ -148,14 +151,7 @@ impl<B: Bytes> Format<B> for Sbnk<B> {
     }
 }
 
-impl<B: Bytes> Probe<B> for Sbnk<B> {
-    fn probe(src: &B) -> Confidence {
-        match Sbnk::parse(src.clone()) {
-            Ok(_) => Confidence::Certain,
-            Err(_) => Confidence::No,
-        }
-    }
-}
+cartnip_core::probe_by_magic!(Sbnk, b"SBNK");
 
 impl<B: Bytes> Sbnk<B> {
     /// Number of instrument slots. Some are empty.
@@ -213,13 +209,10 @@ impl<B: Bytes> Sbnk<B> {
     }
 }
 
-/// Adds [`as_sbnk`](SbnkExt::as_sbnk) to any bytes.
-pub trait SbnkExt: Bytes {
-    /// Interprets these bytes as an instrument bank.
-    #[allow(clippy::wrong_self_convention)]
-    fn as_sbnk(self) -> Result<Sbnk<Self>> {
-        self.parse_as()
+cartnip_core::ext_trait! {
+    /// Adds [`as_sbnk`](SbnkExt::as_sbnk) to any bytes.
+    pub trait SbnkExt {
+        /// Interprets these bytes as an instrument bank.
+        fn as_sbnk -> Sbnk;
     }
 }
-
-impl<B: Bytes> SbnkExt for B {}

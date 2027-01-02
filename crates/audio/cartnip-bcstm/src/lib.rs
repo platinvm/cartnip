@@ -22,6 +22,7 @@ use cartnip_dsp_adpcm::{encoded_len, FRAME_SAMPLES};
 
 /// How the samples are stored.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum Encoding {
     /// Signed 8-bit.
     Pcm8,
@@ -90,7 +91,7 @@ fn reference(src: &impl Bytes, at: u64, kind: u16, from: u64) -> Result<u64> {
     let raw: [u8; 8] = src.array_at(at)?;
     let offset = le::u32(&raw, 4);
     if le::u16(&raw, 0) != kind || offset == u32::MAX {
-        return Err(Error::Invalid("BCSTM reference"));
+        return Err(Error::Invalid("reference"));
     }
     Ok(from + u64::from(offset))
 }
@@ -98,8 +99,10 @@ fn reference(src: &impl Bytes, at: u64, kind: u16, from: u64) -> Result<u64> {
 impl<B: Bytes> Format<B> for Bcstm<B> {
     fn parse(src: B) -> Result<Self> {
         src.expect_magic(0, b"CSTM")?;
-        if src.array_at(4)? != [0xFF, 0xFE] {
-            return Err(Error::Unsupported("BCSTM byte order"));
+        match src.array_at(4)? {
+            [0xFF, 0xFE] => {}
+            [0xFE, 0xFF] => return Err(Error::Unsupported("big-endian")),
+            _ => return Err(Error::Invalid("byte order mark")),
         }
         // The blocks of the file: INFO, SEEK and DATA.
         let (mut info, mut seek, mut data) = (None, None, None);
@@ -115,8 +118,8 @@ impl<B: Bytes> Format<B> for Bcstm<B> {
             block.expect_magic(0, magic)?;
             *slot = Some(block);
         }
-        let info = info.ok_or(Error::Invalid("BCSTM has no INFO block"))?;
-        let data = data.ok_or(Error::Invalid("BCSTM has no DATA block"))?;
+        let info = info.ok_or(Error::Invalid("no INFO block"))?;
+        let data = data.ok_or(Error::Invalid("no DATA block"))?;
 
         let at = reference(&info, 8, 0x4100, 8)?;
         let head: [u8; 0x38] = info.array_at(at)?;
@@ -125,7 +128,7 @@ impl<B: Bytes> Format<B> for Bcstm<B> {
             1 => Encoding::Pcm16,
             2 => Encoding::DspAdpcm,
             3 => Encoding::ImaAdpcm,
-            _ => return Err(Error::Invalid("BCSTM sample encoding")),
+            _ => return Err(Error::Invalid("sample encoding")),
         };
         let channels = head[2];
         let word = |at| le::u32(&head, at);
@@ -133,34 +136,34 @@ impl<B: Bytes> Format<B> for Bcstm<B> {
         let (block_len, block_samples) = (word(0x14), word(0x18));
         let (last_len, last_samples, last_stride) = (word(0x1C), word(0x20), word(0x24));
         if channels == 0 || blocks == 0 || block_len == 0 || block_samples == 0 {
-            return Err(Error::Invalid("BCSTM has an empty channel or block"));
+            return Err(Error::Invalid("empty channel or block"));
         }
         let fits = |count, len: u32| encoding.len_of(count).map_or(true, |n| n <= len.into());
         if !fits(block_samples, block_len)
             || !fits(last_samples, last_len)
             || last_len > last_stride
         {
-            return Err(Error::Invalid("BCSTM samples do not fit their block"));
+            return Err(Error::Invalid("samples do not fit their block"));
         }
         let total = u64::from(blocks - 1) * u64::from(block_samples) + u64::from(last_samples);
         if total != u64::from(samples) {
-            return Err(Error::Invalid("BCSTM sample count"));
+            return Err(Error::Invalid("sample count"));
         }
         // Frames must not straddle blocks.
         if encoding == Encoding::DspAdpcm && blocks > 1 && block_samples % FRAME_SAMPLES as u32 != 0
         {
-            return Err(Error::Invalid("BCSTM block ends inside a frame"));
+            return Err(Error::Invalid("block ends inside a frame"));
         }
         let loop_start = (head[1] != 0).then_some(word(8));
         if loop_start.is_some_and(|start| start >= samples) {
-            return Err(Error::Invalid("BCSTM loop starts after the end"));
+            return Err(Error::Invalid("loop starts after the end"));
         }
 
         // The samples are placed relative to the contents of the DATA block.
         let start = reference(&info, at + 0x30, 0x1F00, 8)?;
         let len = (u64::from(blocks - 1) * u64::from(block_len) + u64::from(last_stride))
             .checked_mul(channels.into())
-            .ok_or(Error::Invalid("BCSTM data size"))?;
+            .ok_or(Error::Invalid("data size"))?;
         Ok(Bcstm {
             data: data.slice(start, len)?,
             encoding,
@@ -183,11 +186,7 @@ impl<B: Bytes> Format<B> for Bcstm<B> {
 
 impl<B: Bytes> Probe<B> for Bcstm<B> {
     fn probe(src: &B) -> Confidence {
-        match Bcstm::parse(src.clone()) {
-            Ok(_) => Confidence::Certain,
-            Err(_) if src.expect_magic(0, b"CSTM").is_ok() => Confidence::Likely,
-            Err(_) => Confidence::No,
-        }
+        Confidence::from_magic(src, 0, b"CSTM", || Bcstm::parse(src.clone()).is_ok())
     }
 }
 
@@ -269,7 +268,7 @@ impl<B: Bytes> Bcstm<B> {
         // A table of references to channel entries, each of which refers to its ADPCM data.
         let table = reference(&self.info, 0x18, 0x0101, 8)?;
         if u32::from(channel) >= self.info.u32_at(table)? {
-            return Err(Error::Invalid("BCSTM channel table is too short"));
+            return Err(Error::Invalid("channel table is too short"));
         }
         let entry = reference(
             &self.info,
@@ -326,26 +325,19 @@ impl<B: Bytes> Bcstm<B> {
             match &mut decoder {
                 Some(decoder) => decoder.decode(&data, samples, &mut out)?,
                 None if self.encoding == Encoding::Pcm8 => {
-                    out.extend(data.iter().take(samples).map(|&b| i16::from(b as i8) << 8))
+                    out.extend(cartnip_core::pcm::pcm8_to_i16(&data).take(samples))
                 }
-                None => out.extend(
-                    data.chunks_exact(2)
-                        .take(samples)
-                        .map(|b| i16::from_le_bytes([b[0], b[1]])),
-                ),
+                None => out.extend(cartnip_core::pcm::pcm16_le(&data).take(samples)),
             }
         }
         Ok(out)
     }
 }
 
-/// Adds [`as_bcstm`](BcstmExt::as_bcstm) to any bytes.
-pub trait BcstmExt: Bytes {
-    /// Interprets these bytes as a BCSTM.
-    #[allow(clippy::wrong_self_convention)]
-    fn as_bcstm(self) -> Result<Bcstm<Self>> {
-        self.parse_as()
+cartnip_core::ext_trait! {
+    /// Adds [`as_bcstm`](BcstmExt::as_bcstm) to any bytes.
+    pub trait BcstmExt {
+        /// Interprets these bytes as a BCSTM.
+        fn as_bcstm -> Bcstm;
     }
 }
-
-impl<B: Bytes> BcstmExt for B {}

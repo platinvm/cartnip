@@ -1,9 +1,19 @@
 //! SARC, an archive format used from late 3DS games on, and on later consoles.
 //!
 //! Both byte orders are supported.
+//!
+//! # What was checked, and what was not
+//!
+//! Archives written by oead 1.3.0 (Nintendo's SARC code), little and big endian, with and without
+//! alignment and with two paths that share a hash, were read back and every file compared with
+//! what oead found. Every byte of them was damaged and every length cut: the result is an error
+//! or a file inside the archive, never a panic, and names are read with one bounded read. Not
+//! checked: archives without names (only their hashes are handed out), names that are not UTF-8,
+//! any archive written by something other than oead, and any real game file (none of the local
+//! ROMs has one).
 #![no_std]
 
-use cartnip_core::{Bytes, Confidence, Error, Format, Probe, Result};
+use cartnip_core::{Bytes, Error, Format, Result};
 
 /// A SARC archive.
 #[derive(Debug, Clone, Copy)]
@@ -17,6 +27,7 @@ pub struct Sarc<B> {
 
 /// One file's record.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Node {
     /// Hash of the full path.
     pub hash: u32,
@@ -51,7 +62,7 @@ impl<B: Bytes> Format<B> for Sarc<B> {
         let big = match src.array_at(6)? {
             [0xFF, 0xFE] => false,
             [0xFE, 0xFF] => true,
-            _ => return Err(Error::Invalid("SARC byte order")),
+            _ => return Err(Error::Invalid("byte order")),
         };
         let sfat = u64::from(u16_at(&src, 4, big)?);
         src.expect_magic(sfat, b"SFAT")?;
@@ -62,7 +73,7 @@ impl<B: Bytes> Format<B> for Sarc<B> {
         let data_at = u64::from(u32_at(&src, 12, big)?);
         let names_len = data_at
             .checked_sub(sfnt + 8)
-            .ok_or(Error::Invalid("SARC data offset"))?;
+            .ok_or(Error::Invalid("data offset"))?;
         Ok(Sarc {
             nodes,
             names: src.slice(sfnt + 8, names_len)?,
@@ -73,14 +84,7 @@ impl<B: Bytes> Format<B> for Sarc<B> {
     }
 }
 
-impl<B: Bytes> Probe<B> for Sarc<B> {
-    fn probe(src: &B) -> Confidence {
-        match Sarc::parse(src.clone()) {
-            Ok(_) => Confidence::Certain,
-            Err(_) => Confidence::No,
-        }
-    }
-}
+cartnip_core::probe_by_magic!(Sarc, b"SARC");
 
 impl<B: Bytes> Sarc<B> {
     /// Number of files.
@@ -116,7 +120,7 @@ impl<B: Bytes> Sarc<B> {
             Some(len) => text.slice(0, len as u64).map(Some),
             // The archive ends before the name does, or the name is too long.
             None if text.size() < 0x1000 => Err(text.u8_at(text.size()).unwrap_err()),
-            None => Err(Error::Invalid("SARC name is too long")),
+            None => Err(Error::Invalid("name is too long")),
         }
     }
 
@@ -167,13 +171,10 @@ impl<B: Bytes> Sarc<B> {
     }
 }
 
-/// Adds [`as_sarc`](SarcExt::as_sarc) to any bytes.
-pub trait SarcExt: Bytes {
-    /// Interprets these bytes as a SARC archive.
-    #[allow(clippy::wrong_self_convention)]
-    fn as_sarc(self) -> Result<Sarc<Self>> {
-        self.parse_as()
+cartnip_core::ext_trait! {
+    /// Adds [`as_sarc`](SarcExt::as_sarc) to any bytes.
+    pub trait SarcExt {
+        /// Interprets these bytes as a SARC archive.
+        fn as_sarc -> Sarc;
     }
 }
-
-impl<B: Bytes> SarcExt for B {}
