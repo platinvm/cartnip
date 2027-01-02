@@ -8,7 +8,12 @@ import * as rom from "@/lib/rom"
 
 const PAGE = 60
 const NAMES: Record<rom.Family | "all", string> = {
-  all: "All", archive: "Archives", picture: "Pictures", sound: "Sounds", text: "Text", other: "Other",
+  all: "All",
+  archive: "Archives",
+  picture: "Pictures",
+  sound: "Sounds",
+  text: "Text",
+  other: "Other",
 }
 
 function Thumbnail({ path, look }: { path: string; look: rom.Look }) {
@@ -64,7 +69,11 @@ export function Gallery({ within, list, onOpen }: { within: string; list: rom.En
                 className="group w-full overflow-hidden rounded-xl border bg-card text-left transition-[border-color,transform] outline-none hover:-translate-y-0.5 hover:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 <span className="flex h-28 items-center justify-center overflow-hidden bg-muted p-3">
-                  {picture ? <Thumbnail path={path} look={rom.guess(list, entry, within)} /> : <KindIcon kind={entry.kind} className="size-8 opacity-70" />}
+                  {picture ? (
+                    <Thumbnail path={path} look={rom.guess(list, entry, within)} />
+                  ) : (
+                    <KindIcon kind={entry.kind} className="size-8 opacity-70" />
+                  )}
                 </span>
                 <span className="block p-2.5">
                   <span className="flex items-center gap-1.5 text-sm font-medium">

@@ -22,7 +22,21 @@ interface Props {
   tiles: Choice[]
 }
 
-function Choose({ id, label, value, none, choices, onChange }: { id: string; label: string; value: string; none: string; choices: Choice[]; onChange: (v: string) => void }) {
+function Choose({
+  id,
+  label,
+  value,
+  none,
+  choices,
+  onChange,
+}: {
+  id: string
+  label: string
+  value: string
+  none: string
+  choices: Choice[]
+  onChange: (v: string) => void
+}) {
   return (
     <label className="grid gap-1.5 text-sm">
       <span className="text-muted-foreground">{label}</span>
@@ -95,7 +109,12 @@ export function Viewer({ path, name, info, palettes, tiles }: Props) {
             </Button>
           </div>
           {info.images.length > 1 && <Steps at={index} count={info.images.length} name="picture" onChange={setIndex} />}
-          <Button variant="ghost" className="h-9" disabled={!data} onClick={async () => rom.save(await png(data!), `${rom.last(name)}-${index}.png`)}>
+          <Button
+            variant="ghost"
+            className="h-9"
+            disabled={!data}
+            onClick={async () => rom.save(await png(data!), `${rom.last(name)}-${index}.png`)}
+          >
             <Download /> PNG
           </Button>
         </div>
@@ -112,7 +131,8 @@ export function Viewer({ path, name, info, palettes, tiles }: Props) {
                       aria-hidden
                       className="absolute inset-0"
                       style={{
-                        backgroundImage: "linear-gradient(to right, #e5202a 1px, transparent 1px), linear-gradient(#e5202a 1px, transparent 1px)",
+                        backgroundImage:
+                          "linear-gradient(to right, #e5202a 1px, transparent 1px), linear-gradient(#e5202a 1px, transparent 1px)",
                         backgroundSize: `${8 * scale}px ${8 * scale}px`,
                         opacity: 0.7,
                       }}
@@ -130,8 +150,17 @@ export function Viewer({ path, name, info, palettes, tiles }: Props) {
       </div>
       {needsColors && (
         <div className="grid content-start gap-4 sm:grid-cols-2 xl:grid-cols-1">
-          {needsTiles && <Choose id="tiles" label="Tiles from" value={look.tiles} none="None" choices={tiles} onChange={(v) => set({ tiles: v })} />}
-          <Choose id="palette" label="Colours from" value={look.palette} none="None (greys)" choices={palettes} onChange={(v) => set({ palette: v })} />
+          {needsTiles && (
+            <Choose id="tiles" label="Tiles from" value={look.tiles} none="None" choices={tiles} onChange={(v) => set({ tiles: v })} />
+          )}
+          <Choose
+            id="palette"
+            label="Colours from"
+            value={look.palette}
+            none="None (greys)"
+            choices={palettes}
+            onChange={(v) => set({ palette: v })}
+          />
           <label className="grid gap-1.5 text-sm">
             <span className="text-muted-foreground">Set of 16 colours</span>
             <NativeSelect id="bank" className="w-full" value={look.bank} onChange={(e) => set({ bank: Number(e.target.value) })}>
@@ -145,7 +174,12 @@ export function Viewer({ path, name, info, palettes, tiles }: Props) {
           {info.kind === "ncgr" && (
             <label className="grid gap-1.5 text-sm">
               <span className="text-muted-foreground">Order of the tiles</span>
-              <NativeSelect id="layout" className="w-full" value={look.layout} onChange={(e) => set({ layout: e.target.value as rom.Look["layout"] })}>
+              <NativeSelect
+                id="layout"
+                className="w-full"
+                value={look.layout}
+                onChange={(e) => set({ layout: e.target.value as rom.Look["layout"] })}
+              >
                 <NativeSelectOption value="">{`Automatic${value && !look.layout ? (value.sprite ? " (sprite)" : " (rows)") : ""}`}</NativeSelectOption>
                 <NativeSelectOption value="sprite">Sprite</NativeSelectOption>
                 <NativeSelectOption value="rows">Rows</NativeSelectOption>

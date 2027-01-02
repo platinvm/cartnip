@@ -165,6 +165,25 @@ html, body, #root { height: 100%; }
 .cartridge[data-state="out"] { animation: eject 500ms both, float 1.6s steps(2) 500ms infinite; }
 .cartridge[data-state="in"] { animation: insert 800ms both; }
 
+/* The console comes up from below with the first screen going away above it, and then its screen grows to the window.
+   At 0.6 of its size, the body around the screen fills the window exactly. */
+@keyframes console-in {
+  0% { transform: translateY(100%) scale(0.6); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  42%, 56% { transform: translateY(0) scale(0.6); animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes landing-out {
+  0% { transform: translateY(0); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  42%, 100% { transform: translateY(-100%); }
+}
+@keyframes screen-on {
+  0%, 44% { opacity: 1; animation-timing-function: steps(4); }
+  56%, 100% { opacity: 0; }
+}
+.console-in { animation: console-in 1700ms both; }
+.landing-out { animation: landing-out 1700ms both; }
+.screen-on { animation: screen-on 1700ms both; }
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
   .cartridge[data-state="in"] { transform: translateY(var(--in)); }

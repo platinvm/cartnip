@@ -129,7 +129,14 @@ export function Tree({ lists, selected, opened, onRow, onShow }: Props) {
           onChange={(e) => setFilter(e.target.value)}
         />
       </div>
-      <div ref={box} tabIndex={0} role="group" aria-label="Files: arrow keys go through them" onKeyDown={onKey} className="min-h-0 flex-1 overflow-y-auto px-2 pb-3 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
+      <div
+        ref={box}
+        tabIndex={0}
+        role="group"
+        aria-label="Files: arrow keys go through them"
+        onKeyDown={onKey}
+        className="min-h-0 flex-1 overflow-y-auto px-2 pb-3 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      >
         {rows.length === 0 && (
           <p className="p-4 text-sm text-muted-foreground">
             {filter ? "No opened file matches. Files inside archives are found once the archive is open." : "No files in here."}
@@ -153,12 +160,16 @@ export function Tree({ lists, selected, opened, onRow, onShow }: Props) {
                 )}
                 style={{ top: (first + i) * ROW, height: ROW, paddingLeft: 8 + Math.min(row.depth, 10) * 14 }}
               >
-                <ChevronRight className={cn("size-4 shrink-0 text-muted-foreground", !holds && "invisible", opened.has(row.id) && "rotate-90")} />
-                {row.entry ? <KindIcon kind={row.entry.kind} /> : <Folder aria-hidden className="size-4 shrink-0 fill-current/20 text-muted-foreground" />}
+                <ChevronRight
+                  className={cn("size-4 shrink-0 text-muted-foreground", !holds && "invisible", opened.has(row.id) && "rotate-90")}
+                />
+                {row.entry ? (
+                  <KindIcon kind={row.entry.kind} />
+                ) : (
+                  <Folder aria-hidden className="size-4 shrink-0 fill-current/20 text-muted-foreground" />
+                )}
                 <span className="min-w-0 flex-1 truncate">{row.label}</span>
-                <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                  {row.entry ? size(row.entry.size) : row.count}
-                </span>
+                <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{row.entry ? size(row.entry.size) : row.count}</span>
               </button>
             )
           })}

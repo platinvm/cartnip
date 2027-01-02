@@ -36,7 +36,12 @@ function Sounds({ path, count, name }: { path: string; count: number; name: stri
       <div className="mb-3 flex justify-end">{pages > 1 && <Steps at={page} count={pages} name="page of sounds" onChange={setPage} />}</div>
       <div className="flex flex-wrap gap-2">
         {Array.from({ length: Math.min(60, count - first) }, (_, i) => first + i).map((i) => (
-          <Button key={i} variant={playing?.index === i ? "default" : "secondary"} className="h-10 min-w-16 tabular-nums" onClick={() => play(i)}>
+          <Button
+            key={i}
+            variant={playing?.index === i ? "default" : "secondary"}
+            className="h-10 min-w-16 tabular-nums"
+            onClick={() => play(i)}
+          >
             <Play /> {i + 1}
           </Button>
         ))}
@@ -86,7 +91,10 @@ function Hex({ path, size }: { path: string; size: number }) {
     const row = [...data.subarray(at, at + 16)]
     lines.push({
       at: (page * PAGE + at).toString(16).padStart(8, "0"),
-      hex: row.map((b) => b.toString(16).padStart(2, "0")).join(" ").padEnd(47),
+      hex: row
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join(" ")
+        .padEnd(47),
       text: row.map((b) => (b >= 32 && b < 127 ? String.fromCharCode(b) : ".")).join(""),
     })
   }
@@ -150,7 +158,12 @@ export function Details({ path, name, entry, around, inside, onOpen, onInfo }: P
   }, [path, info, onInfo])
 
   const beside = (kind: string): Choice[] =>
-    entry ? rom.partners(around, entry, kind).slice(0, 200).map((e) => ({ path: rom.join(rom.parent(path), e.key), name: e.name })) : []
+    entry
+      ? rom
+          .partners(around, entry, kind)
+          .slice(0, 200)
+          .map((e) => ({ path: rom.join(rom.parent(path), e.key), name: e.name }))
+      : []
 
   const run = async (work: () => Promise<void>) => {
     setFailed("")
@@ -235,7 +248,13 @@ export function Details({ path, name, entry, around, inside, onOpen, onInfo }: P
       {(error || failed) && <Problem>{error || failed}</Problem>}
       {info?.problem && <Problem>Not all of this file could be read: {info.problem}.</Problem>}
       {fields.length > 0 && (
-        <dl className={fields.length < 4 ? "flex flex-wrap gap-x-10 gap-y-3" : "grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl border bg-card p-5 sm:grid-cols-3 lg:grid-cols-4"}>
+        <dl
+          className={
+            fields.length < 4
+              ? "flex flex-wrap gap-x-10 gap-y-3"
+              : "grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl border bg-card p-5 sm:grid-cols-3 lg:grid-cols-4"
+          }
+        >
           {fields.map(([label, value]) => (
             <div key={label}>
               <dt className="text-sm text-muted-foreground">{label}</dt>
