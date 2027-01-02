@@ -1,0 +1,26 @@
+seg header 0x0 0x80 RODATA
+seg tables 0x138 0x178 RODATA
+seg .text 0x170 0x100 CODE
+seg .rodata 0x270 0x40 DATA
+seg .data 0x2b0 0x40 DATA
+seg .bss 0x8000000 0x30 BSS
+patch 0x1b0 0x100280
+patch 0x2b0 0xfffffec4
+patch 0x2b4 0x8100020
+patch 0x270 0x1002b0
+name 0x2e0 _import_nn_foo
+name 0x8000010 _import_nn_foo
+name 0x1c0 _import_bar
+name 0x180 _import_DllA_5
+name 0x194 _import_DllA_5
+name 0x2b8 _import_DllA_9
+name 0x274 _import_DllA_00001234
+name 0x278 _import_DllA_00001234
+name 0x2d0 _import_DllA_00001234
+name 0x1a0 _import_DllB_00ABCDEF
+name 0x8000000 _import_DllB_00000099
+entry main_entry 0x1b0
+entry table 0x2c0
+entry _ZN4test3fooEv 0x1d0
+entry indexedExport_0 0x190
+entry indexedExport_1 0x278
