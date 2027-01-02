@@ -65,6 +65,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "cartnip-bclan"
+version = "0.1.0"
+dependencies = [
+ "cartnip-core",
+]
+
+[[package]]
 name = "cartnip-bclim"
 version = "0.1.0"
 dependencies = [

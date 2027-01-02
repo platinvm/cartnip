@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Runs the CLAN reader of Switch-Toolbox (KillzXGaming, GPL-3.0, BCLAN.cs) unchanged on our files. Switch-Toolbox is
+       not part of this repository: run `python3 cut.py /path/to/Switch-Toolbox $(Cut)` (the commit is in the pull
+       request) and build with -p:Cut=<that folder>. Stubs.cs stands in for the base classes and the reader. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>$(NoWarn);CS0649;CS0169;CS0414;CS8981;CS0436;CA2022;CS0108;CS0114;CS0219</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Stubs.cs;Program.cs" />
+    <Compile Include="$(Cut)/*.cs" />
+  </ItemGroup>
+</Project>
