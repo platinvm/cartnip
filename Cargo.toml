@@ -9,6 +9,7 @@ members = [
     "crates/meta/*",
     "crates/model/*",
     "crates/rom/*",
+    "crates/ui/*",
 ]
 
 [workspace.package]
