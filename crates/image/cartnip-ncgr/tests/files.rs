@@ -120,6 +120,31 @@ fn the_mapping_sets_the_tile_step() {
     }
 }
 
+/// Real files have a section size, and a file size, that leave out the last bytes of the pixels.
+#[test]
+fn pixels_that_go_past_their_section_are_read_whole() {
+    let file = CASES[0].file;
+    let mut short = file.to_vec();
+    // The section and the file are 8 bytes too short, and the file goes on.
+    let (section, whole) = (
+        u32::from_le_bytes(file[0x14..0x18].try_into().unwrap()),
+        file.len(),
+    );
+    short[0x14..0x18].copy_from_slice(&(section - 8).to_le_bytes());
+    short[8..12].copy_from_slice(&((whole - 8) as u32).to_le_bytes());
+    let ncgr = short.as_ncgr().unwrap();
+    assert_eq!(ncgr.data().len(), 0x180);
+    assert_eq!(ncgr.tiles().len(), 12);
+    assert_eq!(
+        ncgr.to_image(0).unwrap(),
+        file.as_ncgr().unwrap().to_image(0).unwrap()
+    );
+    // When the file really ends there, the data does too.
+    let ncgr = short[..whole - 8].as_ncgr().unwrap();
+    assert_eq!(ncgr.data().len(), 0x180 - 8);
+    assert_eq!(ncgr.tiles().len(), 11);
+}
+
 #[test]
 fn other_files_are_rejected() {
     assert!(include_bytes!("../../../../testdata/sprite4.nclr")
