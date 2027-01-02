@@ -121,7 +121,7 @@ dependencies = [
 
 [[package]]
 name = "cartnip-gba"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cartnip-core",
  "cartnip-cx",
@@ -189,7 +189,7 @@ dependencies = [
 
 [[package]]
 name = "cartnip-ncsd"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cartnip-core",
 ]
