@@ -166,7 +166,7 @@ impl Cursor<'_> {
                 return Ok(value);
             }
             shift = shift
-                .checked_shl(7)
+                .checked_mul(128)
                 .ok_or(Error::Invalid("number too large"))?;
             value = value
                 .checked_add(shift)
@@ -512,10 +512,10 @@ fn apply_bps(
                 .ok_or(Error::Invalid("offset"))?;
                 let from =
                     usize::try_from(*at).map_err(|_| Error::Invalid("offset before the start"))?;
-                *at += len as i64;
+                *at = at.checked_add(len as i64).ok_or(Error::Invalid("offset"))?;
                 if kind == 2 {
                     let bytes = source
-                        .get(from..from + len)
+                        .get(from..from.saturating_add(len))
                         .ok_or(Error::Invalid("copy past the source"))?;
                     out.extend_from_slice(bytes);
                 } else if from >= out.len() {

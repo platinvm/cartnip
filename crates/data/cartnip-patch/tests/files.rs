@@ -284,3 +284,39 @@ fn a_patch_that_claims_a_lot_costs_little() {
     assert!(out.iter().all(|&b| b == 7));
     assert!(p.as_patch().unwrap().apply_with(b"", 100, false).is_err());
 }
+
+#[test]
+fn extreme_offsets_and_numbers_are_errors() {
+    // A SourceCopy (or TargetCopy) whose offset puts the position at i64::MAX, then a length of 1.
+    for kind in [2u64, 3] {
+        let mut actions = number(kind);
+        actions.extend(number((i64::MAX as u64) << 1));
+        let p = bps(4, 1, &actions);
+        assert!(p
+            .as_patch()
+            .unwrap()
+            .apply_with(b"abcd", 1 << 20, false)
+            .is_err());
+        let mut actions = number(kind);
+        actions.extend(number(u64::MAX >> 1 << 1));
+        let p = bps(4, 1, &actions);
+        assert!(p
+            .as_patch()
+            .unwrap()
+            .apply_with(b"abcd", 1 << 20, false)
+            .is_err());
+    }
+    // A number of more than ten bytes, whose value does not fit in 64 bits, is refused, not wrapped.
+    let mut p = b"BPS1".to_vec();
+    p.extend([0x00; 12]);
+    p.push(0x80);
+    p.extend([0; 3]);
+    p.extend([0; 12]);
+    assert!(put_crc(p).as_patch().is_err());
+    let mut p = b"UPS1".to_vec();
+    p.extend([0x7F; 11]);
+    p.push(0xFF);
+    p.extend([0x80; 1]);
+    p.extend([0; 12]);
+    assert!(put_crc(p).as_patch().is_err());
+}
