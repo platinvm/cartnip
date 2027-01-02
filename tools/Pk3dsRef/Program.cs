@@ -70,7 +70,7 @@ static class Program
             var e = darc.Entries[i];
             var name = darc.FileNameTable[i].FileName;
             if (e.IsFolder)
-                sb.Append($"dir {i} name {name} parent {e.DataOffset} end {e.DataLength}\n");
+                sb.Append($"dir {i} name {name} end {e.DataLength}\n");
             else
                 sb.Append($"file {i} name {name} offset {e.DataOffset} length {e.DataLength} data {Show(data, e.DataOffset, e.DataLength)}\n");
         }
@@ -90,7 +90,7 @@ static class Program
             case "darc-dump":
                 for (; i < args.Length; i++)
                 {
-                    Console.Out.Write($"file {Path.GetFileName(args[i])}\n");
+                    Console.Out.Write($"== {Path.GetFileName(args[i])}\n");
                     try { if (args[0] == "garc-dump") GarcDump(args[i]); else DarcDump(args[i]); }
                     catch (Exception) { Console.Out.Write("error\n"); }
                 }

@@ -102,6 +102,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "cartnip-darc"
+version = "0.1.0"
+dependencies = [
+ "cartnip-core",
+]
+
+[[package]]
 name = "cartnip-dsp-adpcm"
 version = "0.1.0"
 dependencies = [
