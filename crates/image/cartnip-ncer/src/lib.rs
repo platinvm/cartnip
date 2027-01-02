@@ -24,7 +24,7 @@ pub struct Ncer<B> {
 
 impl<B: Bytes> Format<B> for Ncer<B> {
     fn parse(src: B) -> Result<Self> {
-        let section = NitroFile::open(src, b"RECN")?.require(b"KBEC")?;
+        let section = NitroFile::open(src, b"RECN")?.require_whole(b"KBEC")?;
         let head: [u8; 12] = section.array_at(0)?;
         let count = le::u16(&head, 0);
         // Cells may carry a bounding box.

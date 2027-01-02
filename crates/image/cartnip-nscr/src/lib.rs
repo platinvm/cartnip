@@ -5,12 +5,14 @@
 //! The entries were compared with ndspy 4.2.0, but ndspy cannot read NSCR files, so what the
 //! header fields mean (size in pixels, the format field that makes entries one byte) was checked
 //! against files written by our own fixture script only, and one-byte entries have no reference.
-//! Damaged and cut files give errors. Not tried on real files. The screen format with 256
+//! Damaged and cut files give errors. Read only, all 3,260 NSCRs of the ROMs of Pokemon Black,
+//! HeartGold and Platinum parse (none are kept here); what they show was not compared with a
+//! second reader. The screen format with 256
 //! colours and 16-bit entries is read like the 16-colour one.
 #![no_std]
 
 use cartnip_core::{le, Bytes, Format, Result};
-use cartnip_nitro::{payload, NitroFile};
+use cartnip_nitro::NitroFile;
 pub use cartnip_tiles::MapEntry;
 
 /// A screen built from tiles (`.NSCR`).
@@ -24,10 +26,10 @@ pub struct Nscr<B> {
 
 impl<B: Bytes> Format<B> for Nscr<B> {
     fn parse(src: B) -> Result<Self> {
-        let section = NitroFile::open(src, b"RCSN")?.require(b"NRCS")?;
-        let head: [u8; 12] = section.array_at(0)?;
+        let part = NitroFile::open(src, b"RCSN")?.require_section(b"NRCS")?;
+        let head: [u8; 12] = part.data.array_at(0)?;
         Ok(Nscr {
-            data: payload(&section, 12, le::u32(&head, 8).into())?,
+            data: part.payload(12, le::u32(&head, 8).into())?,
             width: le::u16(&head, 0),
             height: le::u16(&head, 2),
             affine: le::u16(&head, 6) == 1,

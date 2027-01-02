@@ -33,13 +33,13 @@ pub struct Narc<B> {
 impl<B: Bytes> Format<B> for Narc<B> {
     fn parse(src: B) -> Result<Self> {
         let file = NitroFile::open(src, b"NARC")?;
-        let fat = file.require(b"BTAF")?;
+        let fat = file.require_whole(b"BTAF")?;
         let count = fat.u16_at(0)?;
         let table = fat.slice(4, u64::from(count) * 8)?;
         Ok(Narc {
             ranges: Ranges::new(table),
-            names: file.require(b"BTNF")?,
-            data: file.require(b"GMIF")?,
+            names: file.require_whole(b"BTNF")?,
+            data: file.require_whole(b"GMIF")?,
         })
     }
 }
