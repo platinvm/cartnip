@@ -26,8 +26,10 @@
 //! * Items can share what they point at (a tag that two groups list, a string that many offsets name), and
 //!   the crate does not follow them for you: a loop over every tag of every group is as long as the
 //!   indices say, whatever the size of the file, so a caller that walks them all should count.
-//! * The number of an integer type is not turned into a size and a sign ([`Kind::Integer`]): the
-//!   documentation of the format and PylibMS number them in different orders (see [`Kind`]).
+//! * The number of an integer type is kept as it is in the file ([`Kind::Integer`]). [`Kind::int_type`] gives
+//!   a size and a sign by the numbering of PylibMS and of the decompiled library, which is the better
+//!   supported reading but not a confirmed one: Jungle and the documentation of the format number them
+//!   differently (see [`IntType`]).
 //! * The indices of tags and parameters are as they are in the file: nothing checks that a tag used by
 //!   two groups is meant to be, or that an enum value exists, until you ask for it.
 //!
@@ -42,8 +44,8 @@
 //! result is an error or a value, never a panic.
 //!
 //! Not checked: any real game file (none was available: no 3DS, Wii U or Switch game was at hand for
-//! this), the numbers of the integer types (the two readers disagree, and nothing here says which is
-//! right), and the sections that only some games have and that no documentation gives (they are there with
+//! this), the numbers of the integer types (the two readers disagree; the typed view [`IntType`] follows
+//! PylibMS, at about 80% confidence, and no raw real file confirmed it), and the sections that only some games have and that no documentation gives (they are there with
 //! [`Msbp::sections`]).
 #![no_std]
 
@@ -135,11 +137,8 @@ pub struct Section<B> {
 
 /// The type of a value, of an attribute or of a tag parameter.
 ///
-/// The numbers 0 to 5 are the six integer types, and the documentation of the format at
-/// [kinnay/Nintendo-File-Formats](https://github.com/kinnay/Nintendo-File-Formats) and Jungle number them
-/// signed 8, unsigned 8, signed 16, unsigned 16, signed 32, unsigned 32, while PylibMS numbers them
-/// unsigned 8, 16, 32 and then signed 8, 16, 32. Both read the same file and tell different types, so the
-/// number is kept as it is in the file.
+/// The numbers 0 to 5 are the six integer types, and the sources disagree on which is which; see
+/// [`IntType`]. The number is kept as it is in the file, and [`Kind::int_type`] is the typed view.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Kind {
@@ -155,7 +154,110 @@ pub enum Kind {
     Enum,
 }
 
+/// The size and sign of an integer type, by the numbering of PylibMS 6.1.8: 0 to 2 are unsigned 8, 16 and
+/// 32 bits, and 3 to 5 the signed ones.
+///
+/// **This is the better supported reading, not a confirmed one (about 80% confidence).** What points to it:
+/// PylibMS (`lms_datatype.py`); the CLMS library (`ParamType` in `LMS.cs`: unsigned 8, 16 and 32, then the
+/// signed duplicates); LibMessageStudio (`LMS_AttrType` in `include/projfile.h`, a decompilation of
+/// Nintendo's library, in the same order); a parsed project of Paper Mario on the Switch, where type 2
+/// spans 4 bytes with enum attributes packed after it; and a project of Super Mario Odyssey, where type 0
+/// holds colour channels (8 bits) and type 1 a 16-bit value. Against it: Jungle 0.0.14 and the
+/// documentation of the format at [kinnay/Nintendo-File-Formats](https://github.com/kinnay/Nintendo-File-Formats)
+/// (the same author), which number them signed 8, unsigned 8, signed 16, unsigned 16, signed 32, unsigned
+/// 32: [`IntType::from_jungle_code`] reads that numbering.
+///
+/// No raw real file was read here to settle it, and the **signedness of 3 to 5 was not checked against any
+/// real data**: the sizes are better supported than the signs.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum IntType {
+    /// Unsigned 8 bits (0).
+    U8,
+    /// Unsigned 16 bits (1).
+    U16,
+    /// Unsigned 32 bits (2).
+    U32,
+    /// Signed 8 bits (3).
+    I8,
+    /// Signed 16 bits (4).
+    I16,
+    /// Signed 32 bits (5).
+    I32,
+}
+
+impl IntType {
+    /// The type of a number of the file, by the numbering of PylibMS, or `None` above 5.
+    #[must_use]
+    pub fn from_code(code: u8) -> Option<Self> {
+        Some(match code {
+            0 => IntType::U8,
+            1 => IntType::U16,
+            2 => IntType::U32,
+            3 => IntType::I8,
+            4 => IntType::I16,
+            5 => IntType::I32,
+            _ => return None,
+        })
+    }
+
+    /// The type that Jungle and the documentation of the format mean by a number (signed 8, unsigned 8,
+    /// signed 16, unsigned 16, signed 32, unsigned 32), or `None` above 5. It disagrees with
+    /// [`IntType::from_code`] on every number.
+    #[must_use]
+    pub fn from_jungle_code(code: u8) -> Option<Self> {
+        Some(match code {
+            0 => IntType::I8,
+            1 => IntType::U8,
+            2 => IntType::I16,
+            3 => IntType::U16,
+            4 => IntType::I32,
+            5 => IntType::U32,
+            _ => return None,
+        })
+    }
+
+    /// The number of the type in the file, by the numbering of PylibMS.
+    #[must_use]
+    pub fn code(self) -> u8 {
+        match self {
+            IntType::U8 => 0,
+            IntType::U16 => 1,
+            IntType::U32 => 2,
+            IntType::I8 => 3,
+            IntType::I16 => 4,
+            IntType::I32 => 5,
+        }
+    }
+
+    /// The number of bits: 8, 16 or 32.
+    #[must_use]
+    pub fn bits(self) -> u32 {
+        match self {
+            IntType::U8 | IntType::I8 => 8,
+            IntType::U16 | IntType::I16 => 16,
+            IntType::U32 | IntType::I32 => 32,
+        }
+    }
+
+    /// Whether the type is signed.
+    #[must_use]
+    pub fn is_signed(self) -> bool {
+        matches!(self, IntType::I8 | IntType::I16 | IntType::I32)
+    }
+}
+
 impl Kind {
+    /// The integer type by the numbering of PylibMS (see [`IntType`], which says how well supported that
+    /// is), or `None` if the kind is not an integer.
+    #[must_use]
+    pub fn int_type(self) -> Option<IntType> {
+        match self {
+            Kind::Integer(code) => IntType::from_code(code),
+            _ => None,
+        }
+    }
+
     fn from_code(code: u8) -> Result<Self> {
         Ok(match code {
             0..=5 => Kind::Integer(code),

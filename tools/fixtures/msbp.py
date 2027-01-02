@@ -13,7 +13,7 @@ from .common import OUT, save
 # the Python 3.14 that JUNGLE_PYTHON names, from the source in JUNGLE_SRC, and never copied) and PylibMS
 # 6.1.8 (MIT, REF_SITE as in the MSBT section). The files of Jungle, which reads every string as UTF-8,
 # are read by both. PylibMS writes all three encodings, and what it wrote in UTF-8 is read by Jungle too.
-# The two disagree on the numbers of the integer types, so the comparison is on the numbers in the file.
+# The two disagree on the numbers of the integer types (Jungle: i8,u8,i16,u16,i32,u32; PylibMS: u8,u16,u32,i8,i16,i32), so the comparison is on the raw numbers in the file; the crate tests both numberings in tests/handmade.rs.
 # `*.dump` is the file as meant: a line `msbp big 0|1 encoding N version N`, a line `section KIND LENGTH`
 # for each section, then the items, with names in hex (UTF-8): `color I NAME RRGGBBAA`, `attribute I NAME
 # type N offset N` with `  value NAME` for each value of an enum, `group I id N NAME` with `  tag NAME`,
