@@ -48,6 +48,7 @@ use cartnip_core::{Error, Result};
 
 /// A pixel format. The numbers are the GPU's own.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum TextureFormat {
     /// 8 bits each of red, green, blue and alpha, stored as alpha, blue, green, red.
     Rgba8 = 0,
@@ -81,6 +82,7 @@ pub enum TextureFormat {
 
 impl TextureFormat {
     /// Looks up the GPU's number for a format.
+    #[must_use]
     pub fn from_gpu(code: u32) -> Option<Self> {
         use TextureFormat::*;
         const ALL: [TextureFormat; 14] = [
@@ -90,6 +92,7 @@ impl TextureFormat {
     }
 
     /// Bits per pixel.
+    #[must_use]
     pub const fn bits(self) -> usize {
         use TextureFormat::*;
         match self {
@@ -102,6 +105,7 @@ impl TextureFormat {
     }
 
     /// Bytes needed for a texture, or `None` if that overflows.
+    #[must_use]
     pub fn size_of(self, width: usize, height: usize) -> Option<usize> {
         // Counting whole tiles keeps this exact.
         (width / 8)
@@ -159,6 +163,7 @@ pub fn decode(data: &[u8], width: usize, height: usize, format: TextureFormat) -
 /// Keeps the top left `width` x `height` pixels of a decoded image `stored_width` wide.
 ///
 /// Textures are padded to sizes the GPU accepts; this removes the padding.
+#[must_use]
 pub fn crop(image: &[u8], stored_width: usize, width: usize, height: usize) -> Vec<u8> {
     image
         .chunks_exact((stored_width * 4).max(1))
