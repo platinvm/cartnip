@@ -92,6 +92,12 @@ impl<B: Bytes> Nitro3d<B> {
 pub struct Name([u8; 16]);
 
 impl Name {
+    /// A name from its 16 bytes, as a file stores it, padded with zeros.
+    #[must_use]
+    pub fn new(bytes: [u8; 16]) -> Self {
+        Name(bytes)
+    }
+
     /// The name without its zero padding.
     #[must_use]
     pub fn as_bytes(&self) -> &[u8] {
