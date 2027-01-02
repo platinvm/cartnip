@@ -50,7 +50,10 @@ force-pushed or deleted. The `rules` check must pass on top of the latest `main`
 
 - every changed crate has a higher version, or 0.1.0 if it is new, and a changelog section for it;
 - the description says how the change was verified;
-- formatting, lints and tests pass.
+- formatting, lints, tests and documentation pass;
+- it builds with the oldest supported Rust (`rust-version` in `Cargo.toml`), and without `std`.
+
+A second check, `windows`, builds everything there and tests reading files.
 
 The check cannot tell whether the evidence is true, or whether a change is breaking. That is what the
 review is for. To run the first part locally: `python3 tools/check_rules.py origin/main`.
