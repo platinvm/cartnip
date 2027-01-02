@@ -1,0 +1,10 @@
+cells 3
+cell 2 bounds 71 188 121 -44
+ obj x 18 y -108 size 16x8 affine 1 double 1 flipx 0 flipy 0 bpp8 1 tile 987 pal 0
+ obj x -70 y 97 size 32x64 affine 1 double 1 flipx 0 flipy 0 bpp8 0 tile 405 pal 9
+cell 3 bounds -99 161 -83 -25
+ obj x 72 y 71 size 64x64 affine 0 double 0 flipx 0 flipy 1 bpp8 0 tile 917 pal 5
+ obj x -212 y 43 size 32x64 affine 1 double 1 flipx 0 flipy 0 bpp8 0 tile 742 pal 5
+ obj x -181 y -119 size 16x8 affine 1 double 1 flipx 0 flipy 0 bpp8 1 tile 637 pal 9
+cell 1 bounds -200 -29 -18 -107
+ obj x 5 y 42 size 16x32 affine 0 double 0 flipx 0 flipy 0 bpp8 0 tile 500 pal 2
