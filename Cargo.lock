@@ -232,6 +232,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "cartnip-gba-save"
+version = "0.1.0"
+
+[[package]]
 name = "cartnip-huffman"
 version = "0.2.0"
 dependencies = [
