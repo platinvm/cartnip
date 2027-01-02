@@ -69,6 +69,16 @@ static class Program
         sb.Append($" dict {kind} {n} {names}\n");
         // The keys of the dictionary's own tree, which can differ from the objects' names.
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        var tree = items.GetType().GetField("NameTree", flags)?.GetValue(items);
+        if (tree != null)
+        {
+            // BCH: the names of the tree, without the root.
+            var names2 = (IEnumerable)tree.GetType().GetField("Names", flags).GetValue(tree);
+            var keys2 = new StringBuilder(); int k2 = 0;
+            foreach (string nm in names2) { if (k2++ > 0) keys2.Append(','); keys2.Append(nm); }
+            sb.Append($" keys {kind} {k2} {keys2}\n");
+            return;
+        }
         var contents = items.GetType().GetField("Contents", flags)?.GetValue(items);
         if (contents == null) return;
         var nodes = (IEnumerable)contents.GetType().GetField("Nodes", flags).GetValue(contents);
@@ -82,14 +92,20 @@ static class Program
         sb.Append($" keys {kind} {k - 1} {keys}\n");
     }
 
-    static void Tex(StringBuilder sb, string name, int w, int h, PICATextureFormat f, int mips, byte[] buf, bool cube)
+    static void Tex(StringBuilder sb, string name, int w, int h, PICATextureFormat f, int mips, byte[][] faces)
     {
         string hash;
         try
         {
-            if (cube) hash = "cube";
+            if (faces == null) hash = "cube";
             else if (w % 8 != 0 || h % 8 != 0 || w == 0 || h == 0) hash = "odd";
-            else hash = Hash(TextureConverter.DecodeBuffer(buf, w, h, f), w, h, f);
+            else
+            {
+                // One hash for an image, and one for each face, after "cube", for a cube map.
+                var parts = new System.Collections.Generic.List<string>();
+                foreach (var buf in faces) parts.Add(Hash(TextureConverter.DecodeBuffer(buf, w, h, f), w, h, f));
+                hash = faces.Length == 1 ? parts[0] : "cube:" + string.Join(":", parts);
+            }
         }
         catch (Exception e) { hash = "error"; }
         sb.Append($" tex {name} {w}x{h} fmt {(int)f} mips {mips} {hash}\n");
@@ -112,8 +128,8 @@ static class Program
             Dict(sb, "light-anim", g.LightAnimations); Dict(sb, "fog-anim", g.FogAnimations); Dict(sb, "emitters", g.Emitters);
             foreach (GfxTexture t in g.Textures)
             {
-                if (t is GfxTextureImage im) Tex(sb, t.Name, t.Width, t.Height, t.HwFormat, t.MipmapSize, im.Image.RawBuffer, false);
-                else if (t is GfxTextureCube c) Tex(sb, t.Name, t.Width, t.Height, t.HwFormat, t.MipmapSize, null, true);
+                if (t is GfxTextureImage im) Tex(sb, t.Name, t.Width, t.Height, t.HwFormat, t.MipmapSize, new[] { im.Image.RawBuffer });
+                else if (t is GfxTextureCube c) Tex(sb, t.Name, t.Width, t.Height, t.HwFormat, t.MipmapSize, null);
                 else sb.Append($" tex {t.Name} reference\n");
             }
         }
@@ -132,7 +148,9 @@ static class Program
         Dict(sb, "light-anim", h.LightAnimations); Dict(sb, "camera-anim", h.CameraAnimations);
         Dict(sb, "fog-anim", h.FogAnimations); Dict(sb, "scenes", h.Scenes);
         foreach (H3DTexture t in h.Textures)
-            Tex(sb, t.Name, t.Width, t.Height, t.Format, t.MipmapSize, t.RawBuffer, t.IsCubeTexture);
+            Tex(sb, t.Name, t.Width, t.Height, t.Format, t.MipmapSize, t.IsCubeTexture
+                ? new[] { t.RawBufferXPos, t.RawBufferXNeg, t.RawBufferYPos, t.RawBufferYNeg, t.RawBufferZPos, t.RawBufferZNeg }
+                : new[] { t.RawBuffer });
         return sb.ToString();
     }
 
@@ -187,6 +205,13 @@ static class Program
         Gfx.Save(Path.Combine(dir, "mips.cgfx"), gm);
         var bm = new H3D(); bm.Textures.Add(new H3DTexture { Name = "mips", Width = 16, Height = 16, Format = PICATextureFormat.RGB565, MipmapSize = 2, RawBuffer = mip });
         H3D.Save(Path.Combine(dir, "mips.bch"), bm);
+        // The same textures as older versions of BCH: SPICA writes the header and the relocation table as they were.
+        foreach (byte version in new byte[] { 7, 8, 0x20 })
+        {
+            allBch.BackwardCompatibility = version; allBch.ForwardCompatibility = version;
+            H3D.Save(Path.Combine(dir, $"many_v{version:x}.bch"), allBch);
+        }
+        allBch.BackwardCompatibility = 0x21; allBch.ForwardCompatibility = 0x21;
         Gfx.Save(Path.Combine(dir, "empty.cgfx"), new Gfx());
         H3D.Save(Path.Combine(dir, "empty.bch"), new H3D());
     }
