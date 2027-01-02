@@ -525,6 +525,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "cartnip-ticket"
+version = "0.1.0"
+dependencies = [
+ "cartnip-core",
+]
+
+[[package]]
 name = "cartnip-tiles"
 version = "0.2.0"
 dependencies = [
