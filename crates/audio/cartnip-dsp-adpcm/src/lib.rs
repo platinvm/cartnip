@@ -38,6 +38,47 @@ pub const fn encoded_len(samples: u64) -> u64 {
     samples / FRAME_SAMPLES as u64 * FRAME_LEN as u64 + last
 }
 
+/// The state of a decoder at one point of a channel, as files store it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Context {
+    /// The first byte of the frame there.
+    pub predictor_scale: u8,
+    /// The sample before that point, then the one before it.
+    pub history: [i16; 2],
+}
+
+/// What is needed to decode one channel, as the 3DS sound formats store it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Adpcm {
+    /// 8 pairs of coefficients.
+    pub coefs: [i16; 16],
+    /// The state at the first sample.
+    pub start: Context,
+    /// The state at the sample the stream loops back to.
+    pub loop_start: Context,
+}
+
+impl Adpcm {
+    /// Bytes of the little-endian record: 16 coefficients, then the two contexts, each a
+    /// predictor and scale byte, a padding byte and two history samples.
+    pub const LEN: usize = 44;
+
+    /// Reads the record.
+    #[must_use]
+    pub fn from_le_bytes(raw: &[u8; Self::LEN]) -> Self {
+        let value = |at: usize| i16::from_le_bytes([raw[at], raw[at + 1]]);
+        let context = |at: usize| Context {
+            predictor_scale: raw[at],
+            history: [value(at + 2), value(at + 4)],
+        };
+        Self {
+            coefs: core::array::from_fn(|i| value(i * 2)),
+            start: context(32),
+            loop_start: context(38),
+        }
+    }
+}
+
 /// The state of one channel.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Decoder {
@@ -100,6 +141,24 @@ impl Decoder {
 mod tests {
     use super::*;
     use alloc::vec;
+
+    #[test]
+    fn the_record_is_read() {
+        let mut raw = [0u8; Adpcm::LEN];
+        for (i, b) in raw.iter_mut().enumerate() {
+            *b = i as u8;
+        }
+        raw[1] = 0x80; // the first coefficient is negative
+        raw[34] = 0xFF;
+        raw[35] = 0xFF;
+        let adpcm = Adpcm::from_le_bytes(&raw);
+        assert_eq!(adpcm.coefs[0], i16::from_le_bytes([0, 0x80]));
+        assert_eq!(adpcm.coefs[15], 0x1F1E);
+        assert_eq!(adpcm.start.predictor_scale, 32);
+        assert_eq!(adpcm.start.history, [-1, 0x2524]);
+        assert_eq!(adpcm.loop_start.predictor_scale, 38);
+        assert_eq!(adpcm.loop_start.history, [0x2928, 0x2B2A]);
+    }
 
     #[test]
     fn lengths() {

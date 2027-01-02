@@ -17,8 +17,8 @@ extern crate alloc;
 
 use alloc::vec::Vec;
 use cartnip_core::{le, Bytes, Confidence, Error, Format, Probe, Result};
-pub use cartnip_dsp_adpcm::Decoder;
 use cartnip_dsp_adpcm::{encoded_len, FRAME_SAMPLES};
+pub use cartnip_dsp_adpcm::{Adpcm, Context, Decoder};
 
 /// How the samples are stored.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -44,26 +44,6 @@ impl Encoding {
             Encoding::ImaAdpcm => None,
         }
     }
-}
-
-/// The state of a DSP-ADPCM decoder at one point of a channel.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Context {
-    /// The first byte of the frame there.
-    pub predictor_scale: u8,
-    /// The sample before that point, then the one before it.
-    pub history: [i16; 2],
-}
-
-/// What is needed to decode one DSP-ADPCM channel.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Adpcm {
-    /// 8 pairs of coefficients.
-    pub coefs: [i16; 16],
-    /// The state at the first sample.
-    pub start: Context,
-    /// The state at the sample the stream loops back to.
-    pub loop_start: Context,
 }
 
 /// A streamed sound.
@@ -277,17 +257,8 @@ impl<B: Bytes> Bcstm<B> {
             table,
         )?;
         let at = reference(&self.info, entry, 0x0300, entry)?;
-        let raw: [u8; 44] = self.info.array_at(at)?;
-        let value = |at| le::u16(&raw, at) as i16;
-        let context = |at: usize| Context {
-            predictor_scale: raw[at],
-            history: [value(at + 2), value(at + 4)],
-        };
-        Ok(Adpcm {
-            coefs: core::array::from_fn(|i| value(i * 2)),
-            start: context(32),
-            loop_start: context(38),
-        })
+        let raw = self.info.array_at(at)?;
+        Ok(Adpcm::from_le_bytes(&raw))
     }
 
     /// The history at the start of a block, from the SEEK block. With it, decoding can start at
