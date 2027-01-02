@@ -1,0 +1,20 @@
+animation glow frames 9
+material lamp
+diffuse frames 16974 19055 12171 15109 9644 14756 12279 8533 4641
+ambient constant 14018
+specular constant 0
+emission frames 19310 1964 28284 8276 945 18077 9614 5567 17199
+alpha frames 28 27 8 16 22 14 31 27 23
+material shade
+diffuse constant 32767
+ambient constant 0
+specular frames 28168 20562 7691 22674 17228 29384 8837 28860 29058
+emission constant 11575
+alpha constant 31
+animation one frames 1
+material flash
+diffuse frames 19613
+ambient frames 31457
+specular constant 1
+emission constant 2
+alpha frames 13
