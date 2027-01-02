@@ -31,6 +31,15 @@ starting at 0.1.0. A pull request that changes a crate also updates both:
 
 Crates that expose types of a crate with a breaking change need a breaking version too.
 
+## Test files
+
+`tools/make_fixtures.py` writes `testdata/`. The files of each crate are written by their own module,
+`tools/fixtures/<crate>.py`: a new crate adds one and edits no shared file. The script finds it by
+itself. `python3 tools/make_fixtures.py <name>` runs only that module, and the comments at the top of
+each module name the reference tools it needs. Modules that start with `_` are helpers, and
+`tools/fixtures/common.py` holds what all share. A module that needs names from another imports it,
+and the other then runs first.
+
 ## What GitHub enforces
 
 `main` only changes through a pull request, for everyone, administrators included. It cannot be
