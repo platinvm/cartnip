@@ -47,6 +47,7 @@ cartnip-nitrofs = { path = "crates/archive/cartnip-nitrofs" }
 cartnip-nsbmd = { path = "crates/model/cartnip-nsbmd" }
 cartnip-nsbtx = { path = "crates/image/cartnip-nsbtx" }
 cartnip-nscr = { path = "crates/image/cartnip-nscr" }
+cartnip-pica200 = { path = "crates/image/cartnip-pica200" }
 cartnip-rle = { path = "crates/compression/cartnip-rle" }
 cartnip-sarc = { path = "crates/archive/cartnip-sarc" }
 cartnip-sdat = { path = "crates/audio/cartnip-sdat" }
