@@ -97,6 +97,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "cartnip-cbmd"
+version = "0.1.0"
+dependencies = [
+ "cartnip-core",
+ "cartnip-lz11",
+]
+
+[[package]]
 name = "cartnip-cgfx"
 version = "0.1.0"
 dependencies = [
