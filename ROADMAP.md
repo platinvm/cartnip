@@ -58,7 +58,7 @@ The byte layer and the crate that collects the others.
 
 | Format | Status | Consoles | Tested | Evidence | Known gaps |
 |---|---|---|---|---|---|
-| [cartnip](crates/base/cartnip) | implemented | GBA, DS, 3DS | damage yes; fixtures yes; real files no | pyctr 0.7.6, ndspy 4.2.0 and oead 1.3.0 through the fixtures | Has a feature for 34 of the 71 other crates; the rest are used by their own crate name only |
+| [cartnip](crates/base/cartnip) | implemented | GBA, DS, 3DS | damage yes; fixtures yes; real files no | pyctr 0.7.6, ndspy 4.2.0 and oead 1.3.0 through the fixtures | Has a feature for every other crate (`tests/features.rs` checks that none is missing); only 34 of them are read together in its tests |
 | [core](crates/base/cartnip-core) | implemented | all | damage yes; fixtures no; real files no | Compared with slice indexing, `from_le_bytes` and `std::io::Cursor`, which are the standard library, not another format reader | Windows and other non-Unix file paths not run; a file changed by another program while open is not measured again |
 
 ## compression

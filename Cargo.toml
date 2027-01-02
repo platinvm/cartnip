@@ -23,43 +23,77 @@ repository = "https://github.com/platinvm/cartnip"
 publish = false
 
 [workspace.dependencies]
+cartnip-aamp = { path = "crates/data/cartnip-aamp" }
+cartnip-bcfnt = { path = "crates/ui/cartnip-bcfnt" }
+cartnip-bch = { path = "crates/model/cartnip-bch" }
+cartnip-bclan = { path = "crates/ui/cartnip-bclan" }
+cartnip-bclim = { path = "crates/image/cartnip-bclim" }
+cartnip-bclyt = { path = "crates/ui/cartnip-bclyt" }
 cartnip-bcstm = { path = "crates/audio/cartnip-bcstm" }
+cartnip-bcwav = { path = "crates/audio/cartnip-bcwav" }
 cartnip-bgr555 = { path = "crates/image/cartnip-bgr555" }
 cartnip-blz = { path = "crates/compression/cartnip-blz" }
+cartnip-byaml = { path = "crates/data/cartnip-byaml" }
+cartnip-cbmd = { path = "crates/model/cartnip-cbmd" }
+cartnip-cgfx = { path = "crates/model/cartnip-cgfx" }
 cartnip-cia = { path = "crates/rom/cartnip-cia" }
 cartnip-core = { path = "crates/base/cartnip-core", default-features = false }
+cartnip-cro = { path = "crates/rom/cartnip-cro" }
 cartnip-ctr-romfs = { path = "crates/archive/cartnip-ctr-romfs" }
 cartnip-cx = { path = "crates/compression/cartnip-cx" }
 cartnip-cx-common = { path = "crates/compression/cartnip-cx-common" }
+cartnip-darc = { path = "crates/archive/cartnip-darc" }
+cartnip-ds-save = { path = "crates/rom/cartnip-ds-save" }
 cartnip-dsp-adpcm = { path = "crates/audio/cartnip-dsp-adpcm" }
 cartnip-etc1 = { path = "crates/image/cartnip-etc1" }
 cartnip-exefs = { path = "crates/archive/cartnip-exefs" }
+cartnip-garc = { path = "crates/archive/cartnip-garc" }
+cartnip-gb = { path = "crates/rom/cartnip-gb" }
 cartnip-gba = { path = "crates/rom/cartnip-gba" }
+cartnip-gba-save = { path = "crates/rom/cartnip-gba-save" }
 cartnip-huffman = { path = "crates/compression/cartnip-huffman" }
 cartnip-lz10 = { path = "crates/compression/cartnip-lz10" }
 cartnip-lz11 = { path = "crates/compression/cartnip-lz11" }
+cartnip-msbp = { path = "crates/text/cartnip-msbp" }
 cartnip-msbt = { path = "crates/text/cartnip-msbt" }
+cartnip-nanr = { path = "crates/image/cartnip-nanr" }
 cartnip-narc = { path = "crates/archive/cartnip-narc" }
 cartnip-ncch = { path = "crates/archive/cartnip-ncch" }
+cartnip-ncer = { path = "crates/image/cartnip-ncer" }
 cartnip-ncgr = { path = "crates/image/cartnip-ncgr" }
 cartnip-nclr = { path = "crates/image/cartnip-nclr" }
 cartnip-ncsd = { path = "crates/rom/cartnip-ncsd" }
 cartnip-nds = { path = "crates/rom/cartnip-nds" }
+cartnip-nftr = { path = "crates/ui/cartnip-nftr" }
 cartnip-nitro = { path = "crates/archive/cartnip-nitro" }
 cartnip-nitro3d = { path = "crates/model/cartnip-nitro3d" }
 cartnip-nitrofs = { path = "crates/archive/cartnip-nitrofs" }
+cartnip-nsbca = { path = "crates/model/cartnip-nsbca" }
+cartnip-nsbma = { path = "crates/model/cartnip-nsbma" }
 cartnip-nsbmd = { path = "crates/model/cartnip-nsbmd" }
+cartnip-nsbta = { path = "crates/model/cartnip-nsbta" }
+cartnip-nsbtp = { path = "crates/model/cartnip-nsbtp" }
 cartnip-nsbtx = { path = "crates/image/cartnip-nsbtx" }
+cartnip-nsbva = { path = "crates/model/cartnip-nsbva" }
 cartnip-nscr = { path = "crates/image/cartnip-nscr" }
+cartnip-patch = { path = "crates/data/cartnip-patch" }
 cartnip-pica200 = { path = "crates/image/cartnip-pica200" }
+cartnip-planar = { path = "crates/image/cartnip-planar" }
 cartnip-rle = { path = "crates/compression/cartnip-rle" }
 cartnip-sarc = { path = "crates/archive/cartnip-sarc" }
+cartnip-sbnk = { path = "crates/audio/cartnip-sbnk" }
 cartnip-sdat = { path = "crates/audio/cartnip-sdat" }
 cartnip-smdh = { path = "crates/meta/cartnip-smdh" }
+cartnip-ssar = { path = "crates/audio/cartnip-ssar" }
 cartnip-sseq = { path = "crates/audio/cartnip-sseq" }
+cartnip-strm = { path = "crates/audio/cartnip-strm" }
 cartnip-swar = { path = "crates/audio/cartnip-swar" }
 cartnip-swav = { path = "crates/audio/cartnip-swav" }
+cartnip-ticket = { path = "crates/meta/cartnip-ticket" }
 cartnip-tiles = { path = "crates/image/cartnip-tiles" }
+cartnip-tmd = { path = "crates/meta/cartnip-tmd" }
+cartnip-yay0 = { path = "crates/compression/cartnip-yay0" }
+cartnip-yaz0 = { path = "crates/compression/cartnip-yaz0" }
 
 [workspace.lints.rust]
 unsafe_code = "deny"
