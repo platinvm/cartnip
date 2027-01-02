@@ -5,12 +5,13 @@
 //! The archive is written by ndspy 4.2.0, and names, empty slots and entry kinds are compared with
 //! what ndspy reads back. Not checked: real game archives, the kinds that have no file (players,
 //! groups and stream players), and the sizes in the header and the FILE block, which are not used.
+//! Names of 4096 bytes or more are refused.
 #![no_std]
 
 extern crate alloc;
 
 use alloc::borrow::Cow;
-use cartnip_core::{le, Bytes, Error, Format, Result};
+use cartnip_core::{le, until_zero, Bytes, Error, Format, Result};
 
 /// The kinds of entry that are backed by a file.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -116,20 +117,9 @@ impl<B: Bytes> Sdat<B> {
             return Ok(None);
         };
         let text = names.slice_from(at)?;
-        // Read in small steps so that files on disk are not loaded whole.
-        let mut buf = [0; 64];
-        let mut len = 0;
-        loop {
-            let n = (text.size() - len).min(64) as usize;
-            if n == 0 {
-                return Err(Error::Invalid("name does not end"));
-            }
-            text.read_at(len, &mut buf[..n])?;
-            if let Some(end) = buf[..n].iter().position(|&b| b == 0) {
-                return text.slice(0, len + end as u64).map(Some);
-            }
-            len += n as u64;
-        }
+        until_zero(&text)?
+            .ok_or(Error::Invalid("name does not end"))
+            .map(Some)
     }
 
     /// An entry's file, or `None` for an empty slot.
