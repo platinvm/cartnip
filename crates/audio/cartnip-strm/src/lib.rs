@@ -59,10 +59,11 @@ impl<B: Bytes> Format<B> for Strm<B> {
         }
         let size = match blocks {
             0 => 0,
-            n => {
-                (u64::from(n - 1) * u64::from(block_len) + u64::from(last_len))
-                    * u64::from(channels)
-            }
+            n => u64::from(n - 1)
+                .checked_mul(u64::from(block_len))
+                .and_then(|size| size.checked_add(u64::from(last_len)))
+                .and_then(|size| size.checked_mul(u64::from(channels)))
+                .ok_or(Error::Invalid("stream larger than any file"))?,
         };
         Ok(Strm {
             data: src.slice(u64::from(le::u32(&raw, 0x10)), size)?,

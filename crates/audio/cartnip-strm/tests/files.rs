@@ -111,6 +111,26 @@ fn impossible_headers_are_rejected() {
     assert!(set(0x30, &u32::MAX.to_le_bytes()).as_strm().is_err());
     assert!(set(0x38, &u32::MAX.to_le_bytes()).as_strm().is_err());
     assert!(set(0x30, &0u32.to_le_bytes()).as_strm().is_err());
+    // Several fields at extremes at once: their product does not fit in 64 bits.
+    let mut data = PCM16.to_vec();
+    for at in [0x2C, 0x30, 0x38] {
+        data[at..at + 4].fill(0xFF);
+    }
+    assert!(data.as_strm().is_err());
+    for channels in [1, 2] {
+        for (blocks, block, last) in [
+            (u32::MAX, u32::MAX, u32::MAX),
+            (u32::MAX, 2, u32::MAX),
+            (2, u32::MAX, u32::MAX),
+        ] {
+            let mut data = PCM16.to_vec();
+            data[0x1A] = channels;
+            for (at, v) in [(0x2C, blocks), (0x30, block), (0x38, last)] {
+                data[at..at + 4].copy_from_slice(&v.to_le_bytes());
+            }
+            assert!(data.as_strm().is_err());
+        }
+    }
     // A data block that is not where the header block says.
     assert!(set(0x14, &0x40u32.to_le_bytes()).as_strm().is_err());
     assert!(set(0x14, &u32::MAX.to_le_bytes()).as_strm().is_err());
