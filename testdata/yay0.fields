@@ -1,0 +1,38 @@
+plain words 0 5798
+plain runs 5798 5635
+plain far 11433 8193
+plain noise 19626 300
+plain one 19926 1
+plain empty 19927 0
+block words szs-worst 19927 6542
+block words szs-mkw 26469 2117
+block words szs-mk8 28586 2118
+block words szs-libyaz0 30704 2118
+block words szs-ctlib 32822 2126
+block words szs-haroohie 34948 2126
+block words gclib 37074 2117
+block runs szs-worst 39191 6359
+block runs szs-mkw 45550 98
+block runs szs-mk8 45648 98
+block runs szs-libyaz0 45746 98
+block runs szs-ctlib 45844 98
+block runs szs-haroohie 45942 98
+block runs gclib 46040 98
+block far szs-mkw 46138 4674
+block far gclib 50812 4674
+block noise szs-mkw 55486 356
+block noise gclib 55842 356
+block one szs-worst 56198 21
+block one szs-mkw 56219 21
+block one szs-mk8 56240 21
+block one szs-libyaz0 56261 21
+block one szs-ctlib 56282 21
+block one szs-haroohie 56303 21
+block one gclib 56324 21
+block empty szs-worst 56345 16
+block empty szs-mkw 56361 16
+block empty szs-mk8 56377 16
+block empty szs-libyaz0 56393 16
+block empty szs-ctlib 56409 16
+block empty szs-haroohie 56425 16
+block empty gclib 56441 16

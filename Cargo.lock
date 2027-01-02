@@ -388,6 +388,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "cartnip-yay0"
+version = "0.1.0"
+dependencies = [
+ "cartnip-core",
+ "cartnip-cx-common",
+]
+
+[[package]]
 name = "cartnip-yaz0"
 version = "0.1.0"
 dependencies = [
