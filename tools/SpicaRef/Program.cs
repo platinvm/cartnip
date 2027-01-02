@@ -2,6 +2,7 @@
 // cartnip-cgfx and cartnip-bch. SPICA is not part of this repository: give its checkout as -p:SpicaDir=...
 //
 //   SpicaRef dump FILE...     dictionaries (counts and names) and textures (size, format, mips, hash)
+//   SpicaRef make OUTDIR      writes synthetic files with SPICA's own writers (see tools/make_fixtures.py)
 //
 // Textures are decoded by SPICA's own TextureConverter; the pixels, turned top row first, are reduced to the bits
 // each format really has (so that the two ways of widening 5-bit values to 8 do not matter) and hashed with FNV-1a.
