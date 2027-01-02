@@ -5,11 +5,15 @@ import { Landing } from "@/components/landing"
 import { Tree } from "@/components/tree"
 import { Button } from "@/components/ui/button"
 import * as rom from "@/lib/rom"
-import mark from "../../brand/mark.svg"
-import wordmark from "../../brand/wordmark-dark.svg"
+import mark from "../../brand/cartridge.svg"
+import wordmark from "../../brand/wordmark.svg"
 import sampleUrl from "../../testdata/nested.nds?url"
 
 const parent = (path: string) => path.split("/").slice(0, -1).join("/")
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
+/** How long the cartridge takes to go in, with a moment to see the light of the console. */
+const INSERTING = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1250
+
 const last = (path: string) => path.split("/").pop()!
 
 export default function App() {
@@ -22,22 +26,29 @@ export default function App() {
   const [busy, setBusy] = useState("")
   const [error, setError] = useState("")
   const [over, setOver] = useState(false)
+  // Whether the cartridge is in the console of the first screen.
+  const [inserted, setInserted] = useState(false)
 
   const openFile = useCallback(async (file: File) => {
     setError("")
     setBusy(`Opening ${file.name}…`)
+    setInserted(true)
+    const shown = wait(INSERTING)
     try {
       await rom.open(file)
       const info = await rom.info("")
       if (info.kind === "data") throw new Error(`${file.name} is not a ROM that cartnip knows. It reads .gb, .gbc, .gba, .nds, .3ds, .cci, .cxi and .cia files.`)
       const top = info.holds ? await rom.list("") : []
+      await shown
       setLists({ "": top })
       setOpened(new Set())
       setSelected("")
       setReading(false)
       setGame({ name: file.name, id: Date.now() })
     } catch (e) {
+      await shown
       setGame(undefined)
+      setInserted(false)
       setError((e as Error).message)
     }
     setBusy("")
@@ -116,17 +127,17 @@ export default function App() {
       .map(({ e }) => ({ path: parent(selected) ? `${parent(selected)}/${e.key}` : e.key, name: e.name }))
   }, [lists, selected, entry])
 
-  if (!game) return <Landing onFile={openFile} onSample={openSample} error={error || (busy && "")} over={over} />
+  if (!game) return <Landing onFile={openFile} onSample={openSample} error={error} busy={busy} over={over} inserted={inserted} />
 
   const files = lists[""].length > 0
   return (
     <div className="flex h-full flex-col">
-      <header className="flex items-center gap-3 bg-[#c9161f] px-4 py-2 text-white">
-        <img src={mark} alt="" className="size-10" />
+      <header className="flex items-center gap-3 bg-[#a5dbad] px-4 py-2 text-[#1d1a26]">
+        <img src={mark} alt="" className="pixelated h-[42px] w-[33px]" />
         <img src={wordmark} alt="cartnip" className="hidden h-9 sm:block" />
         <button
           type="button"
-          className="min-w-0 flex-1 truncate rounded px-2 py-2 text-left outline-none hover:underline focus-visible:ring-2 focus-visible:ring-white"
+          className="min-w-0 flex-1 truncate rounded px-2 py-2 text-left outline-none hover:underline focus-visible:ring-2 focus-visible:ring-[#1d1a26]"
           onClick={() => {
             setSelected("")
             setReading(true)
@@ -134,7 +145,11 @@ export default function App() {
         >
           {game.name}
         </button>
-        <Button className="h-10 bg-white text-[#1d1a26] hover:bg-[#d9efdc]" onClick={() => setGame(undefined)}>
+        <Button className="h-10" onClick={() => {
+            setGame(undefined)
+            setError("")
+            setInserted(false)
+          }}>
           Open another
         </Button>
       </header>

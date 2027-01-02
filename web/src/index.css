@@ -145,6 +145,27 @@ html, body, #root { height: 100%; }
 .checks {
   background: repeating-conic-gradient(#d4d4d8 0 25%, #f4f4f5 0 50%) 0 0 / 16px 16px;
 }
+/* The cartridge moves in steps, as sprites do. It goes down behind the front of the console. */
+@keyframes float {
+  50% { transform: translateY(-3%); }
+}
+@keyframes insert {
+  0% { transform: translateY(0); animation-timing-function: steps(3); }
+  22% { transform: translateY(-9%); animation-timing-function: steps(9); }
+  70% { transform: translateY(var(--in)); animation-timing-function: steps(2); }
+  82% { transform: translateY(calc(var(--in) - 4%)); animation-timing-function: steps(2); }
+  100% { transform: translateY(var(--in)); }
+}
+@keyframes eject {
+  0% { transform: translateY(var(--in)); animation-timing-function: steps(7); }
+  75% { transform: translateY(-9%); animation-timing-function: steps(3); }
+  100% { transform: translateY(0); }
+}
+.cartridge { --in: 74%; }
+.cartridge[data-state="out"] { animation: eject 500ms both, float 1.6s steps(2) 500ms infinite; }
+.cartridge[data-state="in"] { animation: insert 800ms both; }
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
+  .cartridge[data-state="in"] { transform: translateY(var(--in)); }
 }
