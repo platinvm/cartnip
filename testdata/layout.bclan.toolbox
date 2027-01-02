@@ -1,0 +1,58 @@
+version 02020000
+other usd1 16 8
+pat1 order 2 groups 2 start 0 end 30 child 1 name 4f70656e
+pat1 between 000000
+group 0 475f4d61696e
+group 1 475f537562
+pai1 frames 30 loop 1 textures 2 entries 4
+texture 0 7465785f612e62636c696d
+texture 1 7465785f622e62636c696d
+entry 0 name 505f57696e646f77 target 0 tags 3
+ tag 0 434c5041 curves 4
+  curve 0 index 0 target 0 type 2 keys 3
+   key 0 frame 00000000 value 00000000 slope 3fc00000
+   key 1 frame 41200000 value 41cc0000 slope be800000
+   key 2 frame 41f00000 value c2c80000 slope 00000000
+  curve 1 index 0 target 1 type 2 keys 1
+   key 0 frame 00000000 value 40400000 slope 00000000
+  curve 2 index 0 target 8 type 1 keys 2
+   key 0 frame 00000000 value 42c80000 slope 00000000
+   key 1 frame 41700000 value bf800000 slope 00000000
+  curve 3 index 1 target 9 type 0 keys 1
+   key 0 frame 00000000 value 40e00000 slope 00000000
+ tag 1 434c5649 curves 1
+  curve 0 index 0 target 0 type 1 keys 3
+   key 0 frame 00000000 value 00000000 slope 00000000
+   key 1 frame 41400000 value 3f800000 slope 00000000
+   key 2 frame 41e80000 value 00000000 slope 00000000
+ tag 2 434c5453 curves 2
+  curve 0 index 0 target 0 type 2 keys 2
+   key 0 frame 00000000 value 00000000 slope 00000000
+   key 1 frame 41f00000 value 3f800000 slope 00000000
+  curve 1 index 1 target 3 type 2 keys 0
+entry 1 name 4d5f57696e646f77 target 1 tags 3
+ tag 0 434c4d43 curves 4
+  curve 0 index 0 target 0 type 1 keys 2
+   key 0 frame 00000000 value 437f0000 slope 00000000
+   key 1 frame 41f00000 value 00000000 slope 00000000
+  curve 1 index 0 target 1 type 1 keys 2
+   key 0 frame 00000000 value 437e0000 slope 00000000
+   key 1 frame 41f00000 value 3f800000 slope 00000000
+  curve 2 index 0 target 2 type 1 keys 2
+   key 0 frame 00000000 value 437d0000 slope 00000000
+   key 1 frame 41f00000 value 40000000 slope 00000000
+  curve 3 index 0 target 3 type 1 keys 2
+   key 0 frame 00000000 value 437c0000 slope 00000000
+   key 1 frame 41f00000 value 40400000 slope 00000000
+ tag 1 434c5450 curves 1
+  curve 0 index 0 target 0 type 1 keys 3
+   key 0 frame 00000000 value 00000000 slope 00000000
+   key 1 frame 41000000 value 3f800000 slope 00000000
+   key 2 frame 41800000 value 40000000 slope 00000000
+ tag 2 434c5643 curves 1
+  curve 0 index 0 target 16 type 2 keys 2
+   key 0 frame 00000000 value 437f0000 slope 00000000
+   key 1 frame 41f00000 value 00000000 slope c1080000
+entry 2 name 505f456d707479 target 0 tags 0
+entry 3 name 505f48696464656e target 0 tags 1
+ tag 0 434c5649 curves 0

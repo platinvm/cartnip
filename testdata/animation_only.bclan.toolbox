@@ -1,0 +1,8 @@
+version 02020000
+pat1 order 2 groups 0 start 0 end 0 child 0 name 
+pat1 between 
+pai1 frames 5 loop 0 textures 0 entries 1
+entry 0 name 505f4f6e6c79 target 0 tags 1
+ tag 0 434c5649 curves 1
+  curve 0 index 0 target 0 type 1 keys 1
+   key 0 frame 40000000 value 3f800000 slope 00000000
