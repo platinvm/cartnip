@@ -1,0 +1,2 @@
+# Written by tools/rom_digests.py. Each ROM (name, platform, size, SHA-256), and under it the SHA-256 of
+# each listing of what is in it, from ndspy 4.2.0 and pyctr 0.7.6.

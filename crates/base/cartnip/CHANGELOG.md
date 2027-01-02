@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.3
+
+Tests on real games, for who has them (`tests/roms`): what `gb`, `gba`, `gba-save`, `nds`, `nitrofs`, `narc`, `sdat`,
+`lz10`, `blz`, `ncsd`, `ncch`, `exefs`, `smdh` and `ctr-romfs` find is compared with what ndspy and pyctr find, by
+SHA-256. They are skipped where the game is not there. The crate itself does not change.
+
 ## 0.3.2
 
 A feature and a module for each of the 37 crates that had none (`aamp`, `bcfnt`, `bch`, `bclan`, `bclim`,

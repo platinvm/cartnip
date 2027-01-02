@@ -43,6 +43,21 @@ each module name the reference tools it needs. Modules that start with `_` are h
 `tools/fixtures/common.py` holds what all share. A module that needs names from another imports it,
 and the other then runs first.
 
+## Tests on real games
+
+`cargo test` also runs on real games, if you have them. Put the ROMs in `roms/`, which git ignores, or
+name their folder:
+
+```text
+CARTNIP_ROMS=~/roms cargo test -p cartnip --features full --test roms
+```
+
+A ROM is recognised by its SHA-256, so its file name does not matter. The tests of a ROM that is not there
+are skipped, and so are all of them without a folder, as in CI. Nothing of a game is in the repository, only
+digests: `crates/base/cartnip/tests/roms/expected.txt` has those of each ROM, and of what ndspy and pyctr find
+in it. To add a ROM, put it in the folder and run `python3 tools/rom_digests.py FOLDER`. The digests must come from
+there and never from our own crates, which would only agree with themselves.
+
 ## What GitHub enforces
 
 `main` only changes through a pull request, for everyone, administrators included. It cannot be

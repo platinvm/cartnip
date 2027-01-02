@@ -1,1 +1,3 @@
 target/
+# Real games for the tests, see CONTRIBUTING.md
+/roms/

@@ -101,3 +101,7 @@ missing_docs = "warn"
 
 [profile.release]
 debug = 1
+
+# The tests of real games in crates/base/cartnip hash gigabytes.
+[profile.dev.package.cartnip]
+opt-level = 3
