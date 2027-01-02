@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.2
+
+A feature and a module for each of the 37 crates that had none (`aamp`, `bcfnt`, `bch`, `bclan`, `bclim`,
+`bclyt`, `bcwav`, `byaml`, `cbmd`, `cgfx`, `cro`, `darc`, `ds-save`, `garc`, `gb`, `gba-save`, `msbp`, `msbt`,
+`nanr`, `ncer`, `nftr`, `nsbca`, `nsbma`, `nsbta`, `nsbtp`, `nsbva`, `patch`, `pica200`, `planar`, `sbnk`,
+`ssar`, `sseq`, `strm`, `ticket`, `tmd`, `yay0`, `yaz0`), all in `full`. A new test fails when a crate of the
+workspace has no feature.
+
 ## 0.3.1
 
 Documentation only: the note about missing crates was out of date (`ncer`, `garc`, `darc`, `pica200` and

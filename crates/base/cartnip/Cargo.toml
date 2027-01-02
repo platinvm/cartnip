@@ -1,7 +1,7 @@
 [package]
 name = "cartnip"
 description = "The cartnip crates for Nintendo file formats, each behind a feature"
-version = "0.3.1"
+version = "0.3.2"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -51,6 +51,43 @@ full = [
     "cia",
     "dsp-adpcm",
     "bcstm",
+    "aamp",
+    "bcfnt",
+    "bch",
+    "bclan",
+    "bclim",
+    "bclyt",
+    "bcwav",
+    "byaml",
+    "cbmd",
+    "cgfx",
+    "cro",
+    "darc",
+    "ds-save",
+    "garc",
+    "gb",
+    "gba-save",
+    "msbp",
+    "msbt",
+    "nanr",
+    "ncer",
+    "nftr",
+    "nsbca",
+    "nsbma",
+    "nsbta",
+    "nsbtp",
+    "nsbva",
+    "patch",
+    "pica200",
+    "planar",
+    "sbnk",
+    "ssar",
+    "sseq",
+    "strm",
+    "ticket",
+    "tmd",
+    "yay0",
+    "yaz0",
 ]
 # One feature for each crate. A feature turns on those of the crates it is built on.
 core = ["dep:cartnip-core"]
@@ -87,6 +124,43 @@ ncsd = ["core", "dep:cartnip-ncsd"]
 cia = ["core", "dep:cartnip-cia"]
 dsp-adpcm = ["core", "dep:cartnip-dsp-adpcm"]
 bcstm = ["core", "dsp-adpcm", "dep:cartnip-bcstm"]
+aamp = ["core", "dep:cartnip-aamp"]
+bcfnt = ["core", "dep:cartnip-bcfnt"]
+bch = ["core", "pica200", "dep:cartnip-bch"]
+bclan = ["core", "dep:cartnip-bclan"]
+bclim = ["core", "pica200", "dep:cartnip-bclim"]
+bclyt = ["core", "dep:cartnip-bclyt"]
+bcwav = ["core", "dsp-adpcm", "dep:cartnip-bcwav"]
+byaml = ["core", "dep:cartnip-byaml"]
+cbmd = ["core", "dep:cartnip-cbmd"]
+cgfx = ["core", "pica200", "dep:cartnip-cgfx"]
+cro = ["core", "dep:cartnip-cro"]
+darc = ["core", "dep:cartnip-darc"]
+ds-save = ["core", "dep:cartnip-ds-save"]
+garc = ["core", "dep:cartnip-garc"]
+gb = ["core", "dep:cartnip-gb"]
+gba-save = ["dep:cartnip-gba-save"]
+msbp = ["core", "msbt", "dep:cartnip-msbp"]
+msbt = ["core", "dep:cartnip-msbt"]
+nanr = ["core", "nitro", "dep:cartnip-nanr"]
+ncer = ["core", "nitro", "dep:cartnip-ncer"]
+nftr = ["core", "dep:cartnip-nftr"]
+nsbca = ["core", "nitro3d", "dep:cartnip-nsbca"]
+nsbma = ["core", "nitro3d", "bgr555", "dep:cartnip-nsbma"]
+nsbta = ["core", "nitro3d", "dep:cartnip-nsbta"]
+nsbtp = ["core", "nitro3d", "dep:cartnip-nsbtp"]
+nsbva = ["core", "nitro3d", "dep:cartnip-nsbva"]
+patch = ["core", "dep:cartnip-patch"]
+pica200 = ["core", "etc1", "dep:cartnip-pica200"]
+planar = ["core", "tiles", "dep:cartnip-planar"]
+sbnk = ["core", "dep:cartnip-sbnk"]
+ssar = ["core", "sseq", "dep:cartnip-ssar"]
+sseq = ["core", "dep:cartnip-sseq"]
+strm = ["core", "swav", "dep:cartnip-strm"]
+ticket = ["core", "dep:cartnip-ticket"]
+tmd = ["core", "dep:cartnip-tmd"]
+yay0 = ["core", "cx-common", "dep:cartnip-yay0"]
+yaz0 = ["core", "cx-common", "dep:cartnip-yaz0"]
 
 [dependencies]
 cartnip-core = { workspace = true, optional = true }
@@ -123,3 +197,40 @@ cartnip-ncsd = { workspace = true, optional = true }
 cartnip-cia = { workspace = true, optional = true }
 cartnip-dsp-adpcm = { workspace = true, optional = true }
 cartnip-bcstm = { workspace = true, optional = true }
+cartnip-aamp = { workspace = true, optional = true }
+cartnip-bcfnt = { workspace = true, optional = true }
+cartnip-bch = { workspace = true, optional = true }
+cartnip-bclan = { workspace = true, optional = true }
+cartnip-bclim = { workspace = true, optional = true }
+cartnip-bclyt = { workspace = true, optional = true }
+cartnip-bcwav = { workspace = true, optional = true }
+cartnip-byaml = { workspace = true, optional = true }
+cartnip-cbmd = { workspace = true, optional = true }
+cartnip-cgfx = { workspace = true, optional = true }
+cartnip-cro = { workspace = true, optional = true }
+cartnip-darc = { workspace = true, optional = true }
+cartnip-ds-save = { workspace = true, optional = true }
+cartnip-garc = { workspace = true, optional = true }
+cartnip-gb = { workspace = true, optional = true }
+cartnip-gba-save = { workspace = true, optional = true }
+cartnip-msbp = { workspace = true, optional = true }
+cartnip-msbt = { workspace = true, optional = true }
+cartnip-nanr = { workspace = true, optional = true }
+cartnip-ncer = { workspace = true, optional = true }
+cartnip-nftr = { workspace = true, optional = true }
+cartnip-nsbca = { workspace = true, optional = true }
+cartnip-nsbma = { workspace = true, optional = true }
+cartnip-nsbta = { workspace = true, optional = true }
+cartnip-nsbtp = { workspace = true, optional = true }
+cartnip-nsbva = { workspace = true, optional = true }
+cartnip-patch = { workspace = true, optional = true }
+cartnip-pica200 = { workspace = true, optional = true }
+cartnip-planar = { workspace = true, optional = true }
+cartnip-sbnk = { workspace = true, optional = true }
+cartnip-ssar = { workspace = true, optional = true }
+cartnip-sseq = { workspace = true, optional = true }
+cartnip-strm = { workspace = true, optional = true }
+cartnip-ticket = { workspace = true, optional = true }
+cartnip-tmd = { workspace = true, optional = true }
+cartnip-yay0 = { workspace = true, optional = true }
+cartnip-yaz0 = { workspace = true, optional = true }
