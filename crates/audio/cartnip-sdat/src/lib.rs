@@ -162,7 +162,8 @@ impl<B: Bytes> Sdat<B> {
     }
 }
 
-/// Reads a name as text, escaping anything that is not UTF-8.
+/// Reads a name as text. Bytes that are not UTF-8 become U+FFFD, so two different names can give
+/// the same text: compare the bytes if that matters. Names in SDAT files are ASCII.
 pub fn name_to_string(name: &impl Bytes) -> Result<alloc::string::String> {
     let bytes: Cow<'_, [u8]> = name.read_all()?;
     Ok(alloc::string::String::from_utf8_lossy(&bytes).into_owned())
