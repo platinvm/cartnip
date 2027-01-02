@@ -1,0 +1,63 @@
+plain words 0 4885
+plain runs 4885 5635
+plain far 10520 8193
+plain noise 18713 300
+plain one 19013 1
+plain empty 19014 0
+block words szs-worst 19014 5512
+block words szs-mkw 24526 1994
+block words szs-mk8 26520 1995
+block words szs-libyaz0 28515 1995
+block words szs-ctlib 30510 2000
+block words szs-haroohie 32510 2000
+block words crate-naive 34510 1999
+block words crate-lookahead 36509 1994
+block words oead-0 38503 2157
+block words oead-7 40660 1997
+block words oead-9 42657 1997
+block words gclib 44654 1994
+block runs szs-worst 46648 6360
+block runs szs-mkw 53008 98
+block runs szs-mk8 53106 98
+block runs szs-libyaz0 53204 98
+block runs szs-ctlib 53302 100
+block runs szs-haroohie 53402 100
+block runs crate-naive 53502 98
+block runs crate-lookahead 53600 98
+block runs oead-0 53698 104
+block runs oead-7 53802 103
+block runs oead-9 53905 103
+block runs gclib 54008 98
+block far szs-mkw 54106 4674
+block far crate-lookahead 58780 4674
+block far oead-7 63454 9234
+block far gclib 72688 4674
+block noise szs-mkw 77362 354
+block noise crate-lookahead 77716 354
+block noise oead-7 78070 354
+block noise gclib 78424 354
+block one szs-worst 78778 24
+block one szs-mkw 78802 18
+block one szs-mk8 78820 18
+block one szs-libyaz0 78838 18
+block one szs-ctlib 78856 20
+block one szs-haroohie 78876 20
+block one crate-naive 78896 18
+block one crate-lookahead 78914 18
+block one oead-0 78932 18
+block one oead-7 78950 18
+block one oead-9 78968 18
+block one gclib 78986 18
+block empty szs-worst 79004 24
+block empty szs-mkw 79028 17
+block empty szs-mk8 79045 17
+block empty szs-libyaz0 79062 16
+block empty szs-ctlib 79078 20
+block empty szs-haroohie 79098 16
+block empty crate-naive 79114 16
+block empty crate-lookahead 79130 16
+block empty oead-0 79146 17
+block empty oead-7 79163 17
+block empty oead-9 79180 17
+block empty gclib 79197 17
+block words oead-7-aligned-128 79214 1997
