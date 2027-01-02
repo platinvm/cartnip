@@ -111,8 +111,11 @@ const STEPS: [u16; 89] = [
     9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767,
 ];
 
-fn decode_adpcm(data: &[u8]) -> Vec<i16> {
-    // `parse` has checked that there are 4 bytes.
+/// Decodes IMA ADPCM that starts with the four-byte header of a SWAV: the first sample, the step
+/// index and a zero. The header itself gives no sample, and the nibbles follow, low one first.
+/// Streams (`cartnip-strm`) hold a block of this for every stretch of samples. Data shorter than
+/// the header gives no samples.
+pub fn decode_adpcm(data: &[u8]) -> Vec<i16> {
     let Some((head, body)) = data.split_first_chunk::<4>() else {
         return Vec::new();
     };

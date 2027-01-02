@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+Added `decode_adpcm`, the ADPCM decoder that `Swav::decode` uses, for the blocks of a stream.
+
 ## 0.1.1
 
 A SWAV of ADPCM with no room for the decoder state is now an error instead of an empty sample. An unknown encoding is `Error::Invalid`, not `Error::Unsupported`. Documented that a stray PCM16 byte cannot occur.
