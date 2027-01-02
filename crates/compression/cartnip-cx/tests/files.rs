@@ -56,6 +56,34 @@ fn picks_the_scheme_from_the_first_byte() {
     }
 }
 
+/// A header whose 24-bit size is 0, with zeros after it, for every total length. The BIOS (mGBA
+/// `bios.c`, GBATEK) and ndspy read only the 24-bit size, so the block is empty. Here a zero size
+/// is followed by a 32-bit size if four more bytes are there, which is what LZ11 writers do.
+/// LZ11 without it is refused, as in nlzss11. A Huffman block cannot be empty without the byte
+/// that sizes its tree, and one that starts after a 32-bit size needs it there.
+#[test]
+fn a_zero_size_in_the_header() {
+    let empty = |scheme: u8, lens: &[usize]| {
+        for len in 4..=9 {
+            let mut data = vec![scheme, 0, 0, 0];
+            data.resize(len, 0);
+            assert_eq!(
+                decompress(&data).is_ok(),
+                lens.contains(&len),
+                "{scheme:#x}, {len} bytes"
+            );
+            if let Ok(out) = decompress(&data) {
+                assert!(out.is_empty());
+            }
+        }
+    };
+    empty(0x10, &[4, 5, 6, 7, 8, 9]);
+    empty(0x30, &[4, 5, 6, 7, 8, 9]);
+    empty(0x11, &[8, 9]);
+    empty(0x24, &[6, 7]);
+    empty(0x28, &[6, 7]);
+}
+
 #[test]
 fn unknown_and_empty_input_is_an_error() {
     assert!(decompress(&[]).is_err());

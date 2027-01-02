@@ -84,7 +84,7 @@ dependencies = [
 
 [[package]]
 name = "cartnip-cx"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cartnip-core",
  "cartnip-cx-common",
@@ -96,7 +96,7 @@ dependencies = [
 
 [[package]]
 name = "cartnip-cx-common"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cartnip-core",
 ]
