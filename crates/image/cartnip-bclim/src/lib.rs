@@ -33,7 +33,18 @@
 //!
 //! # What was checked, and what was not
 //!
-//! Only this crate's own unit tests so far.
+//! The footer and the layout were compared with pk3DS (`BCLIM.cs`), and the pixels of all the
+//! formats with 3DSkit (`BFLIM.py`'s decoder) and pk3DS, on files written by our own script, and
+//! on every BCLIM found in the archives of a Pokemon X ROM (see the pull request for the counts).
+//! The footer is also documented by Kinnay's BFLIM page, which is for the Wii U, and there is no
+//! other documentation. Damaged and cut files give errors, and nothing is allocated for them that
+//! is not in proportion to the file.
+//!
+//! Not checked: a non-zero orientation (the byte after the format: pk3DS rotates or transposes
+//! the image for it, 3DSkit treats it differently, and no real file has it), which gives
+//! [`Error::Unsupported`]; the other bytes of the footer (version, file size, alignment); big-endian
+//! files; the palette variant with other colour formats, or in tall images. Files that are several
+//! BCLIMs one after another (some layout archives) give the last one.
 #![no_std]
 
 extern crate alloc;
