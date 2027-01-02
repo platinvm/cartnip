@@ -1,0 +1,19 @@
+cells 5
+cell 2
+ obj x -83 y -128 size 16x8 affine 1 double 0 flipx 0 flipy 0 bpp8 1 tile 291 pal 11
+ obj x 187 y -41 size 32x8 affine 0 double 0 flipx 0 flipy 0 bpp8 0 tile 61 pal 5
+cell 6
+ obj x 58 y 61 size 8x32 affine 0 double 0 flipx 1 flipy 0 bpp8 0 tile 456 pal 8
+ obj x -179 y 50 size 32x16 affine 1 double 1 flipx 0 flipy 0 bpp8 0 tile 921 pal 14
+ obj x 140 y -12 size 16x8 affine 0 double 0 flipx 1 flipy 1 bpp8 0 tile 227 pal 12
+ obj x 217 y -95 size 8x8 affine 0 double 0 flipx 0 flipy 1 bpp8 1 tile 787 pal 4
+ obj x 96 y -69 size 64x64 affine 0 double 0 flipx 1 flipy 1 bpp8 1 tile 857 pal 5
+ obj x -81 y 114 size 32x16 affine 0 double 0 flipx 1 flipy 0 bpp8 1 tile 789 pal 10
+cell 0
+cell 4
+ obj x -210 y -83 size 16x8 affine 1 double 1 flipx 0 flipy 0 bpp8 1 tile 261 pal 7
+ obj x 132 y 43 size 32x16 affine 1 double 1 flipx 0 flipy 0 bpp8 0 tile 984 pal 12
+ obj x 187 y -3 size 8x16 affine 1 double 1 flipx 0 flipy 0 bpp8 0 tile 432 pal 8
+ obj x 124 y 45 size 16x8 affine 1 double 1 flipx 0 flipy 0 bpp8 0 tile 421 pal 10
+cell 1
+ obj x -244 y 66 size 16x16 affine 0 double 0 flipx 0 flipy 0 bpp8 0 tile 846 pal 6
