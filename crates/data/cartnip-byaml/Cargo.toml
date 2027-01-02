@@ -1,0 +1,15 @@
+[package]
+name = "cartnip-byaml"
+description = "BYAML, the binary YAML of the Wii U and Switch"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+cartnip-core.workspace = true

@@ -5,6 +5,7 @@ members = [
     "crates/audio/*",
     "crates/base/*",
     "crates/compression/*",
+    "crates/data/*",
     "crates/image/*",
     "crates/meta/*",
     "crates/model/*",
