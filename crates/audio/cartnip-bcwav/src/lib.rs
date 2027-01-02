@@ -9,11 +9,12 @@
 //! part.
 //!
 //! Compared with vgmstream, on the test files and on 797 files of one game (Pokemon X), where all
-//! decode to the same samples. Not checked: a starting history other than zero (vgmstream ignores
-//! it) and the loop context; the real files are all one channel of DSP-ADPCM without a loop, so
-//! PCM, several channels and loops were only tried on the test files. Not decoded: IMA ADPCM.
-//! Big-endian (Wii U) files are refused. The types `Encoding`, `Context` and `Adpcm` are the same
-//! as those of `cartnip-bcstm`, written again here so that the crates do not depend on each other.
+//! decode to the same samples; those 797 are all one channel of DSP-ADPCM without a loop, so PCM
+//! and loops were only tried on the test files. Several channels were also tried on one real
+//! file, a stereo sound found in the banner of the same game, which decodes to vgmstream's
+//! samples. Not checked: a starting history other than zero (vgmstream ignores it) and the loop
+//! context. Not decoded: IMA ADPCM. Big-endian (Wii U) files are refused. `Context` and `Adpcm`
+//! are those of `cartnip-dsp-adpcm`, shared with `cartnip-bcstm`.
 #![no_std]
 
 extern crate alloc;
@@ -21,7 +22,7 @@ extern crate alloc;
 use alloc::vec::Vec;
 use cartnip_core::{le, Bytes, Confidence, Error, Format, Probe, Result};
 use cartnip_dsp_adpcm::encoded_len;
-pub use cartnip_dsp_adpcm::Decoder;
+pub use cartnip_dsp_adpcm::{Adpcm, Context, Decoder};
 
 /// How the samples are stored.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -47,26 +48,6 @@ impl Encoding {
             Encoding::ImaAdpcm => None,
         }
     }
-}
-
-/// The state of a DSP-ADPCM decoder at one point of a channel.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Context {
-    /// The first byte of the frame there.
-    pub predictor_scale: u8,
-    /// The sample before that point, then the one before it.
-    pub history: [i16; 2],
-}
-
-/// What is needed to decode one DSP-ADPCM channel.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Adpcm {
-    /// 8 pairs of coefficients.
-    pub coefs: [i16; 16],
-    /// The state at the first sample.
-    pub start: Context,
-    /// The state at the sample the stream loops back to.
-    pub loop_start: Context,
 }
 
 /// A sound.
@@ -233,17 +214,8 @@ impl<B: Bytes> Bcwav<B> {
         if kind != 0x0300 {
             return Err(Error::Invalid("ADPCM information"));
         }
-        let raw: [u8; 44] = self.info.array_at(at)?;
-        let value = |at| le::u16(&raw, at) as i16;
-        let context = |at: usize| Context {
-            predictor_scale: raw[at],
-            history: [value(at + 2), value(at + 4)],
-        };
-        Ok(Adpcm {
-            coefs: core::array::from_fn(|i| value(i * 2)),
-            start: context(32),
-            loop_start: context(38),
-        })
+        let raw = self.info.array_at(at)?;
+        Ok(Adpcm::from_le_bytes(&raw))
     }
 
     /// Decodes one whole channel to signed 16-bit samples.
