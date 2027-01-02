@@ -228,6 +228,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "cartnip-nanr"
+version = "0.1.0"
+dependencies = [
+ "cartnip-core",
+ "cartnip-nitro",
+]
+
+[[package]]
 name = "cartnip-narc"
 version = "0.2.0"
 dependencies = [
