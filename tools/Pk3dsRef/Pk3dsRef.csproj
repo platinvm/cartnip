@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Runs pk3DS's own GARC and DARC code on our files. pk3DS (GPL) is not part of this repository:
+       give its CTR folder as -p:Pk3dsCtr=/path/to/pk3DS.Core/CTR, see tools/make_fixtures.py. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <NoWarn>$(NoWarn);CS0649;CS0169;CS0414;CS8981</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Pk3dsCtr)/GARC.cs" />
+    <Compile Include="$(Pk3dsCtr)/DARC.cs" />
+  </ItemGroup>
+</Project>

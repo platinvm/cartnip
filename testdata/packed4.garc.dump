@@ -1,0 +1,13 @@
+garc version 400 entries 5
+entry 0 vector 00000025
+ file 0 offset 208 length 5 data c0d351686f
+ file 2 offset 200 length 7 data 6e4577b15ca1a1
+ file 5 offset 188 length 10 data 636f6331447a432d84c6
+entry 1 vector 00000001
+ file 0 offset 216 length 1 data 31
+entry 2 vector 00000001
+ file 0 offset 220 length 4 data ded74066
+entry 3 vector 00000001
+ file 0 offset 224 length 7 data ce093166b7b83b
+entry 4 vector 00000001
+ file 0 offset 232 length 64 data af6024f6360c13f64b615e3a68585090301f44ec2731a7c8efdab5dc6bbf0614665cd0e8b8bdcf63543007a52bcf61ae848f3b51cf44a8bddd5ccf695e24ae9a
