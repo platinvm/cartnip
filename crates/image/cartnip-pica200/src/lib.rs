@@ -22,7 +22,18 @@
 //!
 //! # What was checked, and what was not
 //!
-//! Only this crate's own unit tests so far.
+//! Random data for all 14 formats, 16x32 pixels each, was decoded by two independent
+//! implementations, see `tools/make_fixtures.py`: 3DSkit (`py3DSkit/graphx.py`), for every format
+//! but `Rgba8` and `A4`, and pk3DS (`BCLIM.cs`), for every format but the two ETC1 ones and `Rgb8`.
+//! They agree with this crate pixel by pixel, except where they round or scale differently (the
+//! tests say how). The byte order of each format and the tile order were also read in Citra's
+//! `texture_decode.cpp` and `color.h`. ETC1 blocks, and their order in a tile, are checked only
+//! through 3DSkit, and the block itself through texture2ddecoder in `cartnip-etc1`.
+//!
+//! Not checked: the GPU's own view of `A8`, `A4` and `Hilo8` (see above); ETC1 blocks whose
+//! differential colours leave the 5-bit range, which the implementations disagree about; textures
+//! with a size that is not a multiple of 8, which this crate refuses. Damaged data cannot fail
+//! except by being too short: every byte value decodes to something.
 #![no_std]
 
 extern crate alloc;
