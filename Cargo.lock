@@ -435,6 +435,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "cartnip-patch"
+version = "0.1.0"
+dependencies = [
+ "cartnip-core",
+]
+
+[[package]]
 name = "cartnip-pica200"
 version = "0.1.0"
 dependencies = [
