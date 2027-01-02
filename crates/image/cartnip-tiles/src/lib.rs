@@ -27,6 +27,7 @@ use cartnip_core::{Bytes, Error, Result};
 
 /// Bits per pixel.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum Depth {
     /// 16 colours, two pixels per byte.
     Bpp4,
@@ -44,7 +45,17 @@ impl Depth {
         }
     }
 
+    /// Colours in one palette for this depth: 16 or 256.
+    #[must_use]
+    pub const fn colors(self) -> usize {
+        match self {
+            Depth::Bpp4 => 16,
+            Depth::Bpp8 => 256,
+        }
+    }
+
     /// Bytes in one 8x8 tile.
+    #[must_use]
     pub const fn tile_size(self) -> usize {
         match self {
             Depth::Bpp4 => 32,
@@ -94,7 +105,7 @@ impl<B: Bytes> Tiles<B> {
     }
 
     /// Decodes tiles one by one. Data in memory is borrowed.
-    pub fn iter(&self) -> Result<impl Iterator<Item = Tile> + '_> {
+    pub fn decode_all(&self) -> Result<impl Iterator<Item = Tile> + '_> {
         let (data, depth) = (self.data.read_all()?, self.depth);
         Ok((0..self.len()).map(move |i| decode(&data, depth, i)))
     }
@@ -157,6 +168,7 @@ fn unpack(raw: &[u8], out: &mut [u8]) {
 }
 
 /// Unpacks pixels stored row by row instead of in tiles.
+#[must_use]
 pub fn unpack_linear(data: &[u8], depth: Depth) -> Cow<'_, [u8]> {
     match depth {
         Depth::Bpp8 => Cow::Borrowed(data),
@@ -203,22 +215,27 @@ pub struct MapEntry(pub u16);
 
 impl MapEntry {
     /// Which tile to draw.
+    #[must_use]
     pub const fn tile(self) -> u16 {
         self.0 & 0x3FF
     }
     /// Whether the tile is mirrored left to right.
+    #[must_use]
     pub const fn flip_x(self) -> bool {
         self.0 & 0x400 != 0
     }
     /// Whether the tile is mirrored top to bottom.
+    #[must_use]
     pub const fn flip_y(self) -> bool {
         self.0 & 0x800 != 0
     }
     /// Which 16-colour palette to use.
+    #[must_use]
     pub const fn palette(self) -> u8 {
         (self.0 >> 12) as u8
     }
     /// Mirrors a tile the way this entry asks for.
+    #[must_use]
     pub fn apply(self, tile: &Tile) -> Tile {
         let flip = if self.flip_x() { 7 } else { 0 } | if self.flip_y() { 56 } else { 0 };
         core::array::from_fn(|i| tile[i ^ flip])

@@ -18,7 +18,7 @@
 
 pub use cartnip_nitrofs::{Entry, Name, NameTable, Target};
 
-use cartnip_core::{Bytes, Confidence, Error, Format, Probe, Result};
+use cartnip_core::{Bytes, Format, Result};
 use cartnip_nitro::NitroFile;
 use cartnip_nitrofs::Ranges;
 
@@ -32,7 +32,7 @@ pub struct Narc<B> {
 
 impl<B: Bytes> Format<B> for Narc<B> {
     fn parse(src: B) -> Result<Self> {
-        let file = NitroFile::open(src, b"NARC")?;
+        let file = NitroFile::parse(src, b"NARC")?;
         let fat = file.require_whole(b"BTAF")?;
         let count = fat.u16_at(0)?;
         let table = fat.slice(4, u64::from(count) * 8)?;
@@ -44,15 +44,7 @@ impl<B: Bytes> Format<B> for Narc<B> {
     }
 }
 
-impl<B: Bytes> Probe<B> for Narc<B> {
-    fn probe(src: &B) -> Confidence {
-        match Narc::parse(src.clone()) {
-            Ok(_) => Confidence::Certain,
-            Err(Error::BadMagic { .. } | Error::OutOfBounds { .. }) => Confidence::No,
-            Err(_) => Confidence::Maybe,
-        }
-    }
-}
+cartnip_core::probe_by_magic!(Narc, b"NARC");
 
 impl<B: Bytes> Narc<B> {
     /// Number of files.
@@ -81,21 +73,19 @@ impl<B: Bytes> Narc<B> {
     }
 }
 
-/// Adds [`as_narc`](NarcExt::as_narc) to any bytes.
-pub trait NarcExt: Bytes {
-    /// Interprets these bytes as a NARC archive.
-    #[allow(clippy::wrong_self_convention)]
-    fn as_narc(self) -> Result<Narc<Self>> {
-        self.parse_as()
+cartnip_core::ext_trait! {
+    /// Adds [`as_narc`](NarcExt::as_narc) to any bytes.
+    pub trait NarcExt {
+        /// Interprets these bytes as a NARC archive.
+        fn as_narc -> Narc;
     }
 }
-
-impl<B: Bytes> NarcExt for B {}
 
 #[cfg(test)]
 mod tests {
     extern crate std;
     use super::*;
+    use cartnip_core::{Confidence, Probe};
     use std::vec::Vec;
 
     fn narc() -> Vec<u8> {

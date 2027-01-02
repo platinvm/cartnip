@@ -26,7 +26,7 @@ pub struct Nscr<B> {
 
 impl<B: Bytes> Format<B> for Nscr<B> {
     fn parse(src: B) -> Result<Self> {
-        let part = NitroFile::open(src, b"RCSN")?.require_section(b"NRCS")?;
+        let part = NitroFile::parse(src, b"RCSN")?.require_section(b"NRCS")?;
         let head: [u8; 12] = part.data.array_at(0)?;
         Ok(Nscr {
             data: part.payload(12, le::u32(&head, 8).into())?,
@@ -85,26 +85,12 @@ impl<B: Bytes> Nscr<B> {
     }
 }
 
-impl<B: Bytes> cartnip_core::Probe<B> for Nscr<B> {
-    fn probe(src: &B) -> cartnip_core::Confidence {
-        use cartnip_core::Confidence;
-        match Nscr::parse(src.clone()) {
-            Ok(_) => Confidence::Certain,
-            Err(cartnip_core::Error::BadMagic { .. } | cartnip_core::Error::OutOfBounds { .. }) => {
-                Confidence::No
-            }
-            Err(_) => Confidence::Maybe,
-        }
+cartnip_core::probe_by_magic!(Nscr, b"RCSN");
+
+cartnip_core::ext_trait! {
+    /// Adds [`as_nscr`](NscrExt::as_nscr) to any bytes.
+    pub trait NscrExt {
+        /// Interprets these bytes as a screen.
+        fn as_nscr -> Nscr;
     }
 }
-
-/// Adds [`as_nscr`](NscrExt::as_nscr) to any bytes.
-pub trait NscrExt: Bytes {
-    /// Interprets these bytes as a screen.
-    #[allow(clippy::wrong_self_convention)]
-    fn as_nscr(self) -> Result<Nscr<Self>> {
-        self.parse_as()
-    }
-}
-
-impl<B: Bytes> NscrExt for B {}

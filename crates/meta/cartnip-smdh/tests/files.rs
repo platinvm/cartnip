@@ -91,7 +91,7 @@ fn unpaired_surrogates_are_replaced() {
 #[test]
 fn probes() {
     assert_eq!(Smdh::probe(&SMDH), Confidence::Certain);
-    assert_eq!(Smdh::probe(&&SMDH[..0x36BF]), Confidence::No);
+    assert_eq!(Smdh::probe(&&SMDH[..0x36BF]), Confidence::Likely); // magic, but cut
     assert_eq!(Smdh::probe(&&b"SARC"[..]), Confidence::No);
 }
 

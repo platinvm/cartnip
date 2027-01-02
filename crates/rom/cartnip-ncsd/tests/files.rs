@@ -41,8 +41,8 @@ fn partitions_like_pyctr() {
             None => assert!(part.is_none(), "{index}"),
         }
     }
-    assert!(ncsd.partition(8).unwrap().is_none());
-    assert!(ncsd.partition(usize::MAX).unwrap().is_none());
+    assert!(ncsd.partition(8).is_err());
+    assert!(ncsd.partition(usize::MAX).is_err());
 }
 
 #[test]

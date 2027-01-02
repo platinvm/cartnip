@@ -58,6 +58,7 @@ fn fields_match_what_ndspy_reads() {
             Encoding::Pcm8 => 4,
             Encoding::Pcm16 => 2,
             Encoding::Adpcm => 8,
+            _ => unreachable!("the file has only three encodings"),
         };
         let first = if encoding == Encoding::Adpcm { 1 } else { 0 };
         let expected = (looped == 1).then(|| (loop_words - first) as usize * unit);

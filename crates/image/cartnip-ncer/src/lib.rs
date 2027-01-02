@@ -24,7 +24,7 @@ pub struct Ncer<B> {
 
 impl<B: Bytes> Format<B> for Ncer<B> {
     fn parse(src: B) -> Result<Self> {
-        let section = NitroFile::open(src, b"RECN")?.require_whole(b"KBEC")?;
+        let section = NitroFile::parse(src, b"RECN")?.require_whole(b"KBEC")?;
         let head: [u8; 12] = section.array_at(0)?;
         let count = le::u16(&head, 0);
         // Cells may carry a bounding box.
@@ -42,6 +42,7 @@ impl<B: Bytes> Format<B> for Ncer<B> {
 
 /// One sprite.
 #[derive(Debug, Clone, Copy)]
+#[non_exhaustive]
 pub struct Cell<B> {
     objects: B,
     /// Left, top, right and bottom edges, if stored.
@@ -105,14 +106,17 @@ pub struct Object(pub [u16; 3]);
 
 impl Object {
     /// Horizontal position relative to the cell.
+    #[must_use]
     pub const fn x(self) -> i16 {
         ((self.0[1] << 7) as i16) >> 7
     }
     /// Vertical position relative to the cell.
+    #[must_use]
     pub const fn y(self) -> i8 {
         self.0[0] as i8
     }
     /// Width and height in pixels, or `None` for the forbidden shape.
+    #[must_use]
     pub const fn size(self) -> Option<(u8, u8)> {
         Some(match (self.0[0] >> 14, self.0[1] >> 14) {
             (0, n) => (8 << n, 8 << n),
@@ -129,58 +133,51 @@ impl Object {
     }
     /// Whether the object is drawn in an area twice its size, so that it can rotate without being
     /// cut off. Its position is that of the area.
+    #[must_use]
     pub const fn is_double_size(self) -> bool {
         self.0[0] & 0x300 == 0x300
     }
     /// Whether rotation and scaling apply. Flips do not, then.
+    #[must_use]
     pub const fn is_affine(self) -> bool {
         self.0[0] & 0x100 != 0
     }
     /// Whether the object is mirrored left to right.
+    #[must_use]
     pub const fn flip_x(self) -> bool {
         !self.is_affine() && self.0[1] & 0x1000 != 0
     }
     /// Whether the object is mirrored top to bottom.
+    #[must_use]
     pub const fn flip_y(self) -> bool {
         !self.is_affine() && self.0[1] & 0x2000 != 0
     }
     /// Whether the object uses 256 colours.
+    #[must_use]
     pub const fn is_8bpp(self) -> bool {
         self.0[0] & 0x2000 != 0
     }
     /// The first tile, in units of [`Ncer::tile_step`].
+    #[must_use]
     pub const fn tile(self) -> u16 {
         self.0[2] & 0x3FF
     }
     /// Which 16-colour palette to use.
+    #[must_use]
     pub const fn palette(self) -> u8 {
         (self.0[2] >> 12) as u8
     }
 }
 
-impl<B: Bytes> cartnip_core::Probe<B> for Ncer<B> {
-    fn probe(src: &B) -> cartnip_core::Confidence {
-        use cartnip_core::Confidence;
-        match Ncer::parse(src.clone()) {
-            Ok(_) => Confidence::Certain,
-            Err(cartnip_core::Error::BadMagic { .. } | cartnip_core::Error::OutOfBounds { .. }) => {
-                Confidence::No
-            }
-            Err(_) => Confidence::Maybe,
-        }
+cartnip_core::probe_by_magic!(Ncer, b"RECN");
+
+cartnip_core::ext_trait! {
+    /// Adds [`as_ncer`](NcerExt::as_ncer) to any bytes.
+    pub trait NcerExt {
+        /// Interprets these bytes as sprite cells.
+        fn as_ncer -> Ncer;
     }
 }
-
-/// Adds [`as_ncer`](NcerExt::as_ncer) to any bytes.
-pub trait NcerExt: Bytes {
-    /// Interprets these bytes as sprite cells.
-    #[allow(clippy::wrong_self_convention)]
-    fn as_ncer(self) -> Result<Ncer<Self>> {
-        self.parse_as()
-    }
-}
-
-impl<B: Bytes> NcerExt for B {}
 
 #[cfg(test)]
 mod tests {

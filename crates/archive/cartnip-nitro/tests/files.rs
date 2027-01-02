@@ -23,7 +23,7 @@ fn expected() -> Vec<&'static [u8]> {
 
 #[test]
 fn finds_what_ndspy_wrote() {
-    let file = NitroFile::open(NARC, b"NARC").unwrap();
+    let file = NitroFile::parse(NARC, b"NARC").unwrap();
     assert_eq!(file.magic(), *b"NARC");
     assert_eq!(file.version(), 1); // what ndspy writes for a NARC
     let tags: Vec<_> = file.sections().map(|s| s.unwrap().magic).collect();
@@ -44,15 +44,15 @@ fn finds_what_ndspy_wrote() {
 
 #[test]
 fn other_signatures_and_missing_sections_are_errors() {
-    assert!(NitroFile::open(NARC, b"NCLR").is_err());
-    let file = NitroFile::open(NARC, b"NARC").unwrap();
+    assert!(NitroFile::parse(NARC, b"NCLR").is_err());
+    let file = NitroFile::parse(NARC, b"NARC").unwrap();
     assert!(file.find(b"NOPE").unwrap().is_none());
     assert!(file.require(b"NOPE").is_err());
 }
 
 /// Whatever the result is, sections stay inside the file and are as many as the header says.
 fn walk(data: &[u8]) {
-    let Ok(file) = NitroFile::open(data, b"NARC") else {
+    let Ok(file) = NitroFile::parse(data, b"NARC") else {
         return;
     };
     let mut seen = 0;
@@ -89,13 +89,13 @@ fn huge_counts_and_sizes_give_errors() {
     // 65535 sections promised, one present: the list ends with an error, it does not run on.
     let mut file = NARC[..0x20].to_vec();
     file[14..16].copy_from_slice(&0xFFFFu16.to_le_bytes());
-    let file = NitroFile::open(&file[..], b"NARC").unwrap();
+    let file = NitroFile::parse(&file[..], b"NARC").unwrap();
     assert!(file.sections().count() <= 2);
     // A section size smaller than its own header, and one of 4 GiB.
     for size in [0u32, 7, u32::MAX] {
         let mut bad = NARC.to_vec();
         bad[0x14..0x18].copy_from_slice(&size.to_le_bytes());
-        let file = NitroFile::open(&bad[..], b"NARC").unwrap();
+        let file = NitroFile::parse(&bad[..], b"NARC").unwrap();
         assert!(file.sections().next().unwrap().is_err());
     }
 }

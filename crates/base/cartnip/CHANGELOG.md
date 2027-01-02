@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+Breaking, because the crates it re-exports have breaking changes: see their changelogs.
+
 ## 0.2.0
 
 Breaking, because `cartnip::nitro` is `cartnip-nitro` 0.2.0: see its changelog.

@@ -22,6 +22,7 @@ pub struct Bgr555(pub u16);
 impl Bgr555 {
     /// Expands to 8 bits per channel, mapping 31 to 255.
     #[inline]
+    #[must_use]
     pub const fn to_rgb8(self) -> [u8; 3] {
         [widen(self.0), widen(self.0 >> 5), widen(self.0 >> 10)]
     }

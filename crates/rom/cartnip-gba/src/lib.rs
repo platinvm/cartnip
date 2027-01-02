@@ -28,8 +28,6 @@ use cartnip_cx::{measure, Info};
 
 /// Where the cartridge appears in the GBA's address space.
 pub const ROM_BASE: u32 = 0x0800_0000;
-/// Largest cartridge the address space has room for.
-pub const MAX_SIZE: u64 = 32 << 20;
 
 const HEADER_SIZE: usize = 0xC0;
 
@@ -41,26 +39,32 @@ pub struct Header {
 
 impl Header {
     /// The title, without its zero padding.
+    #[must_use]
     pub fn title(&self) -> &[u8] {
-        trim(&self.raw[0xA0..0xAC])
+        cartnip_core::trim_zero(&self.raw[0xA0..0xAC])
     }
     /// The four-character game code. The last character is the region.
+    #[must_use]
     pub fn game_code(&self) -> [u8; 4] {
         le::array(&self.raw, 0xAC)
     }
     /// The two-character publisher code.
+    #[must_use]
     pub fn maker_code(&self) -> [u8; 2] {
         le::array(&self.raw, 0xB0)
     }
     /// Revision, starting at 0.
+    #[must_use]
     pub fn version(&self) -> u8 {
         self.raw[0xBC]
     }
     /// The checksum stored in the header.
+    #[must_use]
     pub fn checksum(&self) -> u8 {
         self.raw[0xBD]
     }
     /// The checksum the header should have. The console refuses to boot if they differ.
+    #[must_use]
     pub fn expected_checksum(&self) -> u8 {
         self.raw[0xA0..0xBD]
             .iter()
@@ -68,13 +72,10 @@ impl Header {
             .wrapping_sub(0x19)
     }
     /// The header's bytes.
+    #[must_use]
     pub fn as_bytes(&self) -> &[u8; HEADER_SIZE] {
         &self.raw
     }
-}
-
-fn trim(text: &[u8]) -> &[u8] {
-    &text[..text.iter().position(|&b| b == 0).unwrap_or(text.len())]
 }
 
 /// A GBA ROM.
@@ -90,7 +91,7 @@ impl<B: Bytes> Format<B> for Gba<B> {
             raw: src.array_at(0)?,
         };
         if header.raw[0xB2] != 0x96 {
-            return Err(Error::Invalid("GBA header has no fixed value 0x96"));
+            return Err(Error::Invalid("header has no fixed value 0x96"));
         }
         Ok(Gba { src, header })
     }
@@ -184,16 +185,13 @@ impl<B: Bytes> Gba<B> {
     }
 }
 
-/// Adds [`as_gba`](GbaExt::as_gba) to any bytes.
-pub trait GbaExt: Bytes {
-    /// Interprets these bytes as a GBA ROM.
-    #[allow(clippy::wrong_self_convention)]
-    fn as_gba(self) -> Result<Gba<Self>> {
-        self.parse_as()
+cartnip_core::ext_trait! {
+    /// Adds [`as_gba`](GbaExt::as_gba) to any bytes.
+    pub trait GbaExt {
+        /// Interprets these bytes as a GBA ROM.
+        fn as_gba -> Gba;
     }
 }
-
-impl<B: Bytes> GbaExt for B {}
 
 #[cfg(test)]
 mod tests {

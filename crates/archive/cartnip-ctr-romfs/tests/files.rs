@@ -81,7 +81,7 @@ fn lookups_by_path() {
 fn probes() {
     assert_eq!(CtrRomfs::probe(&WRAPPED), Confidence::Certain);
     assert_eq!(CtrRomfs::probe(&BARE), Confidence::Likely);
-    assert_eq!(CtrRomfs::probe(&&WRAPPED[..0x100]), Confidence::No);
+    assert_eq!(CtrRomfs::probe(&&WRAPPED[..0x100]), Confidence::Likely); // magic, but cut
     assert_eq!(CtrRomfs::probe(&&b"SARC"[..]), Confidence::No);
 }
 

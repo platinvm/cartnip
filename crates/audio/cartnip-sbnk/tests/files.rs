@@ -33,6 +33,7 @@ fn line(i: usize, instrument: Option<Instrument<&[u8]>>) -> String {
                 .collect();
             format!("{i} regional {}", regions.join(" "))
         }
+        Some(_) => unreachable!("the bank has three kinds of instrument"),
     }
 }
 

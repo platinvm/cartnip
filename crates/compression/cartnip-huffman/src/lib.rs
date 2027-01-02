@@ -62,7 +62,7 @@ fn decode(data: &[u8], start: usize, size: usize, bits: u32, out: &mut impl Sink
             let child = (node & !1) + usize::from(value & 0x3F) * 2 + 2 + bit;
             let symbol = *tree
                 .get(child)
-                .ok_or(Error::Invalid("Huffman tree points outside itself"))?;
+                .ok_or(Error::Invalid("tree points outside itself"))?;
             if value & (0x80 >> bit) == 0 {
                 node = child;
                 continue;

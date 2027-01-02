@@ -24,11 +24,13 @@ pub struct Name {
 
 impl Name {
     /// The name as stored.
+    #[must_use]
     pub fn as_bytes(&self) -> &[u8] {
         &self.buf[..usize::from(self.len)]
     }
 
     /// The name as text, if it is valid UTF-8.
+    #[must_use]
     pub fn to_str(&self) -> Option<&str> {
         core::str::from_utf8(self.as_bytes()).ok()
     }
@@ -42,6 +44,7 @@ impl fmt::Debug for Name {
 
 /// What a name refers to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Target {
     /// A file, by its index in the file table.
     File(u16),
@@ -51,6 +54,7 @@ pub enum Target {
 
 /// A named item in a directory.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Entry {
     /// Its name within the directory.
     pub name: Name,

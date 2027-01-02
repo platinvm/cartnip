@@ -167,6 +167,6 @@ fn an_unknown_encoding_is_invalid() {
     data[info + 8 + offset] = 9;
     assert_eq!(
         data.as_bcstm().err(),
-        Some(cartnip_core::Error::Invalid("BCSTM sample encoding"))
+        Some(cartnip_core::Error::Invalid("sample encoding"))
     );
 }

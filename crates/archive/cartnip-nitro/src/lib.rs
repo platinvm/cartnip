@@ -78,7 +78,10 @@ impl<B: Bytes> Section<B> {
 
 impl<B: Bytes> NitroFile<B> {
     /// Reads the header, requiring the signature `magic` (as stored, so often reversed).
-    pub fn open(src: B, magic: &[u8; 4]) -> Result<Self> {
+    ///
+    /// This is `parse` with an argument: the signature differs between formats, so it cannot
+    /// be a [`Format`](cartnip_core::Format). [`NitroFileExt::as_nitro_file`] is the same on any bytes.
+    pub fn parse(src: B, magic: &[u8; 4]) -> Result<Self> {
         src.expect_magic(0, magic)?;
         let header: [u8; 16] = src.array_at(0)?;
         if le::u16(&header, 12) != 16 {
@@ -173,6 +176,17 @@ impl<B: Bytes> NitroFile<B> {
     }
 }
 
+/// Adds [`as_nitro_file`](NitroFileExt::as_nitro_file) to any bytes.
+pub trait NitroFileExt: Bytes {
+    /// Interprets these bytes as a [`NitroFile`] with the signature `magic`.
+    #[allow(clippy::wrong_self_convention)]
+    fn as_nitro_file(self, magic: &[u8; 4]) -> Result<NitroFile<Self>> {
+        NitroFile::parse(self, magic)
+    }
+}
+
+impl<B: Bytes> NitroFileExt for B {}
+
 /// Cuts a payload out of a section.
 ///
 /// The stored size is sometimes wrong in real files: if it does not fit,
@@ -196,18 +210,24 @@ mod tests {
 
     #[test]
     fn sections_by_order_and_tag() {
-        let file = NitroFile::open(FILE, b"TEST").unwrap();
+        let file = NitroFile::parse(FILE, b"TEST").unwrap();
         assert_eq!((file.version(), file.sections().count()), (0x100, 2));
         assert_eq!(file.require(b"ONE ").unwrap(), b"ab");
         assert_eq!(file.find(b"TWO ").unwrap(), Some(&b""[..]));
         assert_eq!(file.find(b"SIX ").unwrap(), None);
         assert!(file.require(b"SIX ").is_err());
-        assert!(NitroFile::open(FILE, b"NOPE").is_err());
+        assert!(NitroFile::parse(FILE, b"NOPE").is_err());
+    }
+
+    #[test]
+    fn the_extension_trait_is_parse_on_any_bytes() {
+        assert_eq!(FILE.as_nitro_file(b"TEST").unwrap().version(), 0x100);
+        assert!(FILE.as_nitro_file(b"NOPE").is_err());
     }
 
     #[test]
     fn a_section_that_does_not_fit_ends_the_list() {
-        let file = NitroFile::open(&FILE[..0x19], b"TEST").unwrap();
+        let file = NitroFile::parse(&FILE[..0x19], b"TEST").unwrap();
         assert_eq!(file.sections().count(), 1);
         assert!(file.find(b"TWO ").is_err());
     }
@@ -216,7 +236,7 @@ mod tests {
     fn a_last_section_that_is_too_long_is_cut_to_the_file() {
         // ONE claims 0x20 bytes, 4 are there. It is the only section announced.
         let file = b"TEST\xFF\xFE\x00\x01\x30\0\0\0\x10\0\x01\0ONE \x20\0\0\0abcd";
-        let section = NitroFile::open(&file[..], b"TEST")
+        let section = NitroFile::parse(&file[..], b"TEST")
             .unwrap()
             .require_section(b"ONE ")
             .unwrap();
@@ -227,7 +247,7 @@ mod tests {
         assert!(section.payload(0, 5).is_err());
         assert!(section.whole().is_err());
         // A whole section corrects a size that does not fit, as `payload` does.
-        let whole = NitroFile::open(FILE, b"TEST")
+        let whole = NitroFile::parse(FILE, b"TEST")
             .unwrap()
             .require_section(b"ONE ")
             .unwrap();
@@ -240,24 +260,24 @@ mod tests {
     fn only_the_last_section_is_forgiven() {
         let mut file = b"TEST\xFF\xFE\x00\x01\x30\0\0\0\x10\0\x02\0ONE \x20\0\0\0abcd".to_vec();
         // Another section is announced after it: the size cannot be right.
-        let parsed = NitroFile::open(&file[..], b"TEST").unwrap();
+        let parsed = NitroFile::parse(&file[..], b"TEST").unwrap();
         assert!(parsed.sections().next().unwrap().is_err());
         // A header that is cut is an error, and one at the very end has no contents.
         file[14] = 1;
         file.truncate(0x14);
-        assert!(NitroFile::open(&file[..], b"TEST")
+        assert!(NitroFile::parse(&file[..], b"TEST")
             .unwrap()
             .sections()
             .next()
             .unwrap()
             .is_err());
         file.extend_from_slice(&[0x20, 0, 0, 0]);
-        let parsed = NitroFile::open(&file[..], b"TEST").unwrap();
+        let parsed = NitroFile::parse(&file[..], b"TEST").unwrap();
         let section = parsed.require_section(b"ONE ").unwrap();
         assert!(section.truncated && section.data.is_empty());
         // A size below the 8 bytes of the header is refused even in the last section.
         file[0x14] = 7;
-        assert!(NitroFile::open(&file[..], b"TEST")
+        assert!(NitroFile::parse(&file[..], b"TEST")
             .unwrap()
             .sections()
             .next()

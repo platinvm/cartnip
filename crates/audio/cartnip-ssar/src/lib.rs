@@ -9,7 +9,7 @@
 //! of each record.
 #![no_std]
 
-use cartnip_core::{le, Bytes, Confidence, Error, Format, Probe, Result};
+use cartnip_core::{le, Bytes, Error, Format, Result};
 pub use cartnip_sseq::{Event, Prefix};
 
 /// One sequence of an archive.
@@ -61,14 +61,7 @@ impl<B: Bytes> Format<B> for Ssar<B> {
     }
 }
 
-impl<B: Bytes> Probe<B> for Ssar<B> {
-    fn probe(src: &B) -> Confidence {
-        match Ssar::parse(src.clone()) {
-            Ok(_) => Confidence::Certain,
-            Err(_) => Confidence::No,
-        }
-    }
-}
+cartnip_core::probe_by_magic!(Ssar, b"SSAR");
 
 impl<B: Bytes> Ssar<B> {
     /// Number of sequences, used or not.
@@ -151,13 +144,10 @@ impl<B: Bytes> Iterator for Events<'_, B> {
     }
 }
 
-/// Adds [`as_ssar`](SsarExt::as_ssar) to any bytes.
-pub trait SsarExt: Bytes {
-    /// Interprets these bytes as a sequence archive.
-    #[allow(clippy::wrong_self_convention)]
-    fn as_ssar(self) -> Result<Ssar<Self>> {
-        self.parse_as()
+cartnip_core::ext_trait! {
+    /// Adds [`as_ssar`](SsarExt::as_ssar) to any bytes.
+    pub trait SsarExt {
+        /// Interprets these bytes as a sequence archive.
+        fn as_ssar -> Ssar;
     }
 }
-
-impl<B: Bytes> SsarExt for B {}

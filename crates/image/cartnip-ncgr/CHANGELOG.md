@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+Exposes `Depth` and `Tiles` of `cartnip-tiles` 0.2.0. `Probe` follows the one rule of `cartnip-core`: a missing magic number is `No`, a matching one with everything agreeing is `Certain`, and a matching one with something that does not agree is `Likely` (a cut file used to be `No`). The `as_` method comes from `cartnip_core::ext_trait!`; nothing changes for callers.
+
 ## 0.1.2
 
 The 3,341 NCGRs of Pokemon Black whose `RAHC` size is larger than the file are read, as `cartnip-nitro` 0.2.0 cuts the last section to the file. Pixels that the file does not hold are still an error.

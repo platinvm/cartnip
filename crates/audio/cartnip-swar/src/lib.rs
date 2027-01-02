@@ -46,23 +46,12 @@ impl<B: Bytes> Swar<B> {
     }
 }
 
-impl<B: Bytes> cartnip_core::Probe<B> for Swar<B> {
-    fn probe(src: &B) -> cartnip_core::Confidence {
-        use cartnip_core::Confidence;
-        match Swar::parse(src.clone()) {
-            Ok(_) => Confidence::Certain,
-            Err(_) => Confidence::No,
-        }
+cartnip_core::probe_by_magic!(Swar, b"SWAR");
+
+cartnip_core::ext_trait! {
+    /// Adds [`as_swar`](SwarExt::as_swar) to any bytes.
+    pub trait SwarExt {
+        /// Interprets these bytes as a collection of samples.
+        fn as_swar -> Swar;
     }
 }
-
-/// Adds [`as_swar`](SwarExt::as_swar) to any bytes.
-pub trait SwarExt: Bytes {
-    /// Interprets these bytes as a collection of samples.
-    #[allow(clippy::wrong_self_convention)]
-    fn as_swar(self) -> Result<Swar<Self>> {
-        self.parse_as()
-    }
-}
-
-impl<B: Bytes> SwarExt for B {}

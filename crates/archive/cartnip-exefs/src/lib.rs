@@ -35,17 +35,19 @@ pub struct Entry {
 
 impl Entry {
     /// The name, such as `.code` or `icon`.
+    #[must_use]
     pub fn name(&self) -> &[u8] {
-        let end = self.name.iter().position(|&b| b == 0).unwrap_or(8);
-        &self.name[..end]
+        cartnip_core::trim_zero(&self.name)
     }
 
     /// Length of the contents in bytes.
+    #[must_use]
     pub fn size(&self) -> u32 {
         self.size
     }
 
     /// The SHA-256 that the header gives for the contents.
+    #[must_use]
     pub fn hash(&self) -> [u8; 32] {
         self.hash
     }
@@ -64,10 +66,10 @@ impl<B: Bytes> Format<B> for Exefs<B> {
                 || !name.iter().all(u8::is_ascii_graphic)
                 || padding.iter().any(|&b| b != 0)
             {
-                return Err(Error::Invalid("ExeFS file name"));
+                return Err(Error::Invalid("file name"));
             }
             if u64::from(entry.offset) % HEADER != 0 {
-                return Err(Error::Invalid("ExeFS file is not aligned"));
+                return Err(Error::Invalid("file is not aligned"));
             }
         }
         Ok(exefs)
@@ -76,17 +78,12 @@ impl<B: Bytes> Format<B> for Exefs<B> {
 
 impl<B: Bytes> Probe<B> for Exefs<B> {
     fn probe(src: &B) -> Confidence {
-        let Ok(exefs) = Exefs::parse(src.clone()) else {
-            return Confidence::No;
-        };
-        // Without a signature this is never certain.
-        let reserved = exefs.head[0xA0..0xC0].iter().all(|&b| b == 0);
-        let fit = exefs.entries().all(|entry| exefs.data(&entry).is_ok());
-        if reserved && fit && exefs.entries().next().is_some() {
-            Confidence::Likely
-        } else {
-            Confidence::No
-        }
+        // There is no magic number, and without a signature this is never certain.
+        Confidence::unmarked(Exefs::parse(src.clone()).is_ok_and(|exefs| {
+            let reserved = exefs.head[0xA0..0xC0].iter().all(|&b| b == 0);
+            let fit = exefs.entries().all(|entry| exefs.data(&entry).is_ok());
+            reserved && fit && exefs.entries().next().is_some()
+        }))
     }
 }
 
@@ -123,13 +120,10 @@ impl<B: Bytes> Exefs<B> {
     }
 }
 
-/// Adds [`as_exefs`](ExefsExt::as_exefs) to any bytes.
-pub trait ExefsExt: Bytes {
-    /// Interprets these bytes as an ExeFS.
-    #[allow(clippy::wrong_self_convention)]
-    fn as_exefs(self) -> Result<Exefs<Self>> {
-        self.parse_as()
+cartnip_core::ext_trait! {
+    /// Adds [`as_exefs`](ExefsExt::as_exefs) to any bytes.
+    pub trait ExefsExt {
+        /// Interprets these bytes as an ExeFS.
+        fn as_exefs -> Exefs;
     }
 }
-
-impl<B: Bytes> ExefsExt for B {}

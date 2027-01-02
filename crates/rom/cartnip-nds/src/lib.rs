@@ -37,6 +37,7 @@ use cartnip_nitrofs::Ranges;
 
 /// Which of the two processors something runs on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum Cpu {
     /// The main processor.
     Arm9,
@@ -56,7 +57,7 @@ impl<B: Bytes> Format<B> for Nds<B> {
     fn parse(src: B) -> Result<Self> {
         let header = Header::new(src.array_at(0)?);
         if header.header_size() < 0x200 {
-            return Err(Error::Invalid("DS header size"));
+            return Err(Error::Invalid("header size"));
         }
         let (at, len) = header.fat();
         let fat = Ranges::new(src.slice(at.into(), len.into())?);
@@ -134,6 +135,7 @@ impl<B: Bytes> Nds<B> {
 
 /// Code that is loaded into memory when needed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Overlay {
     /// Overlay number.
     pub id: u32,
@@ -162,18 +164,16 @@ impl Overlay {
     }
 }
 
-/// Adds [`as_nds`](NdsExt::as_nds) to any bytes.
-pub trait NdsExt: Bytes {
-    /// Interprets these bytes as a DS ROM.
-    #[allow(clippy::wrong_self_convention)]
-    fn as_nds(self) -> Result<Nds<Self>> {
-        self.parse_as()
+cartnip_core::ext_trait! {
+    /// Adds [`as_nds`](NdsExt::as_nds) to any bytes.
+    pub trait NdsExt {
+        /// Interprets these bytes as a DS ROM.
+        fn as_nds -> Nds;
     }
 }
 
-impl<B: Bytes> NdsExt for B {}
-
 /// CRC-16 as the DS BIOS computes it.
+#[must_use]
 pub fn crc16(data: &[u8]) -> u16 {
     data.iter().fold(0xFFFF, |crc, &byte| {
         (0..8).fold(crc ^ u16::from(byte), |crc, _| {

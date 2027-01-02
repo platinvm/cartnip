@@ -15,7 +15,7 @@
 extern crate alloc;
 
 use alloc::vec::Vec;
-use cartnip_core::{le, Bytes, Confidence, Error, Format, Probe, Result};
+use cartnip_core::{le, Bytes, Error, Format, Result};
 pub use cartnip_swav::Encoding;
 
 /// A sound stream.
@@ -79,14 +79,7 @@ impl<B: Bytes> Format<B> for Strm<B> {
     }
 }
 
-impl<B: Bytes> Probe<B> for Strm<B> {
-    fn probe(src: &B) -> Confidence {
-        match Strm::parse(src.clone()) {
-            Ok(_) => Confidence::Certain,
-            Err(_) => Confidence::No,
-        }
-    }
-}
+cartnip_core::probe_by_magic!(Strm, b"STRM");
 
 impl<B: Bytes> Strm<B> {
     /// How the samples are stored.
@@ -143,13 +136,10 @@ impl<B: Bytes> Strm<B> {
             let block = self.block(channel, index)?;
             let bytes = block.read_all()?;
             match self.encoding {
-                Encoding::Pcm8 => out.extend(bytes.iter().map(|&b| i16::from(b as i8) << 8)),
-                Encoding::Pcm16 => out.extend(
-                    bytes
-                        .chunks_exact(2)
-                        .map(|b| i16::from_le_bytes([b[0], b[1]])),
-                ),
+                Encoding::Pcm8 => out.extend(cartnip_core::pcm::pcm8_to_i16(&bytes)),
+                Encoding::Pcm16 => out.extend(cartnip_core::pcm::pcm16_le(&bytes)),
                 Encoding::Adpcm => out.extend(cartnip_swav::decode_adpcm(&bytes)),
+                _ => return Err(Error::Unsupported("encoding")),
             }
         }
         // The last block can hold more than the stream plays.
@@ -158,13 +148,10 @@ impl<B: Bytes> Strm<B> {
     }
 }
 
-/// Adds [`as_strm`](StrmExt::as_strm) to any bytes.
-pub trait StrmExt: Bytes {
-    /// Interprets these bytes as a sound stream.
-    #[allow(clippy::wrong_self_convention)]
-    fn as_strm(self) -> Result<Strm<Self>> {
-        self.parse_as()
+cartnip_core::ext_trait! {
+    /// Adds [`as_strm`](StrmExt::as_strm) to any bytes.
+    pub trait StrmExt {
+        /// Interprets these bytes as a sound stream.
+        fn as_strm -> Strm;
     }
 }
-
-impl<B: Bytes> StrmExt for B {}

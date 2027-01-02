@@ -25,7 +25,7 @@ fn names(prefix: bool) -> Vec<&'static str> {
 
 #[test]
 fn blocks_and_dictionaries_like_ndspy() {
-    let file = Nitro3d::open(FILE, b"BTX0").unwrap();
+    let file = Nitro3d::parse(FILE, b"BTX0").unwrap();
     let blocks: Vec<_> = file.blocks().map(|b| b.unwrap()).collect();
     assert_eq!(blocks.len(), 1);
     assert_eq!(&blocks[0].magic, b"TEX0");
@@ -83,9 +83,9 @@ fn blocks_and_dictionaries_like_ndspy() {
 
 #[test]
 fn other_files_are_rejected() {
-    assert!(Nitro3d::open(FILE, b"BMD0").is_err());
-    assert!(Nitro3d::open(&FILE[..10], b"BTX0").is_err());
-    assert!(Nitro3d::open(
+    assert!(Nitro3d::parse(FILE, b"BMD0").is_err());
+    assert!(Nitro3d::parse(&FILE[..10], b"BTX0").is_err());
+    assert!(Nitro3d::parse(
         &include_bytes!("../../../../testdata/sprite4.nclr")[..],
         b"BTX0"
     )
@@ -105,7 +105,7 @@ fn fixed_point() {
 
 /// Reads everything the crate offers. Errors are fine, panics and big allocations are not.
 fn use_it(data: &[u8]) {
-    let Ok(file) = Nitro3d::open(data, b"BTX0") else {
+    let Ok(file) = Nitro3d::parse(data, b"BTX0") else {
         return;
     };
     for block in file.blocks() {

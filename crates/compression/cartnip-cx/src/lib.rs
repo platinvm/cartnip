@@ -48,6 +48,7 @@ impl Decoder for Cx {
                 cartnip_huffman::Huffman::decode(scheme, data, start, size, out)
             }
             Scheme::Rle => cartnip_rle::Rle::decode(scheme, data, start, size, out),
+            _ => Err(cartnip_core::Error::Unsupported("compression scheme")),
         }
     }
 }

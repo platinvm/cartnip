@@ -31,6 +31,7 @@ pub const FRAME_LEN: usize = 8;
 pub const FRAME_SAMPLES: usize = 14;
 
 /// How many bytes hold `samples` samples. The last frame may be cut after its last sample.
+#[must_use]
 pub const fn encoded_len(samples: u64) -> u64 {
     let rest = samples % FRAME_SAMPLES as u64;
     let last = if rest == 0 { 0 } else { 1 + rest.div_ceil(2) };
@@ -47,11 +48,13 @@ pub struct Decoder {
 impl Decoder {
     /// `coefs` are 8 pairs. `history` is the sample before the first one to decode, then the
     /// sample before that.
+    #[must_use]
     pub fn new(coefs: [i16; 16], history: [i16; 2]) -> Self {
         Decoder { coefs, history }
     }
 
     /// The last sample decoded, then the one before it.
+    #[must_use]
     pub fn history(&self) -> [i16; 2] {
         self.history
     }

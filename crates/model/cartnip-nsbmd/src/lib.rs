@@ -64,7 +64,7 @@ pub use math::Matrix;
 pub use mesh::{Group, Mesh, Vertex};
 
 use alloc::vec::Vec;
-use cartnip_core::{le, Bytes, Confidence, Error, Format, Probe, Result};
+use cartnip_core::{le, Bytes, Error, Format, Result};
 use cartnip_nitro3d::{fx16, fx32, Dictionary, Nitro3d};
 use cartnip_nsbtx::Tex0;
 
@@ -77,24 +77,15 @@ pub struct Nsbmd<B> {
 
 impl<B: Bytes> Format<B> for Nsbmd<B> {
     fn parse(src: B) -> Result<Self> {
-        let file = Nitro3d::open(src, b"BMD0")?;
-        let models = file
-            .find(b"MDL0")?
-            .ok_or(Error::Invalid("NSBMD has no MDL0 block"))?;
+        let file = Nitro3d::parse(src, b"BMD0")?;
+        let models = file.find(b"MDL0")?.ok_or(Error::Invalid("no MDL0 block"))?;
         Dictionary::new(&models, 8)?;
         let textures = file.find(b"TEX0")?.map(Bytes::parse_as).transpose()?;
         Ok(Nsbmd { models, textures })
     }
 }
 
-impl<B: Bytes> Probe<B> for Nsbmd<B> {
-    fn probe(src: &B) -> Confidence {
-        match Nsbmd::parse(src.clone()) {
-            Ok(_) => Confidence::Certain,
-            Err(_) => Confidence::No,
-        }
-    }
-}
+cartnip_core::probe_by_magic!(Nsbmd, b"BMD0");
 
 impl<B: Bytes> Nsbmd<B> {
     /// The models. Most files have one.
@@ -123,6 +114,7 @@ pub struct Model<B> {
 
 /// A transform in a model's skeleton, relative to its parent.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[non_exhaustive]
 pub struct Node {
     /// Its name.
     pub name: Name,
@@ -132,6 +124,7 @@ pub struct Node {
 
 /// A list of GPU commands that draws polygons.
 #[derive(Debug, Clone, Copy)]
+#[non_exhaustive]
 pub struct Shape<B> {
     /// Its name.
     pub name: Name,
@@ -219,13 +212,10 @@ impl<B: Bytes> Model<B> {
     }
 }
 
-/// Adds [`as_nsbmd`](NsbmdExt::as_nsbmd) to any bytes.
-pub trait NsbmdExt: Bytes {
-    /// Interprets these bytes as a model file.
-    #[allow(clippy::wrong_self_convention)]
-    fn as_nsbmd(self) -> Result<Nsbmd<Self>> {
-        self.parse_as()
+cartnip_core::ext_trait! {
+    /// Adds [`as_nsbmd`](NsbmdExt::as_nsbmd) to any bytes.
+    pub trait NsbmdExt {
+        /// Interprets these bytes as a model file.
+        fn as_nsbmd -> Nsbmd;
     }
 }
-
-impl<B: Bytes> NsbmdExt for B {}

@@ -155,7 +155,8 @@ fn other_files_are_rejected() {
         .is_err());
     assert!(FILE[..0x10].as_nsbtx().is_err());
     assert_eq!(Nsbtx::probe(&FILE), Confidence::Certain);
-    assert_eq!(Nsbtx::probe(&&FILE[..0x30]), Confidence::No);
+    assert_eq!(Nsbtx::probe(&&FILE[..0x30]), Confidence::Likely); // magic, but cut
+    assert_eq!(Nsbtx::probe(&&b"NOPE"[..]), Confidence::No);
 }
 
 /// Reads everything the crate offers. Errors are fine, panics and big allocations are not.

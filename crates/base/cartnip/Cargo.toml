@@ -1,7 +1,7 @@
 [package]
 name = "cartnip"
 description = "The cartnip crates for Nintendo file formats, each behind a feature"
-version = "0.2.0"
+version = "0.3.0"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -60,7 +60,7 @@ lz10 = ["core", "cx-common", "dep:cartnip-lz10"]
 lz11 = ["core", "cx-common", "dep:cartnip-lz11"]
 huffman = ["core", "cx-common", "dep:cartnip-huffman"]
 rle = ["core", "cx-common", "dep:cartnip-rle"]
-blz = ["core", "dep:cartnip-blz"]
+blz = ["core", "cx-common", "dep:cartnip-blz"]
 cx = ["core", "cx-common", "huffman", "lz10", "lz11", "rle", "dep:cartnip-cx"]
 cx-common = ["core", "dep:cartnip-cx-common"]
 gba = ["core", "cx", "dep:cartnip-gba"]

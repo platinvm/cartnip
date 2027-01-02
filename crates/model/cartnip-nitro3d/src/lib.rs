@@ -2,6 +2,17 @@
 //!
 //! * [`Nitro3d`]: a signature and a list of tagged blocks.
 //! * [`Dictionary`]: a named list of fixed-size entries, used everywhere inside blocks.
+//!
+//! # What was checked, and what was not
+//!
+//! An NSBTX written by ndspy 4.2.0, which also read it back, was read here: the header, the block
+//! list and both dictionaries (texture and palette names, and the entry sizes) agree with what
+//! ndspy returned, and every byte of it damaged and every length cut gives an error or a result,
+//! never a panic. The fixed-point conversions are checked with values worked out by hand. Read only,
+//! the headers and blocks of the 2,995 NSBMD files of Pokemon Black, HeartGold and Platinum are
+//! read through `cartnip-nsbmd` without an error; they were not compared with anything. Not
+//! checked: animation files (NSBCA and the like), and the entry sizes of dictionaries other than
+//! those of textures and palettes.
 #![no_std]
 
 use cartnip_core::{le, Bytes, Error, Result};
@@ -16,6 +27,7 @@ pub struct Nitro3d<B> {
 
 /// A tagged part of a [`Nitro3d`] file.
 #[derive(Debug, Clone, Copy)]
+#[non_exhaustive]
 pub struct Block<B> {
     /// The tag, such as `MDL0` or `TEX0`.
     pub magic: [u8; 4],
@@ -23,9 +35,23 @@ pub struct Block<B> {
     pub data: B,
 }
 
+/// Adds [`as_nitro3d`](Nitro3dExt::as_nitro3d) to any bytes.
+pub trait Nitro3dExt: Bytes {
+    /// Interprets these bytes as a [`Nitro3d`] file with the signature `magic`.
+    #[allow(clippy::wrong_self_convention)]
+    fn as_nitro3d(self, magic: &[u8; 4]) -> Result<Nitro3d<Self>> {
+        Nitro3d::parse(self, magic)
+    }
+}
+
+impl<B: Bytes> Nitro3dExt for B {}
+
 impl<B: Bytes> Nitro3d<B> {
     /// Reads the header, requiring the signature `magic`.
-    pub fn open(src: B, magic: &[u8; 4]) -> Result<Self> {
+    ///
+    /// This is `parse` with an argument: the signature differs between formats, so it cannot
+    /// be a [`Format`](cartnip_core::Format). [`Nitro3dExt::as_nitro3d`] is the same on any bytes.
+    pub fn parse(src: B, magic: &[u8; 4]) -> Result<Self> {
         src.expect_magic(0, magic)?;
         let count = src.u16_at(14)?;
         Ok(Nitro3d { src, count })
@@ -62,11 +88,13 @@ pub struct Name([u8; 16]);
 
 impl Name {
     /// The name without its zero padding.
+    #[must_use]
     pub fn as_bytes(&self) -> &[u8] {
-        &self.0[..self.0.iter().position(|&b| b == 0).unwrap_or(16)]
+        cartnip_core::trim_zero(&self.0)
     }
 
     /// The name as text, if it is valid UTF-8.
+    #[must_use]
     pub fn to_str(&self) -> Option<&str> {
         core::str::from_utf8(self.as_bytes()).ok()
     }
@@ -148,11 +176,13 @@ impl<B: Bytes> Dictionary<B> {
 }
 
 /// Converts a 20.12 fixed-point number.
+#[must_use]
 pub fn fx32(raw: u32) -> f32 {
     raw as i32 as f32 / 4096.0
 }
 
 /// Converts a 4.12 fixed-point number.
+#[must_use]
 pub fn fx16(raw: u16) -> f32 {
     f32::from(raw as i16) / 4096.0
 }
@@ -179,10 +209,17 @@ mod tests {
     #[test]
     fn blocks() {
         let file = &b"BTX0\xFF\xFE\x01\x00\x20\0\0\0\x10\0\x01\0\x14\0\0\0TEX0\x0A\0\0\0hi"[..];
-        let file = Nitro3d::open(file, b"BTX0").unwrap();
+        let file = Nitro3d::parse(file, b"BTX0").unwrap();
         assert_eq!(file.find(b"TEX0").unwrap(), Some(&b"TEX0\x0A\0\0\0hi"[..]));
         assert_eq!(file.find(b"MDL0").unwrap(), None);
-        assert!(Nitro3d::open(&b"BMD0"[..], b"BTX0").is_err());
+        assert!(Nitro3d::parse(&b"BMD0"[..], b"BTX0").is_err());
+    }
+
+    #[test]
+    fn the_extension_trait_is_parse_on_any_bytes() {
+        let file = b"BTX0\xFF\xFE\x01\x00\x20\0\0\0\x10\0\x01\0\x14\0\0\0TEX0\x0A\0\0\0hi";
+        assert!(file.as_nitro3d(b"BTX0").is_ok());
+        assert!(file.as_nitro3d(b"BMD0").is_err());
     }
 
     #[test]

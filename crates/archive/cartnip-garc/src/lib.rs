@@ -11,7 +11,7 @@
 //! follow it, and the files agree. Damaged and cut files give errors.
 #![no_std]
 
-use cartnip_core::{le, Bytes, Confidence, Error, Format, Probe, Result};
+use cartnip_core::{le, Bytes, Error, Format, Result};
 
 /// A GARC archive.
 #[derive(Debug, Clone, Copy)]
@@ -28,7 +28,7 @@ impl<B: Bytes> Format<B> for Garc<B> {
         let head: [u8; 0x18] = src.array_at(0)?;
         let version = le::u16(&head, 10);
         if !matches!(version, 0x400 | 0x600) {
-            return Err(Error::Unsupported("GARC version"));
+            return Err(Error::Unsupported("version"));
         }
         let fato = u64::from(le::u32(&head, 4));
         src.expect_magic(fato, b"OTAF")?;
@@ -48,15 +48,7 @@ impl<B: Bytes> Format<B> for Garc<B> {
     }
 }
 
-impl<B: Bytes> Probe<B> for Garc<B> {
-    fn probe(src: &B) -> Confidence {
-        match Garc::parse(src.clone()) {
-            Ok(_) => Confidence::Certain,
-            Err(Error::Unsupported(_)) => Confidence::Likely,
-            Err(_) => Confidence::No,
-        }
-    }
-}
+cartnip_core::probe_by_magic!(Garc, b"CRAG");
 
 /// One entry of a [`Garc`].
 #[derive(Debug, Clone, Copy)]
@@ -100,9 +92,7 @@ impl<B: Bytes> Garc<B> {
     pub fn file(&self, index: usize) -> Result<B> {
         let entry = self.entry(index)?;
         let slot = entry.slots.trailing_zeros();
-        entry
-            .get(slot)?
-            .ok_or(Error::Invalid("GARC entry is empty"))
+        entry.get(slot)?.ok_or(Error::Invalid("entry is empty"))
     }
 
     /// The first file of every entry.
@@ -136,16 +126,13 @@ impl<B: Bytes> Entry<B> {
     }
 }
 
-/// Adds [`as_garc`](GarcExt::as_garc) to any bytes.
-pub trait GarcExt: Bytes {
-    /// Interprets these bytes as a GARC archive.
-    #[allow(clippy::wrong_self_convention)]
-    fn as_garc(self) -> Result<Garc<Self>> {
-        self.parse_as()
+cartnip_core::ext_trait! {
+    /// Adds [`as_garc`](GarcExt::as_garc) to any bytes.
+    pub trait GarcExt {
+        /// Interprets these bytes as a GARC archive.
+        fn as_garc -> Garc;
     }
 }
-
-impl<B: Bytes> GarcExt for B {}
 
 #[cfg(test)]
 mod tests {

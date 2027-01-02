@@ -9,15 +9,23 @@ pub struct Banner<B> {
 
 /// Languages a banner can have a title in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-#[allow(missing_docs)]
+#[non_exhaustive]
 pub enum Language {
+    /// Japanese, title 0.
     Japanese,
+    /// English, title 1.
     English,
+    /// French, title 2.
     French,
+    /// German, title 3.
     German,
+    /// Italian, title 4.
     Italian,
+    /// Spanish, title 5.
     Spanish,
+    /// Chinese, title 6. Banners of version 2 and later have it.
     Chinese,
+    /// Korean, title 7. Banners of version 3 and later have it.
     Korean,
 }
 
@@ -28,7 +36,7 @@ impl<B: Bytes> Format<B> for Banner<B> {
             1 => 0x840,
             2 => 0x940,
             3 | 0x103 => 0xA40,
-            _ => return Err(Error::Unsupported("banner version")),
+            _ => return Err(Error::Invalid("unknown banner version")),
         };
         Ok(Banner {
             src: src.slice(0, size)?,
