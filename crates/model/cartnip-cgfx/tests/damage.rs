@@ -179,3 +179,34 @@ fn a_huge_texture_costs_nothing() {
         assert!(used < 64 << 10, "{used}");
     }
 }
+
+#[test]
+fn many_entries_with_one_long_name_cost_little() {
+    // Every name pointer of the textures leads to the same 1000 bytes at the end of the file.
+    let mut data = FILES[4].to_vec();
+    let dict = data.windows(4).position(|w| w == b"DICT").unwrap();
+    let count = u32::from_le_bytes(data[dict + 8..dict + 12].try_into().unwrap()) as usize;
+    let name = data.len();
+    data.extend([b'A'; 1000]);
+    data.push(0);
+    let size = (data.len() as u32).to_le_bytes();
+    data[0xC..0x10].copy_from_slice(&size);
+    for i in 1..=count {
+        let at = dict + 12 + i * 16 + 8;
+        data[at..at + 4].copy_from_slice(&((name - at) as u32).to_le_bytes());
+    }
+    let used = peak(|| {
+        let cgfx = data.as_cgfx().unwrap();
+        assert!(cgfx.dictionary(Kind::Textures).unwrap().names().is_err());
+    });
+    assert!(used <= 16 * data.len(), "{used}");
+    // One long name is fine.
+    let one = data
+        .as_cgfx()
+        .unwrap()
+        .dictionary(Kind::Textures)
+        .unwrap()
+        .entry(0)
+        .unwrap();
+    assert_eq!(one.name().unwrap().len(), 1000);
+}
