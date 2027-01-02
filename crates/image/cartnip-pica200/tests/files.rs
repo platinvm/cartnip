@@ -109,36 +109,34 @@ fn every_format_has_a_reference() {
     }
 }
 
-/// 3DSkit scales 5 and 6 bits to 8 with a float, and truncates: up to 1 lower than repeating the
-/// top bits. Everything else is the same byte for byte.
+/// 3DSkit scales 5 and 6 bits to 8 with a float (`v * 8.2258`, `v * 4.0476`) and truncates: up to 1
+/// lower than repeating the top bits, in the red, green and blue of RGBA5551 and RGB565. Alpha and
+/// everything else is the same byte for byte.
 #[test]
 fn matches_3dskit() {
     for case in cases() {
         let Some(expected) = case.dskit else { continue };
         let ours = decode(case.data, W, H, case.format).unwrap();
         assert_eq!(ours.len(), expected.len(), "{}", case.name);
-        let tolerance = if matches!(case.format, Rgba5551 | Rgb565) {
-            1
-        } else {
-            0
-        };
+        let floats = matches!(case.format, Rgba5551 | Rgb565);
         for (i, (a, b)) in ours.iter().zip(expected).enumerate() {
             let (x, y, channel) = (i / 4 % W, i / 4 / W, i % 4);
+            let tolerance = u8::from(floats && channel < 3);
             assert!(
-                a.abs_diff(*b) <= tolerance && a >= b,
+                a >= b && a - b <= tolerance,
                 "{} at ({x}, {y}) channel {channel}: {a} against {b}",
                 case.name
             );
-        }
-        if tolerance == 0 {
-            assert!(ours == expected, "{}", case.name);
         }
     }
 }
 
 /// pk3DS keeps 4-bit values as they are (0 to 15), gives HILO8 a blue of 255, makes 6-bit green 4
-/// times its value, and truncates 5 bits to 8 (up to 1 lower than repeating the top bits, which is
-/// what Citra does and this crate). The pixels are converted to that before they are compared.
+/// times its value, and scales 5 bits to 8 with a table that is `v * 255 / 31` rounded down (up to
+/// 1 lower than repeating the top bits, `v << 3 | v >> 2`, which is what Citra and this crate do).
+/// That slack is allowed in the red and blue of RGB565 and the red, green and blue of RGBA5551
+/// only: the 6-bit green and the alpha are mapped exactly. The pixels are converted to pk3DS's
+/// values before they are compared.
 #[test]
 fn matches_pk3ds() {
     for case in cases() {
@@ -156,12 +154,17 @@ fn matches_pk3ds() {
                 Rgb565 => [r, g >> 2 << 2, b, a],
                 _ => [r, g, b, a],
             };
-            let tolerance = u8::from(matches!(case.format, Rgba5551 | Rgb565));
+            let slack = |channel: usize| match case.format {
+                Rgba5551 => channel < 3,
+                Rgb565 => channel == 0 || channel == 2,
+                _ => false,
+            };
             assert!(
                 mapped
                     .iter()
                     .zip(q)
-                    .all(|(a, b)| a >= b && a - b <= tolerance),
+                    .enumerate()
+                    .all(|(c, (a, b))| a >= b && a - b <= u8::from(slack(c))),
                 "{} pixel {i}: {mapped:?} against {q:?}",
                 case.name
             );
