@@ -1,0 +1,71 @@
+0 3 alloc 3
+3 5 track 1 207
+8 3 command 225 120
+11 3 command 227 65520
+14 3 program 1 5
+17 3 program 127 127
+20 3 note 60 100 1
+23 4 note 0 255 300
+27 5 note 127 1 2097151
+32 2 rest 0
+34 3 rest 129
+37 2 command 192 144
+39 2 command 193 145
+41 2 command 194 146
+43 2 command 195 147
+45 2 command 196 148
+47 2 command 197 149
+49 2 command 198 150
+51 2 command 199 1
+53 2 command 200 1
+55 2 command 201 153
+57 2 command 202 154
+59 2 command 203 155
+61 2 command 204 1
+63 2 command 205 157
+65 2 command 206 1
+67 2 command 207 159
+69 2 command 208 160
+71 2 command 209 161
+73 2 command 210 162
+75 2 command 211 163
+77 2 command 213 165
+79 2 command 214 166
+81 2 loopstart 3
+83 3 note 64 90 24
+86 1 loopend
+87 4 variable 176 0 1000
+91 4 variable 177 1 -2000
+95 4 variable 178 2 3000
+99 4 variable 179 3 -4000
+103 4 variable 180 4 5000
+107 4 variable 181 5 -6000
+111 4 variable 182 6 7000
+115 4 variable 183 7 -8000
+119 4 variable 184 8 9000
+123 4 variable 185 9 -10000
+127 4 variable 186 10 11000
+131 4 variable 187 11 -12000
+135 4 variable 188 12 13000
+139 4 variable 189 13 -14000
+143 1 if
+144 4 jump 190
+148 7 prefixed 160 62
+155 6 prefixed 160 128
+161 6 prefixed 160 129
+167 6 prefixed 160 193
+173 4 prefixed 161 179
+177 4 prefixed 161 176
+181 3 prefixed 161 128
+184 3 prefixed 161 193
+187 3 prefixed 161 129
+190 4 call 203
+194 3 note 67 60 12
+197 2 rest 48
+199 4 jump 197
+203 3 note 72 64 6
+206 1 return
+207 2 program 0 2
+209 3 note 55 70 96
+212 2 rest 96
+214 1 end
