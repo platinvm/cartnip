@@ -44,7 +44,7 @@ dependencies = [
 
 [[package]]
 name = "cartnip-bcstm"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cartnip-core",
  "cartnip-dsp-adpcm",
@@ -290,14 +290,14 @@ dependencies = [
 
 [[package]]
 name = "cartnip-swav"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cartnip-core",
 ]
 
 [[package]]
 name = "cartnip-tiles"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cartnip-bgr555",
  "cartnip-core",

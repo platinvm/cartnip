@@ -1,5 +1,6 @@
 //! The ADPCM and the fields come from audioop and ndspy, see `tools/make_fixtures.py`.
 
+use cartnip_core::Error;
 use cartnip_swav::{Encoding, SwavExt};
 
 const SWAR: &[u8] = include_bytes!("../../../../testdata/waves.swar");
@@ -114,5 +115,23 @@ fn damaged_and_cut_samples_never_panic() {
 fn an_unknown_encoding_is_refused() {
     let mut wave = waves()[1][..12].to_vec();
     wave[0] = 3;
-    assert!(wave.as_swav().is_err());
+    assert!(matches!(wave.as_swav(), Err(Error::Invalid(_))));
+}
+
+#[test]
+fn adpcm_without_a_decoder_state_is_an_error() {
+    // No words at all: not even the 4-byte starting state.
+    let wave = [2, 0, 0x40, 0x1F, 0, 0, 0, 0, 0, 0, 0, 0];
+    assert!(matches!(wave.as_swav(), Err(Error::Invalid(_))));
+    // Exactly the state and nothing to decode is fine, and decodes to nothing.
+    let wave = [2, 0, 0x40, 0x1F, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0];
+    assert!(wave.as_swav().unwrap().decode().unwrap().is_empty());
+}
+
+#[test]
+fn pcm_of_no_words_decodes_to_nothing() {
+    for code in [0, 1] {
+        let wave = [code, 0, 0x40, 0x1F, 0, 0, 0, 0, 0, 0, 0, 0];
+        assert!(wave.as_swav().unwrap().decode().unwrap().is_empty());
+    }
 }
