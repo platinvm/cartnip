@@ -51,6 +51,7 @@ cartnip-rle = { path = "crates/compression/cartnip-rle" }
 cartnip-sarc = { path = "crates/archive/cartnip-sarc" }
 cartnip-sdat = { path = "crates/audio/cartnip-sdat" }
 cartnip-smdh = { path = "crates/meta/cartnip-smdh" }
+cartnip-sseq = { path = "crates/audio/cartnip-sseq" }
 cartnip-swar = { path = "crates/audio/cartnip-swar" }
 cartnip-swav = { path = "crates/audio/cartnip-swav" }
 cartnip-tiles = { path = "crates/image/cartnip-tiles" }

@@ -310,6 +310,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "cartnip-ssar"
+version = "0.1.0"
+dependencies = [
+ "cartnip-core",
+ "cartnip-sseq",
+]
+
+[[package]]
 name = "cartnip-sseq"
 version = "0.1.0"
 dependencies = [
