@@ -37,6 +37,7 @@ LANGUAGES = "Japanese English French German Italian Spanish Chinese Korean".spli
 sha256 = lambda data: hashlib.sha256(data).hexdigest()
 digest = lambda data: f"{len(data)}\t{sha256(data)}"
 text = lambda data: data.decode("utf-8", "replace")
+until_zero = lambda data: data.split(b"\0")[0]
 u16 = lambda data, at: struct.unpack_from("<H", data, at)[0]
 u32 = lambda data, at: struct.unpack_from("<I", data, at)[0]
 
@@ -53,6 +54,18 @@ for module, name in [("soundSequence", "SSEQ"), ("soundSequenceArchive", "SSAR")
     setattr(getattr(ndspy.soundArchive, module), name, Raw)
 
 
+class Strict(bytearray):
+    """A match from before the start of the output is an error. ndspy would read from the end instead."""
+
+    def __getitem__(self, index):
+        if index < 0:
+            raise IndexError(index)
+        return super().__getitem__(index)
+
+
+ndspy.lz10.bytearray = Strict
+
+
 def lz10(data):
     """What ndspy makes of a file, or None if it is not LZ10."""
     if u32(data, 0) >> 8 > len(data) * 9:
@@ -65,8 +78,8 @@ def lz10(data):
 
 def gb(rom, out, pool):
     cgb = rom[0x143]
-    # A colour game has its flag in the last byte of the title, and one with a code before it less.
-    out["header"] += [f"title\t{text(rom[0x134:0x143 if cgb & 0x80 else 0x144].rstrip(bytes(1)))}"]
+    # A colour game has its flag in what was the last byte of the title.
+    out["header"] += [f"title\t{text(until_zero(rom[0x134:0x143 if cgb in (0x80, 0xC0) else 0x144]))}"]
     for name, at in [("cgb", 0x143), ("sgb", 0x146), ("cartridge", 0x147), ("rom", 0x148), ("ram", 0x149),
                      ("licensee", 0x14B), ("version", 0x14C), ("checksum", 0x14D)]:
         out["header"].append(f"{name}\t{rom[at]}")
@@ -74,7 +87,7 @@ def gb(rom, out, pool):
 
 
 def gba(rom, out, pool):
-    out["header"] += [f"title\t{text(rom[0xA0:0xAC].rstrip(bytes(1)))}", f"code\t{text(rom[0xAC:0xB0])}",
+    out["header"] += [f"title\t{text(until_zero(rom[0xA0:0xAC]))}", f"code\t{text(rom[0xAC:0xB0])}",
                       f"maker\t{text(rom[0xB0:0xB2])}", f"version\t{rom[0xBC]}"]
     for m in re.finditer(rb"(?:EEPROM|SRAM_F|SRAM|FLASH512|FLASH1M|FLASH)_V\d{3}", rom):
         out["save"].append(f"{text(m[0])}\t{m.start()}")
