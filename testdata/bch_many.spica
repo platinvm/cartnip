@@ -1,0 +1,45 @@
+ version 33 33 converter 42607 flags 1
+ dict models 0 
+ keys models 0 
+ dict materials 0 
+ keys materials 0 
+ dict shaders 0 
+ keys shaders 0 
+ dict textures 14 rgba8_16x8,rgb8_16x8,rgba5551_16x8,rgb565_16x8,rgba4_16x8,la8_16x8,hilo8_16x8,l8_16x8,a8_16x8,la4_16x8,l4_16x8,a4_16x8,etc1_16x8,etc1a4_16x8
+ keys textures 14 rgba8_16x8,rgb8_16x8,rgba5551_16x8,rgb565_16x8,rgba4_16x8,la8_16x8,hilo8_16x8,l8_16x8,a8_16x8,la4_16x8,l4_16x8,a4_16x8,etc1_16x8,etc1a4_16x8
+ dict luts 0 
+ keys luts 0 
+ dict lights 0 
+ keys lights 0 
+ dict cameras 0 
+ keys cameras 0 
+ dict fogs 0 
+ keys fogs 0 
+ dict skeletal 0 
+ keys skeletal 0 
+ dict material-anim 0 
+ keys material-anim 0 
+ dict visibility 0 
+ keys visibility 0 
+ dict light-anim 0 
+ keys light-anim 0 
+ dict camera-anim 0 
+ keys camera-anim 0 
+ dict fog-anim 0 
+ keys fog-anim 0 
+ dict scenes 0 
+ keys scenes 0 
+ tex rgba8_16x8 16x8 fmt 0 mips 1 ae7c14095bc514ec
+ tex rgb8_16x8 16x8 fmt 1 mips 1 00662a4e6af20e92
+ tex rgba5551_16x8 16x8 fmt 2 mips 1 586a5f09b63444bf
+ tex rgb565_16x8 16x8 fmt 3 mips 1 a4ac3efee272b24d
+ tex rgba4_16x8 16x8 fmt 4 mips 1 2a0d2c5cf2c47ae7
+ tex la8_16x8 16x8 fmt 5 mips 1 da8435085aa6520a
+ tex hilo8_16x8 16x8 fmt 6 mips 1 48f6b85155102f7a
+ tex l8_16x8 16x8 fmt 7 mips 1 56ee2fe7af6eca88
+ tex a8_16x8 16x8 fmt 8 mips 1 27c73e137bcee84b
+ tex la4_16x8 16x8 fmt 9 mips 1 9d0ac255661099d8
+ tex l4_16x8 16x8 fmt 10 mips 1 cdf64fc6a4fa0476
+ tex a4_16x8 16x8 fmt 11 mips 1 b88dce16b444410f
+ tex etc1_16x8 16x8 fmt 12 mips 1 f12171c59909a6ac
+ tex etc1a4_16x8 16x8 fmt 13 mips 1 ff4b17f1837a844a

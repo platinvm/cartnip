@@ -2411,3 +2411,12 @@ def cgfx_fixtures():
 
 
 cgfx_fixtures()
+
+
+def bch_fixtures():
+    big = ("rgba8_32x24", "etc1_32x24", "la4_32x24")
+    older = ("many_v7", "many_v8", "many_v20")
+    spica_fixtures("bch", lambda name: name.endswith("16x8") or name in big + older + ("many", "mips", "empty"))
+
+
+bch_fixtures()
