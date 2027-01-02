@@ -1,0 +1,201 @@
+animation blink frames 100
+material eyes
+k 0 eye_open day
+k 10 eye_half day
+k 12 eye_shut day
+k 40 eye_open night
+k 41 eye_half night
+k 99 eye_shut night
+a 0 eye_open day
+a 1 eye_open day
+a 2 eye_open day
+a 3 eye_open day
+a 4 eye_open day
+a 5 eye_open day
+a 6 eye_open day
+a 7 eye_open day
+a 8 eye_open day
+a 9 eye_open day
+a 10 eye_half day
+a 11 eye_half day
+a 12 eye_shut day
+a 13 eye_shut day
+a 14 eye_shut day
+a 15 eye_shut day
+a 16 eye_shut day
+a 17 eye_shut day
+a 18 eye_shut day
+a 19 eye_shut day
+a 20 eye_shut day
+a 21 eye_shut day
+a 22 eye_shut day
+a 23 eye_shut day
+a 24 eye_shut day
+a 25 eye_shut day
+a 26 eye_shut day
+a 27 eye_shut day
+a 28 eye_shut day
+a 29 eye_shut day
+a 30 eye_shut day
+a 31 eye_shut day
+a 32 eye_shut day
+a 33 eye_shut day
+a 34 eye_shut day
+a 35 eye_shut day
+a 36 eye_shut day
+a 37 eye_shut day
+a 38 eye_shut day
+a 39 eye_shut day
+a 48 eye_half night
+a 64 eye_half night
+a 80 eye_half night
+a 96 eye_half night
+a 99 eye_shut night
+material mouth
+k 5 eye_half night
+k 60 eye_shut day
+a 0 eye_half night
+a 1 eye_half night
+a 2 eye_half night
+a 3 eye_half night
+a 4 eye_half night
+a 5 eye_half night
+a 6 eye_half night
+a 7 eye_half night
+a 8 eye_half night
+a 9 eye_half night
+a 10 eye_half night
+a 11 eye_half night
+a 12 eye_half night
+a 13 eye_half night
+a 14 eye_half night
+a 15 eye_half night
+a 16 eye_half night
+a 17 eye_half night
+a 18 eye_half night
+a 19 eye_half night
+a 20 eye_half night
+a 21 eye_half night
+a 22 eye_half night
+a 23 eye_half night
+a 24 eye_half night
+a 25 eye_half night
+a 26 eye_half night
+a 27 eye_half night
+a 28 eye_half night
+a 29 eye_half night
+a 30 eye_half night
+a 31 eye_half night
+a 32 eye_half night
+a 33 eye_half night
+a 34 eye_half night
+a 35 eye_half night
+a 36 eye_half night
+a 37 eye_half night
+a 38 eye_half night
+a 39 eye_half night
+a 48 eye_half night
+a 64 eye_shut day
+a 80 eye_shut day
+a 96 eye_shut day
+a 99 eye_shut day
+material empty
+a 0 -
+a 1 -
+a 2 -
+a 3 -
+a 4 -
+a 5 -
+a 6 -
+a 7 -
+a 8 -
+a 9 -
+a 10 -
+a 11 -
+a 12 -
+a 13 -
+a 14 -
+a 15 -
+a 16 -
+a 17 -
+a 18 -
+a 19 -
+a 20 -
+a 21 -
+a 22 -
+a 23 -
+a 24 -
+a 25 -
+a 26 -
+a 27 -
+a 28 -
+a 29 -
+a 30 -
+a 31 -
+a 32 -
+a 33 -
+a 34 -
+a 35 -
+a 36 -
+a 37 -
+a 38 -
+a 39 -
+a 48 -
+a 64 -
+a 80 -
+a 96 -
+a 99 -
+material once
+k 0 eye_shut night
+a 0 eye_shut night
+a 1 eye_shut night
+a 2 eye_shut night
+a 3 eye_shut night
+a 4 eye_shut night
+a 5 eye_shut night
+a 6 eye_shut night
+a 7 eye_shut night
+a 8 eye_shut night
+a 9 eye_shut night
+a 10 eye_shut night
+a 11 eye_shut night
+a 12 eye_shut night
+a 13 eye_shut night
+a 14 eye_shut night
+a 15 eye_shut night
+a 16 eye_shut night
+a 17 eye_shut night
+a 18 eye_shut night
+a 19 eye_shut night
+a 20 eye_shut night
+a 21 eye_shut night
+a 22 eye_shut night
+a 23 eye_shut night
+a 24 eye_shut night
+a 25 eye_shut night
+a 26 eye_shut night
+a 27 eye_shut night
+a 28 eye_shut night
+a 29 eye_shut night
+a 30 eye_shut night
+a 31 eye_shut night
+a 32 eye_shut night
+a 33 eye_shut night
+a 34 eye_shut night
+a 35 eye_shut night
+a 36 eye_shut night
+a 37 eye_shut night
+a 38 eye_shut night
+a 39 eye_shut night
+a 48 eye_shut night
+a 64 eye_shut night
+a 80 eye_shut night
+a 96 eye_shut night
+a 99 eye_shut night
+animation short frames 3
+material m
+k 0 a b
+k 2 a b
+a 0 a b
+a 1 a b
+a 2 a b
