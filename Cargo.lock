@@ -43,6 +43,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "cartnip-aamp"
+version = "0.1.0"
+dependencies = [
+ "cartnip-core",
+]
+
+[[package]]
 name = "cartnip-bcfnt"
 version = "0.1.0"
 dependencies = [
