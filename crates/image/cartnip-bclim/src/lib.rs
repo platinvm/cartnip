@@ -198,7 +198,13 @@ impl<B: Bytes> Bclim<B> {
         let (width, height) = self.stored_size();
         let data = self.data.read_all()?;
         let image = match self.palette {
-            Some(count) => decode_palette(&data, count.into(), width, height)?,
+            Some(count) => {
+                // Images taller than wide, as written, are not read, whatever they are padded to.
+                if self.width < self.height {
+                    return Err(Error::Unsupported("palette image taller than it is wide"));
+                }
+                decode_palette(&data, count.into(), width, height)?
+            }
             None => cartnip_pica200::decode(&data, width, height, self.format)?,
         };
         Ok(cartnip_pica200::crop(
@@ -211,9 +217,6 @@ impl<B: Bytes> Bclim<B> {
 }
 
 fn decode_palette(data: &[u8], count: usize, width: usize, height: usize) -> Result<Vec<u8>> {
-    if width < height {
-        return Err(Error::Unsupported("palette image taller than it is wide"));
-    }
     let colors = &data[4..4 + 2 * count];
     let indices = &data[4 + 2 * count..];
     // Two indices to a byte up to 16 colours: shown to the tile decoder as 4-bit luminance, which
@@ -349,6 +352,12 @@ mod tests {
             data.as_bclim().unwrap().to_rgba8(),
             Err(Error::Unsupported(_))
         ));
+        // Taller than wide, though both pad to 32.
+        let mut padded = std::vec![2, 0, 1, 0, 0xFE, 0xFF];
+        padded.extend(std::vec![0; 1024]);
+        let size = padded.len() as u32;
+        padded.extend(footer(20, 30, 7, size));
+        assert!(padded.as_bclim().unwrap().to_rgba8().is_err());
     }
 
     #[test]
