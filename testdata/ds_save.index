@@ -15,4 +15,6 @@ ds_save_nogba_m1_8192.sav nogba 8192 597c625a
 ds_save_nogba_m1_512_blank.sav nogba 512 bd7bc39f
 ds_save_nogba_m1_run300.sav nogba 320 86caf4c5
 ds_save_nogba_m1_long.sav nogba 70020 ee42b686
-ds_save_nogba_m0_512.sav nogba 512 69a6f6f0
+ds_save_nogba_m1_wasteful_literal.sav nogba 40 fecbfb7f
+ds_save_nogba_m1_wasteful_run.sav nogba 40 fecbfb7f
+ds_save_nogba_m0_512.sav nogba 512 e1ba9178

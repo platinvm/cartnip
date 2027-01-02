@@ -32,6 +32,8 @@ const FILES: &[(&str, &[u8])] = files![
     "ds_save_nogba_m1_512_blank.sav",
     "ds_save_nogba_m1_run300.sav",
     "ds_save_nogba_m1_long.sav",
+    "ds_save_nogba_m1_wasteful_literal.sav",
+    "ds_save_nogba_m1_wasteful_run.sav",
     "ds_save_nogba_m0_512.sav",
 ];
 

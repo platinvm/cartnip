@@ -43,9 +43,9 @@
 //! (`readNoGbaSaveInfo`, `hasNoGbaData`, `no_gba_unpackSAV`), `trim` and `pad_up_size` of that file were
 //! compiled on their own, with the footer check of `readFooter` written out, into a program that is
 //! outside this repository and is not committed. For the files of the fixture script (raw saves of four
-//! sizes and two odd ones, DSV files, no$gba files of both methods, which the script wrote because no other
+//! sizes and two odd ones, DSV files, no$gba files of both methods, including streams that cost two bytes for each byte, the most the coding can, which the script wrote because no other
 //! writer was at hand) the kind, the fields and a CRC-32 of the data are the same. So they are for
-//! 2814 damaged copies of three small files (a DSV and a no$gba file of each method: every byte set to
+//! 2808 damaged copies of three small files (a DSV and a no$gba file of each method: every byte set to
 //! six values, every length cut), except where DeSmuME takes a file that starts like a no$gba file but
 //! is then wrong for a raw save (211 of them), where this crate gives an error, and the file of
 //! no bytes and the version of the footer that DeSmuME does not know, which are refused. `pad_up_size`
@@ -79,7 +79,9 @@ pub const SIZES: [usize; 13] = [
 /// The most bytes a save can have: 64 MiB, 512 Mbit.
 pub const MAX_SIZE: usize = 64 << 20;
 
-/// The most bytes of packed data that are accepted: the largest save in the worst case of the coding.
+/// The most bytes of packed data that are accepted, the bound DeSmuME uses: a little over the largest save.
+/// A stream that wastes more than that (up to two bytes for each byte, and the check below allows it for
+/// smaller saves) is refused for a save near 64 MiB, by DeSmuME too.
 const MAX_PACKED: u64 = (MAX_SIZE + MAX_SIZE.div_ceil(127) + 1) as u64;
 
 /// The text in front of the fields of the footer of a `.dsv`.

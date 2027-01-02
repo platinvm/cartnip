@@ -75,6 +75,16 @@ def ds_save_fixtures():
     cases["nogba_m1_512_blank.sav"] = nogba(b"\xff" * 512, 1)
     cases["nogba_m1_run300.sav"] = nogba(noise(10) + b"\x07" * 300 + noise(10), 1)
     cases["nogba_m1_long.sav"] = nogba(b"\xff" * 70000 + noise(20), 1)
+    # The most a stream can cost: two bytes for each byte (a literal of one byte, or a run of one), and the end.
+    wasteful = noise(40)
+    for name, stream in (
+        ("literal", b"".join(bytes([1, b]) for b in wasteful)),
+        ("run", b"".join(bytes([0x81, b]) for b in wasteful)),
+    ):
+        stream += b"\0"
+        cases[f"nogba_m1_wasteful_{name}.sav"] = (
+            b"NocashGbaBackupMediaSavDataFile\x1a" + bytes(0x20) + b"SRAM" + pack("<III", 1, len(stream), 40) + stream
+        )
     cases["nogba_m0_512.sav"] = nogba(memory(512, 50), 0)
     small = memory(64, 20)
     damage = {
