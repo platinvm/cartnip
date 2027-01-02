@@ -1,0 +1,25 @@
+[package]
+name = "cartnip-web"
+description = "What the web page calls: cartnip as WebAssembly"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.82"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/platinvm/cartnip"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+cartnip = { path = "../../crates/base/cartnip", default-features = false, features = ["full"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# Not part of the workspace: it is the only code that needs `unsafe`, to talk to JavaScript.
+[workspace]

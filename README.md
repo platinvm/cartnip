@@ -1,4 +1,7 @@
-# cartnip
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/logo-dark.svg">
+  <img src="brand/logo.svg" alt="cartnip" width="420">
+</picture>
 
 Rust crates for the file formats of Nintendo consoles.
 
@@ -16,6 +19,8 @@ Not goals:
 - **Decryption.** It needs keys that cannot be distributed. Bring decrypted data.
 - **Writing files**, at least until reading them is settled.
 - **Emulation, or converting to other formats.** These crates are meant as a base for such tools.
+
+To look inside a ROM without writing code, there is a web page in [`web/`](web/README.md).
 
 What exists, how well each format was checked and what is missing is in the [roadmap](ROADMAP.md).
 See also the [design ideas](docs/design.md) and [how work gets in](CONTRIBUTING.md).
