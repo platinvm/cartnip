@@ -22,10 +22,15 @@ FONT = TTFont(ROOT / "web/pixelify-sans.woff2")
 
 RED, DARK_RED = "#e5202a", "#b8141d"
 GREEN, LIGHT, VEIN = "#79bf8b", "#9bd6a3", "#4b9468"
+GOLD = "#f0bd4f"
 INK, PAPER = "#1d1a26", "#ffffff"
 
 # The mark fills a square of 512.
 CARD = ("M80 58H414A26 26 0 0 1 440 84V418A26 26 0 0 1 414 444H80A26 26 0 0 1 54 418V84A26 26 0 0 1 80 58Z")
+# The same card with the end that goes into the console, and its contacts.
+LONG_CARD = ("M80 58H414A26 26 0 0 1 440 84V424A16 16 0 0 1 424 440H414V484A18 18 0 0 1 396 502H98A18 18 0 0 1 80 484V440H70"
+             "A16 16 0 0 1 54 424V84A26 26 0 0 1 80 58Z")
+PINS = "".join(f"M{x} 450h17v36h-17z" for x in range(124, 390, 28))
 HOLES = [(95, 99), (399, 403)]
 LEAF = ("M94 385C62 335 58 265 92 197L112 207C118 175 136 143 164 114L177 130C197 97 226 68 260 43L270 60"
         "C295 40 322 30 350 24L357 36C392 22 436 18 476 22C480 62 478 103 474 144L457 142C468 176 467 210 456 243"
@@ -47,7 +52,7 @@ VEINS = [
 CAT = ("M200 186C201 179 208 177 214 182L238 203C250 200 266 200 278 203L302 182C308 177 315 179 316 186L321 232"
        "C337 268 322 316 258 316C194 316 179 268 195 232Z")
 
-PIXEL_COLORS = {"r": RED, "d": DARK_RED, "l": LIGHT, "g": GREEN, "v": VEIN, "w": PAPER}
+PIXEL_COLORS = {"r": RED, "d": DARK_RED, "l": LIGHT, "g": GREEN, "v": VEIN, "w": PAPER, "p": GOLD}
 PIXELS = """
 ................dddddd..
 .............dddllllvd..
@@ -71,8 +76,8 @@ PIXELS = """
 .rrdvdddgggggddrrrwwrr..
 .rddvdrrddddddrrrrrrrr..
 .dvvdrrrrrrrrrrrrrrrr...
-.dddd...................
-........................
+.ddddrprprprprprprprr...
+..rrrrprprprprprprprr...
 """.split()
 
 
@@ -86,11 +91,13 @@ def paths(shapes):
     return "".join(f'<path d="{d}"/>' for d in shapes)
 
 
-def mark(veins=True, outline=18):
+def mark(veins=True, outline=18, pins=True):
     line = f'stroke="{DARK_RED}" stroke-width="{outline}" stroke-linejoin="round"'
     holes = "".join(f'<circle cx="{x}" cy="{y}" r="15"/>' for x, y in HOLES)
-    parts = [f'<path fill="{RED}" d="{CARD}"/>', f'<g fill="{PAPER}">{holes}</g>',
+    parts = [f'<path fill="{RED}" d="{LONG_CARD if pins else CARD}"/>', f'<g fill="{PAPER}">{holes}</g>',
              f'<path fill="{LIGHT}" d="{LEAF}"/>', f'<path fill="{GREEN}" d="{SHADE}"/>']
+    if pins:
+        parts[1:1] = [f'<path fill="{DARK_RED}" d="M112 441H405V494H112Z"/>', f'<path fill="{GOLD}" d="{PINS}"/>']
     if veins:
         parts.append(f'<g fill="{VEIN}">{paths(VEINS)}</g>')
     parts.append(f'<path fill="none" {line} d="{LEAF}"/>')
@@ -102,9 +109,9 @@ def mono(color):
     """One colour: the leaf stands off the card by a gap, and the cat and the holes are cut out."""
     holes = "".join(f'<circle cx="{x}" cy="{y}" r="15"/>' for x, y in HOLES)
     gap = 'stroke="#000" stroke-width="36" stroke-linejoin="round"'
-    return (f'<mask id="card"><path fill="#fff" d="{CARD}"/><path {gap} d="{LEAF}"/>{holes}</mask>\n'
+    return (f'<mask id="card"><path fill="#fff" d="{LONG_CARD}"/><path d="{PINS}"/><path {gap} d="{LEAF}"/>{holes}</mask>\n'
             f'<mask id="leaf"><path fill="#fff" d="{LEAF}"/><path d="{CAT}"/>{paths(VEINS[1:])}</mask>\n'
-            f'<g fill="{color}"><path mask="url(#card)" d="{CARD}"/><path mask="url(#leaf)" d="{LEAF}"/></g>')
+            f'<g fill="{color}"><path mask="url(#card)" d="{LONG_CARD}"/><path mask="url(#leaf)" d="{LEAF}"/></g>')
 
 
 def name(x, y, height, color):
@@ -141,7 +148,8 @@ def place(body, x, y, size):
 
 def main():
     OUT.mkdir(exist_ok=True)
-    files = {"mark": svg((512, 512), mark(), NAME), "mark-small": svg((512, 512), mark(False, 26), NAME),
+    files = {"mark": svg((512, 512), mark(), NAME), "mark-small": svg((512, 512), mark(False, 26, False), NAME),
+             "mark-plain": svg((512, 512), mark(pins=False), NAME),
              "mark-pixel": svg((24, 24), pixels(), NAME),
              "mark-black": svg((512, 512), mono(INK), NAME), "mark-white": svg((512, 512), mono(PAPER), NAME)}
     for suffix, color in [("", INK), ("-dark", PAPER)]:

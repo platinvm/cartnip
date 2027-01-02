@@ -3,6 +3,7 @@
 | File | For |
 |---|---|
 | `mark` | The logo alone, from 48 pixels |
+| `mark-plain` | The same without the contacts of the card |
 | `mark-small` | Favicons and other small places |
 | `mark-pixel` | Pixel art, at multiples of 24 pixels |
 | `mark-black`, `mark-white` | One colour: print, stamps, badges |
