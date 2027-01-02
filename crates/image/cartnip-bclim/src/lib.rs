@@ -33,12 +33,16 @@
 //!
 //! # What was checked, and what was not
 //!
-//! The footer and the layout were compared with pk3DS (`BCLIM.cs`), and the pixels of all the
-//! formats with 3DSkit (`BFLIM.py`'s decoder) and pk3DS, on files written by our own script, and
-//! on every BCLIM found in the archives of a Pokemon X ROM (see the pull request for the counts).
-//! The footer is also documented by Kinnay's BFLIM page, which is for the Wii U, and there is no
-//! other documentation. Damaged and cut files give errors, and nothing is allocated for them that
-//! is not in proportion to the file.
+//! The pixels of all 14 formats were compared with 3DSkit (`graphx.py`) and pk3DS (`BCLIM.cs`) on
+//! files written by our own script, and the palette variant with pk3DS through its palette (see
+//! `tools/make_fixtures.py` and `tests/files.rs`). Every BCLIM in the archives and RomFS of a
+//! Pokemon X ROM, 2656 of them (326 of them the last image of a pack), decodes without an error:
+//! 649 identical to pk3DS (L8, L4, LA4, LA8, RGB565, RGBA5551, RGBA4, RGBA8), 244 identical to
+//! 3DSkit (ETC1, ETC1A4, RGB8), and 1763 palette images, of which 1712 agree with pk3DS through the
+//! palette. pk3DS cannot read the other 51: it takes 16 colours for 8-bit indices, and reads past
+//! the end of some with 17 to 20. The footer is documented by Kinnay's BFLIM page, which is for
+//! the Wii U, and nothing else. Damaged and cut files give errors, and the output is never more
+//! than 8 times the file.
 //!
 //! Not checked: a non-zero orientation (the byte after the format: pk3DS rotates or transposes
 //! the image for it, 3DSkit treats it differently, and no real file has it), which gives
