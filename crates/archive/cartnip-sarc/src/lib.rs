@@ -110,14 +110,14 @@ impl<B: Bytes> Sarc<B> {
     pub fn name(&self, node: &Node) -> Result<Option<B>> {
         let Some(at) = node.name else { return Ok(None) };
         let text = self.names.slice_from(at.into())?;
-        let mut len = 0;
-        while text.u8_at(len)? != 0 {
-            len += 1;
-            if len == 0x1000 {
-                return Err(Error::Invalid("SARC name is too long"));
-            }
+        // One read of at most 4096 bytes, not one per byte: the source may be a file.
+        let window = text.bytes_at(0, text.size().min(0x1000))?;
+        match window.iter().position(|&byte| byte == 0) {
+            Some(len) => text.slice(0, len as u64).map(Some),
+            // The archive ends before the name does, or the name is too long.
+            None if text.size() < 0x1000 => Err(text.u8_at(text.size()).unwrap_err()),
+            None => Err(Error::Invalid("SARC name is too long")),
         }
-        text.slice(0, len).map(Some)
     }
 
     /// A file's contents.
