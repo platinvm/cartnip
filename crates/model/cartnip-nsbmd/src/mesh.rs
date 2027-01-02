@@ -42,6 +42,9 @@ const MAX_VERTICES: usize = 1 << 21;
 const MAX_COMMAND_BYTES: usize = 1 << 26;
 
 const TRUNCATED: Error = Error::Invalid("model commands end too early");
+const MATRIX_MODE: Error = Error::Unsupported("shape selects the projection or texture matrix");
+const MATRIX_COMMAND: Error =
+    Error::Unsupported("shape changes the matrix stack or loads a matrix");
 const TOO_MANY: Error = Error::Unsupported("model has too many vertices");
 
 struct Cursor<'a>(&'a [u8]);
@@ -256,6 +259,14 @@ fn draw(
             let p = params[0];
             let halves = [p as u16, (p >> 16) as u16];
             match opcode {
+                // MTX_MODE: position (1) and position-vector (2) are what the matrix commands
+                // below work on. Projection and texture matrices are not modelled, so the
+                // commands after them would be applied to the wrong matrix.
+                0x10 if !matches!(p & 3, 1 | 2) => return Err(MATRIX_MODE),
+                // PUSH, POP and STORE change the matrix stack that a later RESTORE reads, and
+                // LOAD and MULT replace or scale the current matrix by a matrix that is not
+                // decoded here. Skipping them would give a model in the wrong place.
+                0x11..=0x13 | 0x16..=0x1A => return Err(MATRIX_COMMAND),
                 0x14 => *current = stack[p as usize % STACK],
                 0x15 => *current = IDENTITY,
                 0x1B => {
@@ -296,7 +307,10 @@ fn draw(
                         }
                     }
                     vertex.position = transform(current, position, 1.0);
-                    if strip.len() == MAX_VERTICES {
+                    // A strip of more than 3 vertices beyond the limit would produce more
+                    // triangles than the limit allows when it ends, so it is refused now instead
+                    // of after it has used the memory.
+                    if strip.len() >= limit.saturating_sub(out.len()) + 3 {
                         return Err(TOO_MANY);
                     }
                     strip.push(vertex);

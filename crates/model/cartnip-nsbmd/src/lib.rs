@@ -12,8 +12,29 @@
 //! or cut copies of it give errors, never panics. Not checked against anything independent: the
 //! skeleton and materials on their own, models that use features the file does not have (the
 //! program commands for billboards and reflections are skipped), and real files: none were tried.
-//! A model that draws without end is stopped at 2 million vertices, about 90 MB, however small the
-//! file is.
+//!
+//! A model that draws without end is stopped at 2 million vertices, however small the file is. A
+//! vertex takes 36 bytes, and the strip being built is held next to the triangles already made, so
+//! this can use about 150 MB, plus the commands of a shape, which are limited to 64 MiB in all.
+//! A test with a 6 MB file measured 113 MB.
+//!
+//! # Matrix commands in a shape
+//!
+//! The matrix commands inside a shape's display list are either applied, skipped, or refused with
+//! [`Error::Unsupported`], because skipping one that moves the
+//! model would give a model in the wrong place without saying so:
+//!
+//! - Applied: `MTX_RESTORE` (0x14), `MTX_IDENTITY` (0x15), `MTX_SCALE` (0x1B) and `MTX_TRANS`
+//!   (0x1C).
+//! - Skipped, because they do not change the geometry: `MTX_MODE` (0x10) when it selects the
+//!   position or position-vector matrix (1 or 2), and every command about colour, lighting,
+//!   textures and polygon attributes.
+//! - Refused: `MTX_MODE` selecting the projection or texture matrix (0 or 3), `MTX_PUSH`,
+//!   `MTX_POP` and `MTX_STORE` (0x11 to 0x13), which change the stack that a later restore reads,
+//!   and `MTX_LOAD` and `MTX_MULT` in their 4x4, 4x3 and 3x3 forms (0x16 to 0x1A).
+//!
+//! Real models were not checked for which of these they use, so some may be refused that a game
+//! draws correctly.
 //!
 //! ```no_run
 //! use cartnip_nsbmd::NsbmdExt;
