@@ -1,0 +1,17 @@
+msbt big 0 encoding 1 version 3 slots 101
+section LBL1 843
+section ATO1 12
+section ATR1 20
+section TXT2 90
+entry 0 6669727374
+  text 48656c6c6f20
+  open 1 2 10203040
+  text 776f726c64
+  close 1 2
+  text 21
+  attr 01020304
+entry 1 7365636f6e64
+  text 436166c3a920e697a5e69cac20f09f988020f0908d88
+  attr 05060708
+entry 2 7468697264
+  attr 00000000
