@@ -1,0 +1,18 @@
+ds_save_raw_512.sav raw 512
+ds_save_raw_8192.sav raw 8192
+ds_save_raw_32768.sav raw 32768
+ds_save_raw_65536.sav raw 65536
+ds_save_raw_1000.sav raw 1000
+ds_save_raw_16.sav raw 16
+ds_save_dsv_512.dsv dsv 100 512 1 1 512 512
+ds_save_dsv_8192.dsv dsv 3000 8192 2 2 8192 8192
+ds_save_dsv_65536.dsv dsv 40000 65536 3 3 65536 65536
+ds_save_dsv_odd.dsv dsv 4294967295 7 0 4294967295 1 300
+ds_save_dsv_version1.dsv dsv-bad-version
+ds_save_dsv_only_footer.dsv dsv 0 0 0 0 0 0
+ds_save_nogba_m0_8192.sav nogba 8192 597c625a
+ds_save_nogba_m1_8192.sav nogba 8192 597c625a
+ds_save_nogba_m1_512_blank.sav nogba 512 bd7bc39f
+ds_save_nogba_m1_run300.sav nogba 320 86caf4c5
+ds_save_nogba_m1_long.sav nogba 70020 ee42b686
+ds_save_nogba_m0_512.sav nogba 512 69a6f6f0
