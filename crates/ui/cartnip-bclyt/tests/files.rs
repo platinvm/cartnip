@@ -1,8 +1,8 @@
 //! The expected lines come from the CLYT reader of EveryFileExplorer, see `tools/make_fixtures.py`.
 
 use cartnip_bclyt::{Bclyt, BclytExt, PaneKind};
-use cartnip_core::{Bytes, Error, Result, Source};
-use std::fmt::Write;
+use cartnip_core::{Bytes, Error, Result, Source, View};
+use std::{cell::Cell, fmt::Write};
 
 const LAYOUT: &[u8] = include_bytes!("../../../../testdata/layout.bclyt");
 const MINIMAL: &[u8] = include_bytes!("../../../../testdata/minimal.bclyt");
@@ -602,4 +602,78 @@ fn children_after_a_section_that_is_not_read_are_not_the_last_panes() {
         .filter_map(|p| p.err())
         .collect();
     assert_eq!(errors, [Error::Invalid("children of no known pane")]);
+}
+
+/// A layout with only a list of textures: offsets, which count from the end of the count, and text.
+fn texture_list(offsets: &[u32], text: &[u8]) -> Vec<u8> {
+    let mut body = (offsets.len() as u32).to_le_bytes().to_vec();
+    body.extend(offsets.iter().flat_map(|offset| offset.to_le_bytes()));
+    body.extend(text);
+    let mut data = b"CLYT\xFF\xFE\x14\0\0\0\x02\x02".to_vec();
+    data.extend((0x14 + 8 + body.len() as u32).to_le_bytes());
+    data.extend(1u32.to_le_bytes());
+    data.extend(b"txl1");
+    data.extend((8 + body.len() as u32).to_le_bytes());
+    data.extend(body);
+    data
+}
+
+/// Counts the bytes that are read.
+#[derive(Debug)]
+struct Counting {
+    data: Vec<u8>,
+    read: Cell<u64>,
+}
+
+impl Source for Counting {
+    fn size(&self) -> u64 {
+        self.data.size()
+    }
+    fn read_at(&self, offset: u64, buf: &mut [u8]) -> Result<()> {
+        self.read.set(self.read.get() + buf.len() as u64);
+        self.data.read_at(offset, buf)
+    }
+}
+
+#[test]
+fn names_are_read_without_the_rest_of_the_section() {
+    const COUNT: u32 = 2000;
+    // Every name is the same text, which ends far away.
+    let mut text = vec![b'a'; 1 << 20];
+    text.push(0);
+    let source = Counting {
+        data: texture_list(&[COUNT * 4; COUNT as usize], &text),
+        read: Cell::new(0),
+    };
+    let list = View::new(&source).as_bclyt().unwrap().textures().unwrap();
+    let list = list.unwrap();
+    source.read.set(0);
+    for index in 0..list.len() {
+        assert_eq!(
+            list.get(index).unwrap_err(),
+            Error::Unsupported("name is too long")
+        );
+    }
+    // The offset and at most 4096 bytes for each name.
+    assert!(source.read.get() <= u64::from(COUNT) * (4 + 0x1000));
+}
+
+#[test]
+fn the_longest_name_has_4095_bytes() {
+    let get = |text: &[u8]| {
+        let data = texture_list(&[4], text);
+        let list = data.as_bclyt().unwrap().textures().unwrap().unwrap();
+        list.get(0).map(|name| name.size())
+    };
+    let name = |len: usize, after: &[u8]| [&vec![b'a'; len][..], after].concat();
+    assert_eq!(get(&name(4095, b"\0")), Ok(4095));
+    assert_eq!(get(&name(4095, b"\0rest")), Ok(4095));
+    assert_eq!(
+        get(&name(4096, b"\0")),
+        Err(Error::Unsupported("name is too long"))
+    );
+    // The section ends before the name does.
+    for len in [0, 1, 4096] {
+        assert_eq!(get(&name(len, b"")), Err(Error::Invalid("name has no end")));
+    }
 }
