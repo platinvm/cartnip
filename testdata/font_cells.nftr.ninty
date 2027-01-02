@@ -1,0 +1,204 @@
+version 0x0101
+finf type 0 line_feed 12 default 0 1,7,8 encoding 1 height - width - ascent -
+cglp cell 12x15 size 48 baseline 9 max_width 10 depth 2 rotation 0 glyphs 100
+inline_widths 1
+cwdh 3339 12
+cmap 32 126 0
+cmap 0 65535 2
+code 32 glyph 0
+code 33 glyph 1
+code 34 glyph 2
+code 35 glyph 3
+code 36 glyph 4
+code 37 glyph 5
+code 38 glyph 6
+code 39 glyph 7
+code 40 glyph 8
+code 41 glyph 9
+code 42 glyph 10
+code 43 glyph 11
+code 44 glyph 12
+code 45 glyph 13
+code 46 glyph 14
+code 47 glyph 15
+code 48 glyph 16
+code 49 glyph 17
+code 50 glyph 18
+code 51 glyph 19
+code 52 glyph 20
+code 53 glyph 21
+code 54 glyph 22
+code 55 glyph 23
+code 56 glyph 24
+code 57 glyph 25
+code 58 glyph 26
+code 59 glyph 27
+code 60 glyph 28
+code 61 glyph 29
+code 62 glyph 30
+code 63 glyph 31
+code 64 glyph 32
+code 65 glyph 33
+code 66 glyph 34
+code 67 glyph 35
+code 68 glyph 36
+code 69 glyph 37
+code 70 glyph 38
+code 71 glyph 39
+code 72 glyph 40
+code 73 glyph 41
+code 74 glyph 42
+code 75 glyph 43
+code 76 glyph 44
+code 77 glyph 45
+code 78 glyph 46
+code 79 glyph 47
+code 80 glyph 48
+code 81 glyph 49
+code 82 glyph 50
+code 83 glyph 51
+code 84 glyph 52
+code 85 glyph 53
+code 86 glyph 54
+code 87 glyph 55
+code 88 glyph 56
+code 89 glyph 57
+code 90 glyph 58
+code 91 glyph 59
+code 92 glyph 60
+code 93 glyph 61
+code 94 glyph 62
+code 95 glyph 63
+code 96 glyph 64
+code 97 glyph 65
+code 98 glyph 66
+code 99 glyph 67
+code 100 glyph 68
+code 101 glyph 69
+code 102 glyph 70
+code 103 glyph 71
+code 104 glyph 72
+code 105 glyph 73
+code 106 glyph 74
+code 107 glyph 75
+code 108 glyph 76
+code 109 glyph 77
+code 110 glyph 78
+code 111 glyph 79
+code 112 glyph 80
+code 113 glyph 81
+code 114 glyph 82
+code 115 glyph 83
+code 116 glyph 84
+code 117 glyph 85
+code 118 glyph 86
+code 119 glyph 87
+code 120 glyph 88
+code 121 glyph 89
+code 122 glyph 90
+code 123 glyph 91
+code 124 glyph 92
+code 125 glyph 93
+code 126 glyph 94
+code 12354 glyph 95
+code 12356 glyph 96
+width 0 0 8 5
+width 1 -1 2 4
+width 2 2 6 10
+width 3 -2 7 6
+width 4 2 6 4
+width 5 2 3 6
+width 6 0 2 7
+width 7 2 5 8
+width 8 1 6 8
+width 9 -2 2 9
+width 10 2 6 7
+width 11 2 2 4
+width 12 1 3 5
+width 13 2 7 7
+width 14 1 5 11
+width 15 1 2 8
+width 16 1 2 6
+width 17 -1 6 7
+width 18 -2 5 4
+width 19 2 2 6
+width 20 -2 6 8
+width 21 -1 1 4
+width 22 1 6 8
+width 23 0 7 10
+width 24 1 5 7
+width 25 -2 8 8
+width 26 -2 5 6
+width 27 0 3 8
+width 28 -2 7 11
+width 29 1 7 11
+width 30 0 2 6
+width 31 0 3 5
+width 32 -2 6 11
+width 33 2 2 4
+width 34 -2 4 9
+width 35 1 5 5
+width 36 0 1 9
+width 37 -2 1 4
+width 38 2 4 10
+width 39 -1 5 10
+width 40 2 5 4
+width 41 2 8 7
+width 42 1 5 8
+width 43 2 2 7
+width 44 2 8 9
+width 45 2 3 10
+width 46 -1 5 11
+width 47 -1 4 11
+width 48 0 4 7
+width 49 1 8 7
+width 50 -1 1 8
+width 51 -2 5 9
+width 52 2 2 11
+width 53 1 3 6
+width 54 0 5 5
+width 55 1 1 5
+width 56 -2 3 5
+width 57 1 4 11
+width 58 0 1 5
+width 59 1 5 7
+width 60 1 4 4
+width 61 1 6 4
+width 62 -2 4 10
+width 63 -1 8 10
+width 64 -1 3 6
+width 65 2 1 11
+width 66 -1 6 6
+width 67 -2 7 7
+width 68 -2 8 8
+width 69 -1 8 5
+width 70 1 4 10
+width 71 2 3 6
+width 72 1 1 7
+width 73 -1 5 6
+width 74 0 5 9
+width 75 2 8 4
+width 76 -1 6 10
+width 77 2 3 4
+width 78 1 4 11
+width 79 1 8 6
+width 80 -1 2 11
+width 81 -1 4 7
+width 82 0 5 9
+width 83 1 5 5
+width 84 -2 3 10
+width 85 1 8 6
+width 86 1 1 6
+width 87 -1 2 10
+width 88 1 2 10
+width 89 -1 2 5
+width 90 1 7 11
+width 91 -2 7 11
+width 92 -1 5 10
+width 93 -2 2 5
+width 94 0 1 4
+width 95 0 3 8
+width 96 2 8 5
+width 97 -2 2 10
+width 98 0 2 7
+width 99 0 6 10
