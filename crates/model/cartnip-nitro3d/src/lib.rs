@@ -2,6 +2,7 @@
 //!
 //! * [`Nitro3d`]: a signature and a list of tagged blocks.
 //! * [`Dictionary`]: a named list of fixed-size entries, used everywhere inside blocks.
+//! * [`Steps`] and [`Curve`]: how the animation files store a number that changes over time.
 //!
 //! # What was checked, and what was not
 //!
@@ -11,9 +12,13 @@
 //! never a panic. The fixed-point conversions are checked with values worked out by hand. Read only,
 //! the headers and blocks of the 2,995 NSBMD files of Pokemon Black, HeartGold and Platinum are
 //! read through `cartnip-nsbmd` without an error; they were not compared with anything. Not
-//! checked: animation files (NSBCA and the like), and the entry sizes of dictionaries other than
-//! those of textures and palettes.
+//! checked here: the entry sizes of dictionaries other than those of textures and palettes. The
+//! animation crates check the dictionaries of their own files, and [`Steps`] with them.
 #![no_std]
+
+mod curve;
+
+pub use curve::Curve;
 
 use cartnip_core::{le, Bytes, Error, Result};
 use core::fmt;
@@ -175,6 +180,77 @@ impl<B: Bytes> Dictionary<B> {
     }
 }
 
+/// How an animation curve stores its values over `frames` frames.
+///
+/// A curve keeps one value every `step` frames (1, 2 or 4; files can say 8, which none has and is
+/// refused) up to the last multiple of `step` below
+/// `frames`, then one value for every frame after it, so the last frame is exact. The values in
+/// between are a straight line from one stored value to the next.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Steps {
+    frames: u16,
+    step: u8,
+}
+
+impl Steps {
+    /// A curve over `frames` frames that keeps a value every `step` frames, which is 1, 2 or 4.
+    ///
+    /// # Errors
+    /// [`Error::Unsupported`] for a step of 8, which the format has a code for and no file uses;
+    /// [`Error::Invalid`] for any other step.
+    pub fn new(frames: u16, step: u8) -> Result<Self> {
+        match step {
+            1 | 2 | 4 => Ok(Steps { frames, step }),
+            8 => Err(Error::Unsupported("step of 8 frames")),
+            _ => Err(Error::Invalid("step")),
+        }
+    }
+
+    /// Like [`new`](Self::new), with the step as files store it: 0, 1, 2 and 3 for steps of 1, 2, 4
+    /// and 8.
+    ///
+    /// # Errors
+    /// As [`new`](Self::new); `Invalid` for a code over 3.
+    pub fn from_code(frames: u16, code: u32) -> Result<Self> {
+        match u8::try_from(code).ok().filter(|&c| c < 4) {
+            Some(code) => Steps::new(frames, 1 << code),
+            None => Err(Error::Invalid("step code")),
+        }
+    }
+
+    /// The number of frames.
+    #[must_use]
+    pub fn frames(&self) -> u16 {
+        self.frames
+    }
+
+    /// How many values are stored.
+    #[must_use]
+    pub fn count(&self) -> u32 {
+        let (frames, step) = (u32::from(self.frames), u32::from(self.step));
+        match frames {
+            0 => 0,
+            _ => (frames - 1) / step + 1 + (frames - 1) % step,
+        }
+    }
+
+    /// Which stored values `frame` lies between and how far along: the index of the first, of the
+    /// second, and the share of the second, from 0 to 1 (a frame past the end holds the last
+    /// value). `None` if there are no frames.
+    #[must_use]
+    pub fn locate(&self, frame: u16) -> Option<(u32, u32, f32)> {
+        let frame = u32::from(frame.min(self.frames.checked_sub(1)?));
+        let step = u32::from(self.step);
+        let last = (u32::from(self.frames) - 1) / step * step;
+        if frame > last {
+            let at = last / step + (frame - last);
+            return Some((at, at, 0.0));
+        }
+        let (at, into) = (frame / step, frame % step);
+        Some((at, at + u32::from(into != 0), into as f32 / step as f32))
+    }
+}
+
 /// Converts a 20.12 fixed-point number.
 #[must_use]
 pub fn fx32(raw: u32) -> f32 {
@@ -220,6 +296,29 @@ mod tests {
         let file = b"BTX0\xFF\xFE\x01\x00\x20\0\0\0\x10\0\x01\0\x14\0\0\0TEX0\x0A\0\0\0hi";
         assert!(file.as_nitro3d(b"BTX0").is_ok());
         assert!(file.as_nitro3d(b"BMD0").is_err());
+    }
+
+    #[test]
+    fn steps_count_and_find_values() {
+        let count = |frames, step| Steps::new(frames, step).unwrap().count();
+        // Frames 0, 4, 8, then 9 and 10 one by one.
+        assert_eq!((count(11, 4), count(9, 4), count(12, 4)), (5, 3, 6));
+        assert_eq!((count(1, 4), count(0, 2), count(7, 1)), (1, 0, 7));
+        assert_eq!((count(u16::MAX, 1), count(u16::MAX, 2)), (65_535, 32_768));
+        let steps = Steps::new(11, 4).unwrap();
+        assert_eq!(steps.locate(0), Some((0, 0, 0.0)));
+        assert_eq!(steps.locate(6), Some((1, 2, 0.5)));
+        assert_eq!(steps.locate(8), Some((2, 2, 0.0)));
+        assert_eq!(steps.locate(9), Some((3, 3, 0.0)));
+        assert_eq!(steps.locate(10), Some((4, 4, 0.0)));
+        assert_eq!(steps.locate(500), Some((4, 4, 0.0)));
+        assert_eq!(Steps::new(0, 1).unwrap().locate(0), None);
+        assert!(matches!(Steps::new(5, 3), Err(Error::Invalid(_))));
+        assert!(matches!(Steps::new(5, 0), Err(Error::Invalid(_))));
+        assert!(matches!(Steps::new(5, 8), Err(Error::Unsupported(_))));
+        assert_eq!(Steps::from_code(9, 2).unwrap(), Steps::new(9, 4).unwrap());
+        assert!(matches!(Steps::from_code(9, 3), Err(Error::Unsupported(_))));
+        assert!(matches!(Steps::from_code(9, 99), Err(Error::Invalid(_))));
     }
 
     #[test]
