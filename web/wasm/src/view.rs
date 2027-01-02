@@ -1,7 +1,7 @@
 //! What a file looks and sounds like.
 
 use crate::{
-    json,
+    blob, json,
     tree::{holds_files, Rom},
     Blob,
 };
@@ -295,12 +295,12 @@ impl Look<'_> {
     }
 
     /// The tiles of the chosen NCGR, and the colours for them.
-    fn open_tiles(&self, rom: &Rom) -> Result<(Tiles<Vec<u8>>, Vec<u8>)> {
+    fn open_tiles(&self, rom: &Rom) -> Result<(Tiles<Blob>, Vec<u8>)> {
         let path = self
             .tiles
             .ok_or(Error::Invalid("it needs the tiles of an NCGR"))?;
         let file = rom.open(path)?.data.as_ncgr()?;
-        let tiles = Tiles::new(file.tile_data()?.into_owned(), file.depth());
+        let tiles = Tiles::new(blob(file.tile_data()?.into_owned()), file.depth());
         Ok((tiles, self.colors(rom, file.depth())?))
     }
 }
