@@ -1,0 +1,23 @@
+animations 6
+anim 0 name CellAnime0 element 0 flags 1 mode 2 loop 0 frames 3
+ frame duration 8 cell 9976
+ frame duration 8 cell 45328
+ frame duration 12 cell 37827
+anim 1 name walk element 1 flags 1 mode 1 loop 0 frames 4
+ frame duration 1 cell 11368 move -281 -267 turn 12296 scale 74928 86766
+ frame duration 2 cell 13596 move -213 209 turn 25520 scale -13209 52201
+ frame duration 3 cell 43161 move -126 -76 turn 22232 scale -26560 103393
+ frame duration 4 cell 56873 move 5 -16 turn 20717 scale -28102 90403
+anim 2 name  element 2 flags 1 mode 2 loop 1 frames 4
+ frame duration 5 cell 28816 move 120 183
+ frame duration 6 cell 28816 move 120 183
+ frame duration 7 cell 28816 move 120 183
+ frame duration 1 cell 18832 move 14 6
+anim 3 name a b element 0 flags 1 mode 3 loop 0 frames 0
+anim 4 name xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx element 1 flags 1 mode 4 loop 2 frames 3
+ frame duration 9 cell 61787 move -158 -30 turn 19305 scale -79072 61466
+ frame duration 9 cell 19660 move -133 125 turn 11885 scale -94757 77521
+ frame duration 9 cell 55836 move 28 -90 turn 28388 scale 16394 -49443
+anim 5 name last element 2 flags 1 mode 1 loop 0 frames 2
+ frame duration 255 cell 36485 move -285 -278
+ frame duration 65535 cell 52235 move 124 261
