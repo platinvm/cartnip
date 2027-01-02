@@ -317,7 +317,7 @@ fn unknown_formats_and_orientations_are_errors() {
     let at = file.len() - 0x28;
     for format in 14..=255 {
         file[at + 0x20] = format;
-        assert!(matches!(file.as_bclim(), Err(Error::Unsupported(_))));
+        assert!(matches!(file.as_bclim(), Err(Error::Invalid(_))));
         assert_eq!(
             <cartnip_bclim::Bclim<&[u8]>>::probe(&file.as_slice()),
             Confidence::Likely

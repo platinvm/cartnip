@@ -75,21 +75,21 @@ impl<B: Bytes> Format<B> for Bclim<B> {
         let at = src
             .size()
             .checked_sub(FOOTER)
-            .ok_or(Error::Invalid("too short for a BCLIM"))?;
+            .ok_or(Error::Invalid("too short for a footer"))?;
         let foot: [u8; FOOTER as usize] = src.array_at(at)?;
         src.expect_magic(at, b"CLIM")?;
         src.expect_magic(at + 0x14, b"imag")?;
         match le::u16(&foot, 4) {
             0xFEFF => {}
-            0xFFFE => return Err(Error::Unsupported("big-endian BCLIM")),
+            0xFFFE => return Err(Error::Unsupported("big-endian file")),
             _ => return Err(Error::Invalid("byte order mark")),
         }
         if le::u16(&foot, 6) != 0x14 || le::u32(&foot, 0x18) != 0x10 {
-            return Err(Error::Invalid("BCLIM header sizes"));
+            return Err(Error::Invalid("footer sizes"));
         }
         let (width, height) = (le::u16(&foot, 0x1C), le::u16(&foot, 0x1E));
         if width == 0 || height == 0 {
-            return Err(Error::Invalid("BCLIM has no pixels"));
+            return Err(Error::Invalid("image has no pixels"));
         }
         use TextureFormat::*;
         // Numbered differently from the GPU's own formats.
@@ -108,13 +108,13 @@ impl<B: Bytes> Format<B> for Bclim<B> {
             11 => Etc1A4,
             12 => L4,
             13 => A4,
-            _ => return Err(Error::Unsupported("BCLIM pixel format")),
+            _ => return Err(Error::Invalid("pixel format")),
         };
         // The data ends where the footer begins.
         let size = u64::from(le::u32(&foot, 0x24));
         let start = at
             .checked_sub(size)
-            .ok_or(Error::Invalid("BCLIM data is larger than the file"))?;
+            .ok_or(Error::Invalid("image data is larger than the file"))?;
         let data = src.slice(start, size)?;
         let palette = if format == Rgba5551 {
             palette_len(&data)?
@@ -145,47 +145,52 @@ fn palette_len<B: Bytes>(data: &B) -> Result<Option<u16>> {
 
 impl<B: Bytes> Probe<B> for Bclim<B> {
     fn probe(src: &B) -> Confidence {
-        match Bclim::parse(src.clone()) {
-            Ok(_) => Confidence::Certain,
-            Err(Error::Unsupported(_)) => Confidence::Likely,
-            Err(_) => Confidence::No,
-        }
+        // The footer is at the end.
+        let at = src.size().saturating_sub(FOOTER);
+        Confidence::from_magic(src, at, b"CLIM", || Bclim::parse(src.clone()).is_ok())
     }
 }
 
 impl<B: Bytes> Bclim<B> {
     /// Width in pixels.
+    #[must_use]
     pub fn width(&self) -> u16 {
         self.width
     }
 
     /// Height in pixels.
+    #[must_use]
     pub fn height(&self) -> u16 {
         self.height
     }
 
     /// Pixel format.
+    #[must_use]
     pub fn format(&self) -> TextureFormat {
         self.format
     }
 
     /// The orientation byte, 0 for an image as stored. Other values are not decoded.
+    #[must_use]
     pub fn orientation(&self) -> u8 {
         self.orientation
     }
 
     /// The number of colours, if this is the palette variant of Pokemon X and Y.
+    #[must_use]
     pub fn palette_len(&self) -> Option<u16> {
         self.palette
     }
 
     /// Width and height with padding: the next powers of two, at least 8.
+    #[must_use]
     pub fn stored_size(&self) -> (usize, usize) {
         let pad = |n: u16| usize::from(n).next_power_of_two().max(8);
         (pad(self.width), pad(self.height))
     }
 
     /// The pixels as stored.
+    #[must_use]
     pub fn data(&self) -> &B {
         &self.data
     }
@@ -193,7 +198,7 @@ impl<B: Bytes> Bclim<B> {
     /// Decodes to RGBA, 8 bits per channel, without the padding.
     pub fn to_rgba8(&self) -> Result<Vec<u8>> {
         if self.orientation != 0 {
-            return Err(Error::Unsupported("BCLIM orientation"));
+            return Err(Error::Unsupported("orientation"));
         }
         let (width, height) = self.stored_size();
         let data = self.data.read_all()?;
@@ -247,16 +252,13 @@ fn rgba5551(value: u16) -> [u8; 4] {
     ]
 }
 
-/// Adds [`as_bclim`](BclimExt::as_bclim) to any bytes.
-pub trait BclimExt: Bytes {
-    /// Interprets these bytes as a BCLIM image.
-    #[allow(clippy::wrong_self_convention)]
-    fn as_bclim(self) -> Result<Bclim<Self>> {
-        self.parse_as()
+cartnip_core::ext_trait! {
+    /// Adds [`as_bclim`](BclimExt::as_bclim) to any bytes.
+    pub trait BclimExt {
+        /// Interprets these bytes as a BCLIM image.
+        fn as_bclim -> Bclim;
     }
 }
-
-impl<B: Bytes> BclimExt for B {}
 
 #[cfg(test)]
 mod tests {
@@ -375,7 +377,7 @@ mod tests {
         assert!(good.as_bclim().is_ok());
         let mut bad = good.clone();
         bad[0x20] = 14; // format
-        assert!(matches!(bad.as_bclim(), Err(Error::Unsupported(_))));
+        assert!(matches!(bad.as_bclim(), Err(Error::Invalid(_))));
         bad = good.clone();
         bad[4..6].copy_from_slice(&[0xFE, 0xFF]); // big-endian
         assert!(matches!(bad.as_bclim(), Err(Error::Unsupported(_))));
