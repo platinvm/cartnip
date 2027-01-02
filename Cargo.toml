@@ -24,7 +24,7 @@ cartnip-bcstm = { path = "crates/audio/cartnip-bcstm" }
 cartnip-bgr555 = { path = "crates/image/cartnip-bgr555" }
 cartnip-blz = { path = "crates/compression/cartnip-blz" }
 cartnip-cia = { path = "crates/rom/cartnip-cia" }
-cartnip-core = { path = "crates/base/cartnip-core" }
+cartnip-core = { path = "crates/base/cartnip-core", default-features = false }
 cartnip-ctr-romfs = { path = "crates/archive/cartnip-ctr-romfs" }
 cartnip-cx = { path = "crates/compression/cartnip-cx" }
 cartnip-cx-common = { path = "crates/compression/cartnip-cx-common" }

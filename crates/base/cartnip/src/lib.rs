@@ -89,9 +89,10 @@
 //! - `dsp-adpcm`: DSP-ADPCM, the 4-bit sound codec of the GameCube, Wii, 3DS and later
 //! - `bcstm`: BCSTM, the streamed audio of the 3DS
 //!
-//! `std`, on by default, adds file access to `cartnip::core`. Turning it off does not yet make
-//! the whole build `no_std`: most format crates turn the `std` feature of `cartnip-core` on
-//! themselves.
+//! `std`, on by default, adds file access and `std::io` adapters to `cartnip::core` (it needs the
+//! `core` feature, which every format turns on). Every crate here is `no_std` and needs only
+//! `alloc`; with `default-features = false` nothing turns `std` on, and the build is checked for
+//! a bare-metal target (`thumbv7m-none-eabi`).
 //!
 //! # What was checked, and what was not
 //!
