@@ -49,6 +49,16 @@ pub struct Section<B> {
 }
 
 impl<B: Bytes> Section<B> {
+    /// The contents, if the section is whole. For formats that need everything the section
+    /// says it has, such as the offsets in an archive or a table of cells: a truncated section
+    /// is an error for them, not a shorter one.
+    pub fn whole(&self) -> Result<B> {
+        if self.truncated {
+            return Err(Error::Invalid("section is cut by the end of the file"));
+        }
+        Ok(self.data.clone())
+    }
+
     /// Cuts a payload of `size` bytes out of the contents, from `offset` on. See [`payload`].
     ///
     /// A section that is not truncated corrects a size that does not fit, as [`payload`] does.
@@ -147,6 +157,11 @@ impl<B: Bytes> NitroFile<B> {
             .ok_or(Error::Invalid("a required section is missing"))
     }
 
+    /// Like [`require`](Self::require), but a truncated section is an error.
+    pub fn require_whole(&self, magic: &[u8; 4]) -> Result<B> {
+        self.require_section(magic)?.whole()
+    }
+
     /// The contents of the first section tagged `magic`, if there is one.
     pub fn find(&self, magic: &[u8; 4]) -> Result<Option<B>> {
         Ok(self.find_section(magic)?.map(|section| section.data))
@@ -210,12 +225,14 @@ mod tests {
         assert_eq!(section.payload(0, 4).unwrap(), b"abcd");
         assert_eq!(section.payload(2, 0).unwrap(), b"cd");
         assert!(section.payload(0, 5).is_err());
+        assert!(section.whole().is_err());
         // A whole section corrects a size that does not fit, as `payload` does.
         let whole = NitroFile::open(FILE, b"TEST")
             .unwrap()
             .require_section(b"ONE ")
             .unwrap();
         assert!(!whole.truncated);
+        assert_eq!(whole.whole().unwrap(), b"ab");
         assert_eq!(whole.payload(0, 9).unwrap(), b"ab");
     }
 

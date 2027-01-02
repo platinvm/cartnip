@@ -110,3 +110,17 @@ fn every_byte_damaged_and_every_length_cut() {
         }
     }
 }
+
+/// A NARC that is cut inside its last section is cut, not smaller: it must not parse, and it is
+/// not recognised as certain.
+#[test]
+fn a_cut_archive_is_an_error_and_not_certain() {
+    use cartnip_core::{Confidence, Probe};
+    for whole in [NAMED, FLAT] {
+        for cut in 1..=16 {
+            let short = &whole[..whole.len() - cut];
+            assert!(short.as_narc().is_err(), "cut {cut}");
+            assert_ne!(cartnip_narc::Narc::probe(&short), Confidence::Certain);
+        }
+    }
+}

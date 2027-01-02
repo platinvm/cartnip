@@ -147,3 +147,18 @@ fn every_byte_damaged_and_every_length_cut() {
         }
     }
 }
+
+/// A file cut inside the `KBEC` section is cut: the objects at its end are gone.
+#[test]
+fn a_cut_file_is_an_error_and_not_certain() {
+    use cartnip_core::{Confidence, Probe};
+    for (_, file, _) in FILES {
+        // `KBEC` is the first section: it starts at 0x10 and says how long it is.
+        let end = 0x10 + u32::from_le_bytes(file[0x14..0x18].try_into().unwrap()) as usize;
+        for cut in [end - 1, end - 8, end - 16] {
+            let short = &file[..cut];
+            assert!(short.as_ncer().is_err(), "cut at {cut}");
+            assert_ne!(cartnip_ncer::Ncer::probe(&short), Confidence::Certain);
+        }
+    }
+}
