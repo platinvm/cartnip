@@ -1,0 +1,6 @@
+msbp big 0 encoding 1 version 3
+section ATI2 20
+section ALB1 259
+section ALI2 4
+attribute 0 537065616b6572 type 1 offset 0
+attribute 1 566f6c756d65 type 6 offset 8

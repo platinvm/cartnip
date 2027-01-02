@@ -1,0 +1,6 @@
+msbp big 0 encoding 1 version 3
+section SYL3 52
+section SLB1 264
+style 0 4e6f726d616c 100 3 0 1
+style 1 426967 640 12 2 0
+style 2 42617265 0 0 - -

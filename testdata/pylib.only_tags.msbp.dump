@@ -1,0 +1,22 @@
+msbp big 0 encoding 1 version 3
+section TGG2 76
+section TAG2 108
+section TGP2 120
+section TGL2 34
+group 0 id 0 53797374656d
+  tag 52756279
+    parameter 7274 type 8
+    parameter 6b696e64 type 9
+      value 78
+      value 7979
+      value 7a7a7a
+  tag 53697a65
+    parameter 70657263656e74 type 2
+group 1 id 1 436f6e74726f6c
+  tag 57616974
+    parameter 6672616d6573 type 4
+  tag 436f6c6f72
+    parameter 696e646578 type 0
+    parameter 77696465 type 7
+  tag 506c61696e
+group 2 id 2 456d707479
