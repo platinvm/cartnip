@@ -11,7 +11,13 @@ export function Landing({ onFile, onSample, error, over }: { onFile: (f: File) =
       <div className={`relative flex min-h-[calc(100svh-1.5rem)] flex-col rounded-3xl bg-[#c9161f] p-6 sm:min-h-[calc(100svh-3rem)] sm:p-12 ${over ? "ring-8 ring-[#9bd6a3] ring-inset" : ""}`}>
         <span aria-hidden className="absolute top-6 left-6 size-7 rounded-full bg-[#1d1a26]" />
         <span aria-hidden className="absolute right-6 bottom-6 size-7 rounded-full bg-[#1d1a26]" />
-        <div className="m-auto grid w-full max-w-6xl items-center gap-8 py-10 md:grid-cols-2 md:gap-14">
+        {/* The contacts of the card. */}
+        <span aria-hidden className="absolute inset-x-16 bottom-0 flex h-9 justify-between gap-2 rounded-t-lg bg-[#9c1018] px-3 pt-2 sm:inset-x-28 sm:h-14 sm:gap-4 sm:px-5 sm:pt-3">
+          {Array.from({ length: 12 }, (_, i) => (
+            <i key={i} className="flex-1 rounded-t-sm bg-[#f0bd4f]" />
+          ))}
+        </span>
+        <div className="m-auto grid w-full max-w-6xl items-center gap-8 pt-10 pb-16 md:grid-cols-2 md:gap-14">
           <img src={mark} alt="" className="mx-auto w-full max-w-56 md:max-w-lg" />
           <div className="min-w-0 space-y-6">
             <img src={wordmark} alt="cartnip" className="-ml-2 w-full max-w-md" />

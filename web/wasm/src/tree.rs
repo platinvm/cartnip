@@ -297,10 +297,11 @@ fn child(file: &File, key: &str) -> Result<(Blob, bool)> {
         "gba" => {
             let at: u64 = parse(key)?;
             let rest = data.slice_from(at)?;
-            // The end is known only after decoding.
+            // The end is known only after decoding. What does not shrink can be larger than what comes out.
             let size = (rest.u32_at(0)? >> 8) as u64;
             let most = rest.slice(0, (size * 2 + 1024).min(rest.size()))?;
-            let info = cx::measure(&most.read_all()?)?;
+            let info =
+                cx::measure(&most.read_all()?).or_else(|_| cx::measure(&rest.read_all()?))?;
             rest.slice(0, info.compressed_size as u64)?
         }
         "narc" => data.as_narc()?.file(parse(key)?)?,
