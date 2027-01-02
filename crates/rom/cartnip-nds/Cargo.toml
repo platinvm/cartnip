@@ -1,7 +1,7 @@
 [package]
 name = "cartnip-nds"
 description = "DS ROM header, file system, overlays and banner"
-version = "0.1.0"
+version = "0.1.1"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -10,6 +10,10 @@ publish.workspace = true
 
 [lints]
 workspace = true
+
+[features]
+# `cartnip_core::open_file` and the `std::io` adapters, as used in the examples
+std = ["cartnip-core/std"]
 
 [dependencies]
 cartnip-core.workspace = true

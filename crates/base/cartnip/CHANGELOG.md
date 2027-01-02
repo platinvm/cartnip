@@ -3,7 +3,7 @@
 ## 0.1.1
 
 Fixed the documentation of the `std` feature: it is now real, because no format crate turns `std` on
-any more.
+any more. It also turns on the new `std` feature of `cartnip-nds`.
 
 ## 0.1.0
 

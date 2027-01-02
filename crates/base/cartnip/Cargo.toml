@@ -14,7 +14,7 @@ workspace = true
 [features]
 default = ["std"]
 # File access and std::io adapters of `cartnip::core`
-std = ["cartnip-core?/std"]
+std = ["cartnip-core?/std", "cartnip-nds?/std"]
 # Every format
 full = [
     "core",

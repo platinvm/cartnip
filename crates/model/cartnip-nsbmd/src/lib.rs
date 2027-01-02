@@ -11,7 +11,9 @@
 //! The triangles of the synthetic `model.nsbmd` match romkit's renderer bit for bit, and damaged
 //! or cut copies of it give errors, never panics. Not checked against anything independent: the
 //! skeleton and materials on their own, models that use features the file does not have (the
-//! program commands for billboards and reflections are skipped), and real files: none were tried.
+//! program commands for billboards and reflections are skipped). Real files were only smoke-tested, read
+//! only: all 2,995 NSBMD files of Pokemon Black, HeartGold and Platinum give a mesh, which compared
+//! with nothing, and none of them uses a matrix command that is refused below.
 //!
 //! A model that draws without end is stopped at 2 million vertices, however small the file is. A
 //! vertex takes 36 bytes, and the strip being built is held next to the triangles already made, so
@@ -33,8 +35,8 @@
 //!   `MTX_POP` and `MTX_STORE` (0x11 to 0x13), which change the stack that a later restore reads,
 //!   and `MTX_LOAD` and `MTX_MULT` in their 4x4, 4x3 and 3x3 forms (0x16 to 0x1A).
 //!
-//! Real models were not checked for which of these they use, so some may be refused that a game
-//! draws correctly.
+//! None of those 2,995 real models uses a refused command, but other games may, and they would be
+//! refused even where a game draws them correctly.
 //!
 //! ```no_run
 //! use cartnip_nsbmd::NsbmdExt;

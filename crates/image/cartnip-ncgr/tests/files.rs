@@ -146,6 +146,23 @@ fn pixels_that_go_past_their_section_are_read_whole() {
 }
 
 #[test]
+fn pixels_do_not_reach_into_a_following_section() {
+    let file = CASES[0].file;
+    let mut short = file.to_vec();
+    let section = u32::from_le_bytes(file[0x14..0x18].try_into().unwrap());
+    short[0x14..0x18].copy_from_slice(&(section - 8).to_le_bytes());
+    // A section of 8 bytes follows, which is what the missing pixels would be taken from.
+    let mut with = short[..file.len() - 8].to_vec();
+    with.extend(b"SOPC\x08\0\0\0");
+    with.extend(&file[file.len() - 8..]);
+    let len = with.len() as u32;
+    with[8..12].copy_from_slice(&len.to_le_bytes());
+    with[14] = 2;
+    let ncgr = with.as_ncgr().unwrap();
+    assert_eq!(ncgr.data().len(), 0x180 - 8);
+}
+
+#[test]
 fn other_files_are_rejected() {
     assert!(include_bytes!("../../../../testdata/sprite4.nclr")
         .as_ncgr()
