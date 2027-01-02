@@ -386,3 +386,11 @@ dependencies = [
  "cartnip-bgr555",
  "cartnip-core",
 ]
+
+[[package]]
+name = "cartnip-yaz0"
+version = "0.1.0"
+dependencies = [
+ "cartnip-core",
+ "cartnip-cx-common",
+]
