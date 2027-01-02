@@ -86,6 +86,49 @@ fn listed_palettes_are_found_by_number() {
     }
 }
 
+/// `sprite4.nclr` with the size field set to `size`, and a list of `numbers` after its section.
+fn listed(size: u32, numbers: &[u16]) -> Vec<u8> {
+    let mut file = CASES[0].0.to_vec();
+    file[0x20..0x24].copy_from_slice(&size.to_le_bytes());
+    file.extend(b"PMCP");
+    file.extend(((16 + numbers.len() * 2) as u32).to_le_bytes());
+    file.extend((numbers.len() as u16).to_le_bytes());
+    file.extend([0xEF, 0xBE, 8, 0, 0, 0]);
+    file.extend(numbers.iter().flat_map(|n| n.to_le_bytes()));
+    let len = file.len() as u32;
+    file[8..12].copy_from_slice(&len.to_le_bytes());
+    file[14] = 2;
+    file
+}
+
+/// Real files from the DS Pokemon games have a size field that is 16 palettes' worth minus what
+/// is stored (too small), or too big for the section, next to a list that matches the data.
+/// NitroPaint ignores the field then, and so does the crate.
+#[test]
+fn a_list_of_palettes_outranks_the_size_field() {
+    // 2 palettes stored, and 512 - 64 = 448 bytes, or 32 bytes, or far too many, in the field.
+    for size in [448, 32, 4, 0, 0xFFFF_FFFF] {
+        let file = listed(size, &[0, 1]);
+        let nclr = file.as_nclr().unwrap();
+        assert_eq!(nclr.colors().len(), 32, "size {size}");
+        assert_eq!(rgb(&nclr.colors()), CASES[0].1, "size {size}");
+        assert_eq!(rgb(&nclr.palette(1).unwrap().unwrap()), CASES[0].1[48..]);
+    }
+    // The list says 1 palette, and the section has 2: only 1 is stored.
+    let file = listed(64, &[7]);
+    let nclr = file.as_nclr().unwrap();
+    assert_eq!(nclr.colors().len(), 16);
+    assert!(nclr.palette(7).unwrap().is_some());
+    // The list says 3 palettes, and the section has 2: the section ends first.
+    let file = listed(64, &[0, 1, 2]);
+    let nclr = file.as_nclr().unwrap();
+    assert_eq!(nclr.colors().len(), 32);
+    // Without the list, the size field is used as before.
+    let mut file = CASES[0].0.to_vec();
+    file[0x20..0x24].copy_from_slice(&32u32.to_le_bytes());
+    assert_eq!(file.as_nclr().unwrap().colors().len(), 16);
+}
+
 #[test]
 fn other_files_are_rejected() {
     assert!(b"RGCN\xFF\xFE\0\x01".as_nclr().is_err());

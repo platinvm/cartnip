@@ -5,14 +5,35 @@
 //! The colours were compared with ndspy 4.2.0, but ndspy cannot read NCLR files, so what the
 //! header fields mean (depth, size, offset, and the list of palette numbers) was checked against
 //! files written by our own fixture script only, not against an independent reader. Damaged and
-//! cut files give errors or fewer colours. Not tried on real files. Extended palettes are not
-//! told apart, and the palette number list is only used by [`Nclr::palette`].
+//! cut files give errors or fewer colours. Extended palettes are not told apart, and the palette
+//! number list is only used by [`Nclr::palette`].
+//!
+//! # The size field of a file with a palette number list
+//!
+//! In 4 NCLR files of the DS Pokemon games tried (read only: Platinum and HeartGold, none are kept
+//! here), the size of the palette data in the TTLP section is smaller than the data that follows,
+//! and the `PMCP` list agrees with the data, not with the size: the field is 16 palettes' worth of
+//! colours minus what is stored (64 bytes for 14 palettes, 160 for 11). Another 570 such files
+//! have a field that is too big for the section. NitroPaint, a palette editor that knows this
+//! about the DS tools (it calls it the G2D bug), ignores the field when the list is there and
+//! reads as many palettes as the list has. So does this crate: with a `PMCP` list, the data is
+//! that many palettes from the offset on, or what is left of the section if that is less. Without
+//! the list, the size field is used, cut to the section. The files were not compared with a
+//! second reader, only with that reading of NitroPaint's code, and ndspy has none.
 #![no_std]
 
 use cartnip_bgr555::Palette;
 use cartnip_core::{Bytes, Format, Result};
 use cartnip_nitro::{payload, NitroFile};
 use cartnip_tiles::Depth;
+
+/// Bytes in one palette: 16 colours for 4bpp tiles, 256 for 8bpp.
+fn palette_bytes(depth: Depth) -> u64 {
+    match depth {
+        Depth::Bpp4 => 16 * 2,
+        Depth::Bpp8 => 256 * 2,
+    }
+}
 
 /// Palettes (`.NCLR`).
 #[derive(Debug, Clone, Copy)]
@@ -36,8 +57,19 @@ impl<B: Bytes> Format<B> for Nclr<B> {
             }
             None => None,
         };
+        let data = match &numbers {
+            // The size field of such a file is not the size of what is stored: the DS tools
+            // write 16 palettes' worth (or 256 colours) minus what is stored there, so it is
+            // too small, and too big if the palettes are few. The list says how many there are.
+            Some(numbers) => {
+                let rest = payload(&section, offset.into(), 0)?;
+                let stored = (numbers.size() / 2).saturating_mul(palette_bytes(depth));
+                rest.slice(0, stored.min(rest.size()))?
+            }
+            None => payload(&section, offset.into(), size.into())?,
+        };
         Ok(Nclr {
-            data: payload(&section, offset.into(), size.into())?,
+            data,
             depth,
             numbers,
         })
@@ -74,10 +106,7 @@ impl<B: Bytes> Nclr<B> {
             }
             None => Some(number as u64),
         };
-        let size = match self.depth {
-            Depth::Bpp4 => 16 * 2,
-            Depth::Bpp8 => 256 * 2,
-        };
+        let size = palette_bytes(self.depth);
         let start = index.map_or(u64::MAX, |index| index.saturating_mul(size));
         match self.data.size().checked_sub(start) {
             None | Some(0) => Ok(None),

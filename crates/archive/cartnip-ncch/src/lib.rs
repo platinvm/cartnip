@@ -4,9 +4,13 @@
 //! tells you what the header claims.
 #![no_std]
 
-use cartnip_core::{le, Bytes, Error, Format, Result};
+use cartnip_core::{le, Bytes, Format, Result};
 
-/// Sizes and offsets in the header count units of this many bytes.
+/// The smallest unit that sizes and offsets in the header count: 0x200 bytes.
+///
+/// The unit in use is this shifted left by the media unit size exponent, which is byte 6 of the
+/// flags at 0x188 (0 for most files, larger for big images). Exponents above 16 are read as 16.
+/// Sections and partitions are returned as bytes, the unit is already applied.
 pub const MEDIA_UNIT: u64 = 0x200;
 
 /// One program or data archive (`.cxi`, `.cfa`).
@@ -91,10 +95,13 @@ impl<B: Bytes> Ncch<B> {
     }
 
     /// Whether the code in the ExeFS is compressed (backwards LZ).
+    ///
+    /// The flag lives in the extended header. An NCCH without one is a data archive (such as a
+    /// manual) and has no code, so it is not compressed: this returns `Ok(false)`.
     pub fn is_code_compressed(&self) -> Result<bool> {
-        let header = self
-            .extended_header()?
-            .ok_or(Error::Invalid("no extended header"))?;
+        let Some(header) = self.extended_header()? else {
+            return Ok(false);
+        };
         Ok(header.u8_at(0xD)? & 1 != 0)
     }
 }

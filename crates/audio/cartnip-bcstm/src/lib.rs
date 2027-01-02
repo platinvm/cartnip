@@ -125,7 +125,7 @@ impl<B: Bytes> Format<B> for Bcstm<B> {
             1 => Encoding::Pcm16,
             2 => Encoding::DspAdpcm,
             3 => Encoding::ImaAdpcm,
-            _ => return Err(Error::Unsupported("sample encoding")),
+            _ => return Err(Error::Invalid("BCSTM sample encoding")),
         };
         let channels = head[2];
         let word = |at| le::u32(&head, at);

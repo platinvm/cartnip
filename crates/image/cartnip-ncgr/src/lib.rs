@@ -6,7 +6,25 @@
 //! fields mean (depth, size in tiles, the linear flag, the mapping that gives `tile_step`) was
 //! checked against files written by our own fixture script only. Linear pixels have no reference
 //! at all. Damaged and cut files give errors, and images are no larger than the pixels in the file
-//! (plus padding to whole tiles). Not tried on real files.
+//! (plus padding to whole tiles).
+//!
+//! # A size of the pixel data that is larger than its section
+//!
+//! Among about 15,000 NCGRs in the Pokemon Platinum and HeartGold ROMs (read only, none are kept
+//! here), one in each has a declared pixel size (320 bytes, 10 tiles, which is also
+//! the width times the height it declares) is 8 bytes more than its `RAHC` section
+//! has room for: the section size, and the file size of the header, are 8 too small, and the file goes on with
+//! the last 8 bytes of pixels. Cutting the data at the section loses the last tile of the image.
+//! NitroPaint, which trusts the declared size, reads them. So does this crate: if the file has
+//! all of the declared pixel data after the section's start, it is used, even past the section's
+//! end; otherwise the data is cut at the end of the section (or the file). The declared size is
+//! not checked against anything independent other than that reading, and it rests on those two
+//! files. It only applies when no section follows `RAHC`, so that the pixels never reach into
+//! the bytes of another section.
+//!
+//! Not handled: 3,341 NCGRs of Pokemon Black (version 0x0101) store a `RAHC` size larger than the
+//! whole file, although the declared pixels fit. `cartnip-nitro` refuses a section that goes
+//! past the end of the file, so they give an error.
 #![no_std]
 
 use cartnip_core::{le, Bytes, Error, Format, Result};
@@ -25,21 +43,51 @@ pub struct Ncgr<B> {
 
 impl<B: Bytes> Format<B> for Ncgr<B> {
     fn parse(src: B) -> Result<Self> {
-        let section = NitroFile::open(src, b"RGCN")?.require(b"RAHC")?;
+        let file = NitroFile::open(src.clone(), b"RGCN")?;
+        let section = file.require(b"RAHC")?;
         let head: [u8; 0x18] = section.array_at(0)?;
         let (height, width) = (le::u16(&head, 0), le::u16(&head, 2));
+        let (size, offset) = (
+            u64::from(le::u32(&head, 0x10)),
+            u64::from(le::u32(&head, 0x14)),
+        );
+        let mut data = payload(&section, offset, size)?;
+        // Some files store a section size that is too small for the pixels they declare, and
+        // the file goes on after it. If the whole declared size is there, use it.
+        if size > section.size().saturating_sub(offset) {
+            if let Some(start) = last_section_start(&file, b"RAHC")? {
+                if let Ok(whole) = src.slice(start + 8 + offset, size) {
+                    data = whole;
+                }
+            }
+        }
         Ok(Ncgr {
-            data: payload(
-                &section,
-                le::u32(&head, 0x14).into(),
-                le::u32(&head, 0x10).into(),
-            )?,
+            data,
             depth: Depth::from_nitro(le::u32(&head, 4))?,
             size: (width != 0xFFFF && height != 0xFFFF).then_some((width, height)),
             linear: head[0xC] != 0,
             mapping: le::u32(&head, 8),
         })
     }
+}
+
+/// Where the first section tagged `magic` starts in the file, counting from its header, if no
+/// section follows it. The header size is 16, which `NitroFile::open` requires.
+fn last_section_start<B: Bytes>(file: &NitroFile<B>, magic: &[u8; 4]) -> Result<Option<u64>> {
+    let mut start = 16;
+    let mut found = None;
+    for section in file.sections() {
+        let section = section?;
+        if found.is_some() {
+            // Something follows: the bytes after the section may be its own.
+            return Ok(None);
+        }
+        if &section.magic == magic {
+            found = Some(start);
+        }
+        start += section.data.size() + 8;
+    }
+    Ok(found)
 }
 
 impl<B: Bytes> Ncgr<B> {

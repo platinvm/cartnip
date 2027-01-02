@@ -3,7 +3,11 @@
 
 use cartnip_core::{le, Bytes, Format, Result};
 
-/// Sizes and offsets in the header count units of this many bytes.
+/// The smallest unit that sizes and offsets in the header count: 0x200 bytes.
+///
+/// The unit in use is this shifted left by the media unit size exponent, which is byte 6 of the
+/// flags at 0x188 (0 for most files, larger for big images). Exponents above 16 are read as 16.
+/// Sections and partitions are returned as bytes, the unit is already applied.
 pub const MEDIA_UNIT: u64 = 0x200;
 
 /// A cartridge dump (`.3ds`, `.cci`).

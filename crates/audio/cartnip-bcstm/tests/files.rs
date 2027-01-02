@@ -158,3 +158,15 @@ fn damaged_and_cut_files_never_panic() {
         }
     }
 }
+
+#[test]
+fn an_unknown_encoding_is_invalid() {
+    let mut data = FILES[0].1.to_vec();
+    let info = data.windows(4).position(|w| w == b"INFO").unwrap();
+    let offset = u32::from_le_bytes(data[info + 12..info + 16].try_into().unwrap()) as usize;
+    data[info + 8 + offset] = 9;
+    assert_eq!(
+        data.as_bcstm().err(),
+        Some(cartnip_core::Error::Invalid("BCSTM sample encoding"))
+    );
+}

@@ -1,7 +1,7 @@
 [package]
 name = "cartnip"
 description = "The cartnip crates for Nintendo file formats, each behind a feature"
-version = "0.1.0"
+version = "0.1.1"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -14,7 +14,7 @@ workspace = true
 [features]
 default = ["std"]
 # File access and std::io adapters of `cartnip::core`
-std = ["cartnip-core?/std"]
+std = ["cartnip-core?/std", "cartnip-nds?/std"]
 # Every format
 full = [
     "core",

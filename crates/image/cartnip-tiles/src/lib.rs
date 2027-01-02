@@ -13,9 +13,10 @@
 //! ```
 //!
 //! Compared with ndspy, but not tried on real files. Every byte is valid tile data, so only
-//! indices and sizes can be wrong. Not handled: 8-bit map entries, affine maps, palette
-//! numbers when applying a palette to an image (pass the right 16 colours), and reading the
-//! depth code of a DS file other than through [`Depth::from_nitro`].
+//! indices and sizes can be wrong. [`MapEntry`] is the 16-bit text-mode entry only: the one-byte
+//! entries of affine screens are read by `cartnip-nscr`, as a tile number. Not handled: affine
+//! maps beyond that, palette numbers when applying a palette to an image (pass the right 16
+//! colours), and reading the depth code of a DS file other than through [`Depth::from_nitro`].
 #![no_std]
 
 extern crate alloc;
@@ -39,7 +40,7 @@ impl Depth {
         match code {
             3 => Ok(Depth::Bpp4),
             4 => Ok(Depth::Bpp8),
-            _ => Err(Error::Unsupported("colour depth")),
+            _ => Err(Error::Invalid("colour depth")),
         }
     }
 

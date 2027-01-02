@@ -13,7 +13,10 @@
 //! # Ok::<(), cartnip_core::Error>(())
 //! ```
 //!
-//! Compared with gbafix and mGBA, but not tried on real ROMs. Only the fixed byte 0x96 is needed
+//! Compared with gbafix and mGBA. Smoke-tested, read only, on three real dumps (Pokemon Emerald,
+//! Fire Red and Sapphire): the header parses and [`Gba::find_compressed`] finishes in a few tens
+//! of milliseconds, finding thousands of blocks. What it found was not compared with anything, and
+//! no game data is kept in the repository. Only the fixed byte 0x96 is needed
 //! to parse a header (the checksum is checked by [`Probe`] only), and the logo is neither read nor
 //! checked. Scanning for compressed data reads every aligned word, and for each candidate decodes
 //! up to 256 KiB. The time is not bounded for a ROM made to be slow (not tried), but the memory

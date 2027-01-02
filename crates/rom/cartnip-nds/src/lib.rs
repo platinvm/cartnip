@@ -3,6 +3,9 @@
 //! Files come out as plain bytes. This crate does not know what is inside them: pass them to
 //! another format crate if you care.
 //!
+//! Reading a file from disk needs `cartnip_core::open_file`, which exists only with the `std`
+//! feature of this crate (it turns on that of `cartnip-core`). Without it, pass bytes.
+//!
 //! ```no_run
 //! use cartnip_core::{open_file, Bytes};
 //! use cartnip_nds::NdsExt;

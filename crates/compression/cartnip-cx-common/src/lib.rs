@@ -10,11 +10,20 @@
 //! the scripts that repeat the run come with `cartnip-lz10` and `cartnip-lz11`. The sinks were compared with a byte-by-byte loop. The LZ
 //! loop is checked through `cartnip-lz10` and `cartnip-lz11`, against the same two tools.
 //!
-//! Not checked: the extended size for schemes other than LZ11 (no independent writer was found; the
-//! BIOS itself only has the short size), and any real game file. A header with size 0 followed by
-//! at least four more bytes is read as an extended size, so an empty block that is followed by
-//! other data is misread. For LZ11 a size of 0 without the extended size is an error, as in
-//! nlzss11; for the other schemes it is an empty block, as in ndspy.
+//! Not checked: any real game file.
+//!
+//! # A size of 0 in the header
+//!
+//! The BIOS decoders (mGBA `src/gba/bios.c`, GBATEK) and ndspy's LZ10 read only the 24-bit size,
+//! so for them 0 means an empty block. Only LZ11 has an extended size: nlzss11 1.10 reads a 32-bit
+//! size after a zero one and refuses a header with nothing after it. This crate follows that for
+//! LZ11, and for the other schemes it reads the extended size only if four more bytes are there;
+//! otherwise the block is empty, as in the BIOS. That is a choice, not something a reference
+//! settles: no independent writer of an extended size for LZ10, Huffman or RLE was found, and
+//! the BIOS cannot produce outputs of 16 MiB or more. The price is that an empty block of
+//! those schemes followed by four bytes of other data is read as having the size in those bytes.
+//! Zero padding after it still gives an empty block. Huffman is the exception: its tree size
+//! byte comes before any data, so an empty block is refused unless that byte is present.
 #![no_std]
 
 extern crate alloc;
@@ -51,7 +60,10 @@ pub struct Info {
     pub decompressed_size: usize,
 }
 
-/// Reads the scheme and output size from the header. Returns them with the header's length.
+/// Reads the header of a block.
+///
+/// Returns the scheme, the size of the output, and where the payload starts: 4 bytes in, or 8
+/// with an extended size. See the crate documentation for when a size of 0 has one.
 pub fn header(data: &[u8]) -> Result<(Scheme, usize, usize)> {
     let head = data
         .get(..4)
@@ -183,7 +195,9 @@ pub fn decompress<D: Decoder>(data: &[u8]) -> Result<Vec<u8>> {
 pub fn decompress_into<D: Decoder>(data: &[u8], out: &mut Vec<u8>, limit: usize) -> Result<Info> {
     out.clear();
     let (_, size, _) = header(data)?;
-    // Trust the declared size only up to 1 MiB; a tiny corrupt input can claim 4 GiB.
+    // Reserve the declared size, but never more than the limit and never more than the larger of
+    // 1 MiB and 8 times the input: a tiny corrupt input can claim 4 GiB. Output that really is
+    // bigger than that only makes the vector grow as it is written.
     out.reserve(
         size.min(limit)
             .min(data.len().saturating_mul(8).max(1 << 20)),

@@ -105,3 +105,9 @@ fn damaged_and_cut_archives_never_panic() {
         }
     }
 }
+
+#[test]
+fn names_that_are_not_utf8_are_replaced() {
+    let name: &[u8] = b"a\xFFb";
+    assert_eq!(name_to_string(&name).unwrap(), "a\u{FFFD}b");
+}

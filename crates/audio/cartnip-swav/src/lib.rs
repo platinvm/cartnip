@@ -3,6 +3,11 @@
 //! ADPCM is compared with Python's `audioop`, and the fields with what ndspy reads back. Not
 //! checked: real game samples, a looped ADPCM sample, and the clamp at -0x7FFF (`audioop` stops at
 //! -0x8000, so the fixtures end before it; the limit is taken from GBATEK).
+//!
+//! The stored size is a whole number of 32-bit words, so PCM8 and PCM16 data never end in half a
+//! sample, and a stray last byte cannot occur. ADPCM data starts with a 4-byte decoder state, so
+//! ADPCM of no words at all is an [`Error::Invalid`]. An unknown encoding code is also invalid:
+//! the code is a fixed field with three values, not a variant that might be added.
 #![no_std]
 
 extern crate alloc;
@@ -37,11 +42,14 @@ impl<B: Bytes> Format<B> for Swav<B> {
             0 => Encoding::Pcm8,
             1 => Encoding::Pcm16,
             2 => Encoding::Adpcm,
-            _ => return Err(Error::Unsupported("sample encoding")),
+            _ => return Err(Error::Invalid("SWAV sample encoding")),
         };
         let start = le::u16(&head, 6);
         // Both lengths count 32-bit words.
         let size = (u64::from(start) + u64::from(le::u32(&head, 8))) * 4;
+        if encoding == Encoding::Adpcm && size < 4 {
+            return Err(Error::Invalid("SWAV ADPCM has no decoder state"));
+        }
         Ok(Swav {
             data: src.slice(12, size)?,
             encoding,
@@ -104,6 +112,7 @@ const STEPS: [u16; 89] = [
 ];
 
 fn decode_adpcm(data: &[u8]) -> Vec<i16> {
+    // `parse` has checked that there are 4 bytes.
     let Some((head, body)) = data.split_first_chunk::<4>() else {
         return Vec::new();
     };
