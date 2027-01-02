@@ -30,6 +30,11 @@
 //! `texture_decode.cpp` and `color.h`. ETC1 blocks, and their order in a tile, are checked only
 //! through 3DSkit, and the block itself through texture2ddecoder in `cartnip-etc1`.
 //!
+//! The real textures in a Pokemon X ROM (2656 BCLIM images, decoded through `cartnip-bclim`) agree
+//! too: 649 with pk3DS (L8, L4, LA4, LA8, RGB565, RGBA5551, RGBA4 and RGBA8) and 244 with 3DSkit
+//! (ETC1, ETC1A4 and RGB8), the rest being palette images that do not use this crate's formats. No
+//! real file has `A8`, `A4` or `Hilo8`, so those are checked by the random data only.
+//!
 //! Not checked: the GPU's own view of `A8`, `A4` and `Hilo8` (see above); ETC1 blocks whose
 //! differential colours leave the 5-bit range, which the implementations disagree about; textures
 //! with a size that is not a multiple of 8, which this crate refuses. Damaged data cannot fail
