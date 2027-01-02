@@ -1,6 +1,6 @@
 //! `yaz0.pack` holds six inputs and the Yaz0 blocks that encoders wrote from them: six of the szs
-//! crate 0.3.7, the yaz0 crate 0.3.0 (two levels) and oead 1.3.0 (three levels), see
-//! `tools/make_fixtures.py`. Each of the three libraries read every block back to its input before
+//! crate 0.3.7, the yaz0 crate 0.3.0 (two levels), oead 1.3.0 (three levels) and gclib (commit
+//! dff7278), see `tools/make_fixtures.py`. Each of the four libraries read every block back to its input before
 //! the file was kept. The encoders differ, so the blocks for one input are not the same bytes; what
 //! is compared is the decompressed output. Not tried on real files.
 
@@ -44,7 +44,7 @@ fn positions(len: usize) -> impl Iterator<Item = usize> {
 #[test]
 fn blocks_of_other_encoders() {
     let (plain, blocks) = files();
-    assert_eq!((plain.len(), blocks.len()), (6, 51));
+    assert_eq!((plain.len(), blocks.len()), (6, 57));
     for (name, block, input) in &blocks {
         assert_eq!(decompress(block).unwrap(), *input, "{name}");
         let info = measure(block).unwrap();

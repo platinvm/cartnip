@@ -12,8 +12,8 @@
 //!
 //! Decoding was compared with files written by six encoders of the szs crate 0.3.7 (MIT, from
 //! RiiStudio: `WorstCaseEncoding`, `MKW`, `MK8`, `LibYaz0`, `CTLib` and `Haroohie`), the yaz0 crate
-//! 0.3.0 (MIT, two levels) and oead 1.3.0 (`oead.yaz0`, levels 0, 7 and 9), all of which read the
-//! files back to the same bytes, on text-like data, runs that need the longest match, matches at
+//! 0.3.0 (MIT, two levels), oead 1.3.0 (`oead.yaz0`, levels 0, 7 and 9) and gclib (MIT, commit
+//! dff7278, `Yaz0.compress`, in Python), all of which read the files back to the same bytes, on text-like data, runs that need the longest match, matches at
 //! the greatest distance, data that does not compress and data of 0 and 1 byte. Cuts and damaged
 //! bytes of those files (all of the first and last 40 bytes of each, and a spread of the rest; every
 //! value of the header bytes of one block per input) give an error or a result of the declared

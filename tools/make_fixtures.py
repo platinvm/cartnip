@@ -2259,10 +2259,17 @@ def szs_ref(command, data, *args):
 
 
 # --- Yaz0 ---------------------------------------------------------------------------------------
-# Files written by the encoders of szs, the yaz0 crate and oead 1.3.0 (`oead.yaz0.compress`), all of
-# which must read each one back to its input. yaz0.pack holds the inputs, then the blocks; yaz0.fields
-# lists them: `plain name offset length`, `block name encoder offset length`.
+# Files written by the encoders of szs, the yaz0 crate, oead 1.3.0 (`oead.yaz0.compress`) and gclib
+# (`Yaz0.compress`, MIT, github.com/LagoLunatic/gclib, gclib/yaz0_yay0.py and gclib/fs_helpers.py at
+# commit dff7278; GCLIB names the checkout folder), all of which must read each one back to its input.
+# yaz0.pack holds the inputs, then the blocks; yaz0.fields lists them: `plain name offset length`,
+# `block name encoder offset length`.
 def yaz0_fixtures():
+    import os, sys
+
+    sys.path.insert(0, os.environ["GCLIB"])
+    from io import BytesIO
+    from gclib.yaz0_yay0 import Yaz0
     import oead
 
     r = random.Random(41)
@@ -2278,11 +2285,13 @@ def yaz0_fixtures():
         "empty": b"",
     }
     everything = ["szs-worst", "szs-mkw", "szs-mk8", "szs-libyaz0", "szs-ctlib", "szs-haroohie",
-                  "crate-naive", "crate-lookahead", "oead-0", "oead-7", "oead-9"]
-    few = ["szs-mkw", "crate-lookahead", "oead-7"]
+                  "crate-naive", "crate-lookahead", "oead-0", "oead-7", "oead-9", "gclib"]
+    few = ["szs-mkw", "crate-lookahead", "oead-7", "gclib"]
     use = {"far": few, "noise": few}
 
     def encode(encoder, data):
+        if encoder == "gclib":
+            return Yaz0.compress(BytesIO(data)).getvalue()
         kind, arg = encoder.split("-")
         if kind == "szs":
             return szs_ref("szs-yaz0-enc", data, arg)
@@ -2301,6 +2310,7 @@ def yaz0_fixtures():
             # Every reader reads it back. The crate's own reader fails on some empty blocks.
             assert szs_ref("szs-yaz0-dec", block) == data, (name, encoder)
             assert bytes(oead.yaz0.decompress(block)) == data, (name, encoder)
+            assert Yaz0.decompress(BytesIO(block)).getvalue() == data, (name, encoder)
             if data:
                 assert szs_ref("crate-yaz0-dec", block) == data, (name, encoder)
             lines.append(("block", name, encoder, len(pack), len(block)))
