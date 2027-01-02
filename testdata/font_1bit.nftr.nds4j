@@ -1,0 +1,73 @@
+finf type 0 line_feed 12 default 0 1,7,8 encoding 1 height 10 width 8 ascent 7
+cglp cell 7x9 size 8 baseline 9 max_width 10 depth 1 rotation 0 glyphs 23
+cwdh 0 22
+cmap 48 70 0
+code 48 glyph 0
+code 49 glyph 1
+code 50 glyph 2
+code 51 glyph 3
+code 52 glyph 4
+code 53 glyph 5
+code 54 glyph 6
+code 55 glyph 7
+code 56 glyph 8
+code 57 glyph 9
+code 58 glyph 10
+code 59 glyph 11
+code 60 glyph 12
+code 61 glyph 13
+code 62 glyph 14
+code 63 glyph 15
+code 64 glyph 16
+code 65 glyph 17
+code 66 glyph 18
+code 67 glyph 19
+code 68 glyph 20
+code 69 glyph 21
+code 70 glyph 22
+width 0 1 7 3
+pixels 0 1c575559
+width 1 2 1 2
+pixels 1 0e195619
+width 2 -1 2 1
+pixels 2 3739f473
+width 3 -3 3 0
+pixels 3 b73528ec
+width 4 3 3 3
+pixels 4 6cd3c1c0
+width 5 2 0 9
+pixels 5 d3d3a089
+width 6 2 0 3
+pixels 6 41ec8d77
+width 7 1 5 3
+pixels 7 34f513f6
+width 8 1 3 4
+pixels 8 ed8df74d
+width 9 3 6 2
+pixels 9 10a6fdbd
+width 10 2 6 10
+pixels 10 b942f15d
+width 11 -3 8 2
+pixels 11 fea30902
+width 12 2 4 4
+pixels 12 05e322a6
+width 13 0 2 7
+pixels 13 e2ed9e55
+width 14 -3 7 7
+pixels 14 9a115390
+width 15 -3 7 8
+pixels 15 0e7ca424
+width 16 -2 4 1
+pixels 16 7e6d454b
+width 17 2 7 10
+pixels 17 027d706b
+width 18 -3 6 0
+pixels 18 bc006445
+width 19 -2 3 13
+pixels 19 df092dbc
+width 20 2 0 1
+pixels 20 79eeab9c
+width 21 -2 3 3
+pixels 21 743f4760
+width 22 -3 11 8
+pixels 22 94968fe2

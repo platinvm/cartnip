@@ -287,6 +287,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "cartnip-nftr"
+version = "0.1.0"
+dependencies = [
+ "cartnip-core",
+]
+
+[[package]]
 name = "cartnip-nitro"
 version = "0.3.0"
 dependencies = [

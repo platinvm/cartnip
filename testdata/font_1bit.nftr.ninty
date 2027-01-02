@@ -1,0 +1,52 @@
+version 0x0102
+finf type 0 line_feed 12 default 0 1,7,8 encoding 1 height 10 width 8 ascent 7
+cglp cell 7x9 size 8 baseline 9 max_width 10 depth 1 rotation 0 glyphs 23
+inline_widths 0
+cwdh 0 22
+cmap 48 70 0
+code 48 glyph 0
+code 49 glyph 1
+code 50 glyph 2
+code 51 glyph 3
+code 52 glyph 4
+code 53 glyph 5
+code 54 glyph 6
+code 55 glyph 7
+code 56 glyph 8
+code 57 glyph 9
+code 58 glyph 10
+code 59 glyph 11
+code 60 glyph 12
+code 61 glyph 13
+code 62 glyph 14
+code 63 glyph 15
+code 64 glyph 16
+code 65 glyph 17
+code 66 glyph 18
+code 67 glyph 19
+code 68 glyph 20
+code 69 glyph 21
+code 70 glyph 22
+width 0 1 7 3
+width 1 2 1 2
+width 2 -1 2 1
+width 3 -3 3 0
+width 4 3 3 3
+width 5 2 0 9
+width 6 2 0 3
+width 7 1 5 3
+width 8 1 3 4
+width 9 3 6 2
+width 10 2 6 10
+width 11 -3 8 2
+width 12 2 4 4
+width 13 0 2 7
+width 14 -3 7 7
+width 15 -3 7 8
+width 16 -2 4 1
+width 17 2 7 10
+width 18 -3 6 0
+width 19 -2 3 13
+width 20 2 0 1
+width 21 -2 3 3
+width 22 -3 11 8

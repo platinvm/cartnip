@@ -1,0 +1,7 @@
+version 0x0100
+finf type 0 line_feed 12 default 0 1,7,8 encoding 1 height - width - ascent -
+cglp cell 5x5 size 7 baseline 9 max_width 10 depth 2 rotation 0 glyphs 3
+inline_widths 0
+width 0 -
+width 1 -
+width 2 -
