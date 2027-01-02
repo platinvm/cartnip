@@ -1,0 +1,6 @@
+msbp big 0 encoding 1 version 3
+section CLR1 16
+section CLB1 270
+color 0 526564 ff0000ff
+color 1 5472616e736c7563656e74 01020380
+color 2 426c61636b 000000ff

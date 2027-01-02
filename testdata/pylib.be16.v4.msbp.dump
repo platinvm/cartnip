@@ -1,0 +1,49 @@
+msbp big 1 encoding 1 version 4
+section CLR1 16
+section CLB1 270
+section ATI2 44
+section ALB1 289
+section ALI2 88
+section TGG2 84
+section TAG2 108
+section TGP2 120
+section TGL2 34
+section SYL3 52
+section SLB1 264
+section CTI1 96
+color 0 526564 ff0000ff
+color 1 5472616e736c7563656e74 01020380
+color 2 426c61636b 000000ff
+attribute 0 537065616b6572 type 1 offset 0
+attribute 1 456d6f74696f6e type 9 offset 4
+  value 63616c6d
+  value 616e677279
+  value 736164e383abe38393
+attribute 2 566f6c756d65 type 6 offset 8
+attribute 3 4d6f6f64 type 9 offset 12
+  value 61
+  value 6262
+attribute 4 4e616d65 type 8 offset 16
+group 0 id 0 53797374656d
+  tag 52756279
+    parameter 7274 type 8
+    parameter 6b696e64 type 9
+      value 78
+      value 7979
+      value 7a7a7a
+  tag 53697a65
+    parameter 70657263656e74 type 2
+group 1 id 5 436f6e74726f6c
+  tag 57616974
+    parameter 6672616d6573 type 4
+  tag 436f6c6f72
+    parameter 696e646578 type 0
+    parameter 77696465 type 7
+  tag 506c61696e
+group 2 id 3 456d707479
+style 0 4e6f726d616c 100 3 0 1
+style 1 426967 640 12 2 0
+style 2 42617265 0 0 - -
+file 66697273742e6d73747874
+file 6469722f7365636f6e642e6d73666c6f77
+file 6ee383abe383932e6d73747874

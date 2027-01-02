@@ -1,0 +1,12 @@
+msbp big 1 encoding 0 version 4
+section CLR1 8
+section CLB1 244
+section SYL3 36
+section SLB1 255
+section FNT1 15
+color 0 526564 ff0000ff
+style 0 4e6f726d616c 100 3 0 1
+style 1 426967 640 12 2 0
+font 466f6e742041
+font 6632
+font 
