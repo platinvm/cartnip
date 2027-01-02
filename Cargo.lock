@@ -352,6 +352,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "cartnip-nsbma"
+version = "0.1.0"
+dependencies = [
+ "cartnip-bgr555",
+ "cartnip-core",
+ "cartnip-nitro3d",
+]
+
+[[package]]
 name = "cartnip-nsbmd"
 version = "0.2.0"
 dependencies = [
