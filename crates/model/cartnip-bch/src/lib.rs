@@ -44,7 +44,7 @@
 //! Not checked: any real file that is not version 7, so the versions 8 to 0x21 are known only
 //! from what SPICA writes and reads (its writer and reader share their code, so that is a weaker
 //! test); the names of the objects themselves (this crate gives the names of the dictionary's
-//! tree); textures that have more than six addresses or 2 to 5 (refused). Versions below 7 and
+//! tree); textures with 2 to 5 faces, which are refused. Versions below 7 and
 //! above 0x21 are refused, as nothing is known of them here.
 //!
 //! Not done: models, materials, shaders, LUTs, lights, cameras, fogs, scenes and animations are

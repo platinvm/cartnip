@@ -110,9 +110,24 @@ impl<B: Bytes> Dictionary<B> {
         Ok(None)
     }
 
+    /// Reads the name of every entry. Names may share one string in the file, so their total is
+    /// limited to the size of the file, or a small file could make a large answer.
+    fn collect(&self, name: impl Fn(&Entry<B>) -> Result<String>) -> Result<Vec<String>> {
+        let mut budget = self.src.size();
+        let mut names = Vec::new();
+        for entry in self.entries() {
+            let name = name(&entry?)?;
+            budget = budget
+                .checked_sub(name.len() as u64)
+                .ok_or(Error::Invalid("names are larger than the file"))?;
+            names.push(name);
+        }
+        Ok(names)
+    }
+
     /// The names of all entries, from the dictionary's tree.
     pub fn names(&self) -> Result<Vec<String>> {
-        self.entries().map(|entry| entry?.name()).collect()
+        self.collect(Entry::name)
     }
 }
 

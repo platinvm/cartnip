@@ -12,6 +12,8 @@ pub enum TextureKind {
     Image,
     /// Six images, for a cube map: +x, -x, +y, -y, +z, -z.
     Cube,
+    /// No pixel address at all: nothing to decode.
+    Empty,
 }
 
 /// A texture of a BCH: its size and format, and where its pixels are.
@@ -120,13 +122,13 @@ impl<B: Bytes> Texture<B> {
         text(&self.src, inside(&self.src, self.strings, name)?)
     }
 
-    /// Whether this is an image or a cube map.
+    /// Whether this is an image, a cube map, or a texture without a pixel address.
     #[must_use]
     pub fn kind(&self) -> TextureKind {
-        if self.face_count == 6 {
-            TextureKind::Cube
-        } else {
-            TextureKind::Image
+        match self.face_count {
+            0 => TextureKind::Empty,
+            6 => TextureKind::Cube,
+            _ => TextureKind::Image,
         }
     }
 

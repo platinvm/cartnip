@@ -173,3 +173,57 @@ fn a_huge_texture_costs_nothing() {
         assert!(used < 64 << 10, "{used}");
     }
 }
+
+#[test]
+fn many_entries_with_one_long_name_cost_little() {
+    // Every name pointer of the first dictionary that has entries leads to the same 1000 bytes.
+    let mut data = FILES[4].to_vec();
+    let name = data.len();
+    data.extend([b'A'; 1000]);
+    data.push(0);
+    // The textures' dictionary: the tree pointer and the count are in the contents table.
+    let contents = u32::from_le_bytes(data[8..12].try_into().unwrap()) as usize;
+    let table = contents + 12 * Kind::Textures as usize;
+    let count = u32::from_le_bytes(data[table + 4..table + 8].try_into().unwrap()) as usize;
+    let tree =
+        contents + u32::from_le_bytes(data[table + 8..table + 12].try_into().unwrap()) as usize;
+    let strings = u32::from_le_bytes(data[12..16].try_into().unwrap()) as usize;
+    for i in 1..=count {
+        let at = tree + i * 12 + 8;
+        data[at..at + 4].copy_from_slice(&((name - strings) as u32).to_le_bytes());
+    }
+    let used = peak(|| {
+        let bch = data.as_bch().unwrap();
+        assert!(bch.dictionary(Kind::Textures).unwrap().names().is_err());
+    });
+    assert!(used <= 16 * data.len(), "{used}");
+    let bch = data.as_bch().unwrap();
+    let one = bch.dictionary(Kind::Textures).unwrap().entry(0).unwrap();
+    assert_eq!(one.name().unwrap().len(), 1000);
+}
+
+#[test]
+fn a_texture_without_an_address_is_empty() {
+    // Turn the command that sets the first address into one for another register.
+    let file = FILES[0];
+    let mut data = file.to_vec();
+    let word = data
+        .chunks_exact(4)
+        .position(|w| u32::from_le_bytes(w.try_into().unwrap()) & 0xFFFF == 0x85)
+        .unwrap();
+    data[word * 4] = 0x8F;
+    let texture = data
+        .as_bch()
+        .unwrap()
+        .textures()
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        (texture.kind(), texture.faces()),
+        (cartnip_bch::TextureKind::Empty, 0)
+    );
+    assert!(texture.data(0).is_err());
+    assert!(texture.to_rgba8(0).is_err());
+}
