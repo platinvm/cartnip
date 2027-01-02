@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Runs SPICA's own CGFX and BCH reader and writers (Unlicense, gdkchan). SPICA is not part of this repository:
+       give its checkout as -p:SpicaDir=/path/to/SPICA, see tools/make_fixtures.py. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <NoWarn>$(NoWarn);CS0649;CS0169;CS0414;CS8981;CS0436;CA2022;CA1416;CS0108;CS0114;CS0618</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(SpicaDir)/SPICA/**/*.cs" Exclude="$(SpicaDir)/SPICA/obj/**;$(SpicaDir)/SPICA/bin/**" />
+    <PackageReference Include="System.Drawing.Common" Version="8.0.10" />
+  </ItemGroup>
+</Project>

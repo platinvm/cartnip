@@ -1,0 +1,33 @@
+ dict models 0 
+ keys models 0 
+ dict textures 1 etc1_32x24
+ keys textures 1 etc1_32x24
+ dict luts 0 
+ keys luts 0 
+ dict materials 0 
+ keys materials 0 
+ dict shaders 0 
+ keys shaders 0 
+ dict cameras 0 
+ keys cameras 0 
+ dict lights 0 
+ keys lights 0 
+ dict fogs 0 
+ keys fogs 0 
+ dict scenes 0 
+ keys scenes 0 
+ dict skeletal 0 
+ keys skeletal 0 
+ dict material-anim 0 
+ keys material-anim 0 
+ dict visibility 0 
+ keys visibility 0 
+ dict camera-anim 0 
+ keys camera-anim 0 
+ dict light-anim 0 
+ keys light-anim 0 
+ dict fog-anim 0 
+ keys fog-anim 0 
+ dict emitters 0 
+ keys emitters 0 
+ tex etc1_32x24 32x24 fmt 12 mips 1 6c71a137cd29548e
