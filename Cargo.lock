@@ -275,6 +275,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "cartnip-pica200"
+version = "0.1.0"
+dependencies = [
+ "cartnip-core",
+ "cartnip-etc1",
+]
+
+[[package]]
 name = "cartnip-rle"
 version = "0.2.0"
 dependencies = [
