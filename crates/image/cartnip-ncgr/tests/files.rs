@@ -8,7 +8,7 @@
 
 use cartnip_bgr555::Palette;
 use cartnip_ncgr::NcgrExt;
-use cartnip_tiles::Depth;
+use cartnip_tiles::{Depth, Tiles};
 
 struct Case {
     file: &'static [u8],
@@ -226,5 +226,32 @@ fn a_section_size_larger_than_the_file_is_forgiven_only_if_the_pixels_are_there(
         );
         // One pixel byte less than declared.
         assert!(file[..file.len() - 1].as_ncgr().is_err());
+    }
+}
+
+#[test]
+fn a_linear_picture_cut_into_tiles_is_the_same_picture() {
+    for (file, columns) in [
+        (
+            &include_bytes!("../../../../testdata/sprite4.ncgr")[..],
+            4u16,
+        ),
+        (&include_bytes!("../../../../testdata/sprite8.ncgr")[..], 2),
+    ] {
+        let tiled = file.as_ncgr().unwrap();
+        assert_eq!(tiled.tile_data().unwrap(), tiled.data().to_vec());
+        let mut linear = file.to_vec();
+        linear[0x18 + 0xC] = 1;
+        linear[0x1A..0x1C].copy_from_slice(&columns.to_le_bytes());
+        let linear = linear.as_ncgr().unwrap();
+        let data = linear.tile_data().unwrap();
+        let image = linear.to_image(0).unwrap();
+        assert_eq!(data.len(), linear.data().len());
+        assert_eq!(
+            Tiles::new(&data[..], linear.depth())
+                .to_image(columns.into())
+                .unwrap(),
+            image
+        );
     }
 }

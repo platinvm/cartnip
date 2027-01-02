@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+`Ncgr::tile_data`: the pixels as tiles also if they are stored as one picture, for drawing sprites.
+
 ## 0.2.0
 
 Exposes `Depth` and `Tiles` of `cartnip-tiles` 0.2.0. `Probe` follows the one rule of `cartnip-core`: a missing magic number is `No`, a matching one with everything agreeing is `Certain`, and a matching one with something that does not agree is `Likely` (a cut file used to be `No`). The `as_` method comes from `cartnip_core::ext_trait!`; nothing changes for callers.

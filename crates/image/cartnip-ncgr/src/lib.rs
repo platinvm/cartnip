@@ -30,6 +30,9 @@
 //! is cut and gives an error.
 #![no_std]
 
+extern crate alloc;
+
+use alloc::{borrow::Cow, vec::Vec};
 use cartnip_core::{le, Bytes, Error, Format, Result};
 use cartnip_nitro::NitroFile;
 use cartnip_tiles::{unpack_linear, Depth, IndexedImage, Tiles};
@@ -116,9 +119,31 @@ impl<B: Bytes> Ncgr<B> {
         (self.mapping & 0x10 != 0).then(|| 32 << (self.mapping >> 20 & 3))
     }
 
-    /// The pixel data as tiles. Not meaningful if [`is_linear`](Self::is_linear).
+    /// The pixel data as tiles. Not meaningful if [`is_linear`](Self::is_linear): see
+    /// [`tile_data`](Self::tile_data).
     pub fn tiles(&self) -> Tiles<B> {
         Tiles::new(self.data.clone(), self.depth)
+    }
+
+    /// The pixel data cut into tiles if it is stored as one picture, and as it is if not. This is what sprites
+    /// take their tiles from. A picture of no given width is 32 tiles wide, as a sheet is.
+    pub fn tile_data(&self) -> Result<Cow<'_, [u8]>> {
+        let data = self.data.read_all()?;
+        if !self.linear {
+            return Ok(data);
+        }
+        let columns = self.size.map_or(32, |(width, _)| usize::from(width)).max(1);
+        let line = self.depth.tile_size() / 8;
+        let mut out = Vec::with_capacity(data.len());
+        // Rows of whole tiles only.
+        for row in data.chunks_exact(columns * line * 8) {
+            for column in 0..columns {
+                for y in 0..8 {
+                    out.extend_from_slice(&row[(y * columns + column) * line..][..line]);
+                }
+            }
+        }
+        Ok(Cow::Owned(out))
     }
 
     /// The pixel data as stored.
