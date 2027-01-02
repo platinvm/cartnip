@@ -244,6 +244,31 @@ fn types_and_styles() {
     for code in 0..=5 {
         assert_eq!(Kind::Integer(code).code(), code);
     }
+    // The typed view follows PylibMS; Jungle's numbering disagrees on every number and is kept apart.
+    use cartnip_msbp::IntType::{self, I16, I32, I8, U16, U32, U8};
+    let pylib = [U8, U16, U32, I8, I16, I32];
+    let jungle = [I8, U8, I16, U16, I32, U32];
+    for code in 0..=5u8 {
+        let i = usize::from(code);
+        assert_eq!(Kind::Integer(code).int_type(), Some(pylib[i]));
+        assert_eq!(IntType::from_jungle_code(code), Some(jungle[i]));
+        assert_ne!(pylib[i], jungle[i]);
+        assert_eq!(pylib[i].code(), code);
+    }
+    assert_eq!(IntType::from_code(6), None);
+    assert_eq!(IntType::from_jungle_code(6), None);
+    assert_eq!(Kind::Float.int_type(), None);
+    assert_eq!(
+        pylib.map(|t| (t.bits(), t.is_signed())),
+        [
+            (8, false),
+            (16, false),
+            (32, false),
+            (8, true),
+            (16, true),
+            (32, true)
+        ]
+    );
     assert_eq!(
         [Kind::Float, Kind::Double, Kind::String, Kind::Enum].map(Kind::code),
         [6, 7, 8, 9]
