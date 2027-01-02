@@ -168,6 +168,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "cartnip-ncer"
+version = "0.1.0"
+dependencies = [
+ "cartnip-core",
+ "cartnip-nitro",
+]
+
+[[package]]
 name = "cartnip-ncgr"
 version = "0.1.1"
 dependencies = [
