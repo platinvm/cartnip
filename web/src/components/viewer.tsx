@@ -61,7 +61,7 @@ export function Viewer({ path, name, info, palettes, tiles }: Props) {
 
   const data = value?.pixels
   // As large as fits, in whole pixels.
-  const fit = data ? Math.max(1, Math.min(16, Math.floor(room / data.width), Math.floor(448 / data.height))) : 1
+  const fit = data ? Math.max(1, Math.min(16, Math.floor((room - 32) / data.width), Math.floor(448 / data.height))) : 1
   const scale = zoom || fit
   const needsColors = ["ncgr", "ncer", "nscr"].includes(info.kind)
   const needsTiles = ["ncer", "nscr"].includes(info.kind)

@@ -149,7 +149,12 @@ export default function App() {
           <img src={wordmark} alt="cartnip" className="hidden h-8 lg:block dark:hidden" />
           <img src={wordmarkDark} alt="cartnip" className="hidden h-8 dark:lg:block" />
         </button>
-        <nav aria-label="Where this file is" className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto text-sm whitespace-nowrap">
+        <nav
+          aria-label="Where this file is"
+          // The end of a long one is what matters.
+          ref={(el) => void (el && (el.scrollLeft = el.scrollWidth))}
+          className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto text-sm whitespace-nowrap"
+        >
           {[{ path: "", name: game.name }, ...trail].map((at, i) => (
             <Fragment key={at.path}>
               {i > 0 && <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />}
