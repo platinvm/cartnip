@@ -61,7 +61,7 @@ impl<B: Bytes> Format<B> for CtrRomfs<B> {
         let level3 = if wrapped {
             let head: [u8; 0x54] = src.array_at(0)?;
             if le::u32(&head, 4) != 0x10000 {
-                return Err(Error::Invalid("IVFC header is not the RomFS one"));
+                return Err(Error::Invalid("IVFC magic number is not 0x10000"));
             }
             let block = le::u32(&head, 0x4C);
             if block > 24 {

@@ -150,7 +150,7 @@ fn decode(data: &[u8], plan: &Plan, out: &mut impl Output) -> Result<()> {
             let (high, low) = (next()?, next()?);
             let back = (usize::from(high & 0xF) << 8 | usize::from(low)) + 3;
             if back > size - dst {
-                return Err(Error::Invalid("LZ match starts outside the output"));
+                return Err(Error::Invalid("match starts outside the output"));
             }
             for _ in 0..(usize::from(high >> 4) + 3).min(dst - stop) {
                 dst -= 1;

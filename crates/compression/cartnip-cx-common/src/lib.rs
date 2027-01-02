@@ -278,7 +278,7 @@ pub fn decode_lz(
             let (len, back, used) = read_match(data, pos)?;
             pos += used;
             if back > out.len() {
-                return Err(Error::Invalid("LZ match starts before the output"));
+                return Err(Error::Invalid("match starts before the output"));
             }
             // Some encoders let the last match run over the declared size.
             out.repeat(back, len.min(size - out.len()));

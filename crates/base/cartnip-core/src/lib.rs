@@ -122,10 +122,15 @@ impl Confidence {
 /// | What the bytes are | Answer |
 /// |---|---|
 /// | The magic number is missing or different | [`No`](Confidence::No) |
-/// | The magic number matches and the header parses and what is cheap to check agrees | [`Certain`](Confidence::Certain) |
+/// | The magic number matches, the header parses and what is cheap to check agrees (see below) | [`Certain`](Confidence::Certain) |
 /// | The magic number matches, but the header or something else does not agree | [`Likely`](Confidence::Likely) |
 /// | The format has no magic number and everything agrees | [`Likely`](Confidence::Likely), never more |
 /// | The format has no magic number and something disagrees | [`No`](Confidence::No) |
+///
+/// What is cheap to check is the format's own choice, but it is more than the magic number where
+/// four bytes are weak evidence: an NCCH is `Certain` only if its extended header, ExeFS or RomFS
+/// is there and all of them fit, and an NCSD only if its first partition is an NCCH. Without
+/// that they are `Likely`.
 ///
 /// A checksum or fixed value that the format itself defines counts as a magic number: the GBA
 /// header (fixed byte and checksum) and the DS header (checksum) are [`Certain`](Confidence::Certain)
