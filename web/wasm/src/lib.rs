@@ -100,13 +100,15 @@ pub fn answer(rom: &tree::Rom, request: &str) -> Result<Vec<u8>> {
             Ok(file.bytes_at(offset, len)?.into_owned())
         }
         "image" => {
-            let index = number();
-            view::image(
-                rom,
-                path,
-                index as usize,
-                words.next().filter(|p| !p.is_empty()),
-            )
+            let index = number() as usize;
+            let mut word = || words.next().filter(|w| !w.is_empty());
+            let look = view::Look {
+                palette: word(),
+                tiles: word(),
+                sprite: word().map(|w| w == "sprite"),
+                bank: word().and_then(|w| w.parse().ok()).unwrap_or(0).min(15),
+            };
+            view::image(rom, path, index, &look)
         }
         "audio" => view::audio(rom, path, number() as usize),
         "text" => view::messages(rom, path).map(String::into_bytes),

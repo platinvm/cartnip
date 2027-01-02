@@ -1,20 +1,18 @@
-import { useCallback, useEffect, useMemo, useState } from "react"
-import { ArrowLeft } from "lucide-react"
-import { Details, type PaletteChoice } from "@/components/details"
+import { Fragment, useCallback, useEffect, useState } from "react"
+import { ArrowLeft, ChevronRight } from "lucide-react"
+import { Details } from "@/components/details"
 import { Landing } from "@/components/landing"
 import { Tree } from "@/components/tree"
 import { Button } from "@/components/ui/button"
 import * as rom from "@/lib/rom"
 import mark from "../../brand/cartridge.svg"
+import wordmarkDark from "../../brand/wordmark-dark.svg"
 import wordmark from "../../brand/wordmark.svg"
 import sampleUrl from "../../testdata/nested.nds?url"
 
-const parent = (path: string) => path.split("/").slice(0, -1).join("/")
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 /** How long the cartridge takes to go in, with a moment to see the light of the console. */
 const INSERTING = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1250
-
-const last = (path: string) => path.split("/").pop()!
 
 export default function App() {
   const [game, setGame] = useState<{ name: string; id: number }>()
@@ -73,6 +71,18 @@ export default function App() {
     return () => types.forEach((t) => window.removeEventListener(t, drag))
   }, [openFile])
 
+  const load = async (path: string) => {
+    if (lists[path]) return
+    setBusy("Opening the archive…")
+    try {
+      const entries = await rom.list(path)
+      setLists((old) => ({ ...old, [path]: entries }))
+    } catch (e) {
+      setError((e as Error).message)
+    }
+    setBusy("")
+  }
+
   const toggle = async (id: string, holds: boolean) => {
     const open = !opened.has(id)
     setOpened((old) => {
@@ -81,15 +91,7 @@ export default function App() {
       else next.delete(id)
       return next
     })
-    if (!open || !holds || lists[id]) return
-    setBusy("Opening the archive…")
-    try {
-      const entries = await rom.list(id)
-      setLists((old) => ({ ...old, [id]: entries }))
-    } catch (e) {
-      setError((e as Error).message)
-    }
-    setBusy("")
+    if (open && holds) await load(id)
   }
 
   const onRow = (id: string, entry?: rom.Entry) => {
@@ -104,53 +106,75 @@ export default function App() {
   // A file that was too much to look at while listing is known once it is opened.
   const onInfo = useCallback((path: string, info: rom.Info) => {
     setLists((old) => {
-      const entry = old[parent(path)]?.find((e) => e.key === last(path))
+      const entry = old[rom.parent(path)]?.find((e) => e.key === rom.last(path))
       if (!path || !entry || entry.kind) return old
       const known = { ...entry, kind: info.kind, holds: info.holds }
-      return { ...old, [parent(path)]: old[parent(path)].map((e) => (e === entry ? known : e)) }
+      return { ...old, [rom.parent(path)]: old[rom.parent(path)].map((e) => (e === entry ? known : e)) }
     })
   }, [])
 
-  const entry = lists[parent(selected)]?.find((e) => e.key === last(selected))
+  const entry = lists[rom.parent(selected)]?.find((e) => e.key === rom.last(selected))
 
-  // The palettes beside a file, the likeliest first: the same name, and then the nearest.
-  const palettes = useMemo<PaletteChoice[]>(() => {
-    if (entry?.kind !== "ncgr") return []
-    const around = lists[parent(selected)]
-    const here = around.indexOf(entry)
-    const stem = (name: string) => name.replace(/\.[^./]*$/, "")
-    return around
-      .map((e, i) => ({ e, far: e.name !== entry.name && stem(e.name) === stem(entry.name) ? 0 : Math.abs(i - here) }))
-      .filter(({ e }) => e.kind === "nclr")
-      .sort((a, b) => a.far - b.far)
-      .slice(0, 100)
-      .map(({ e }) => ({ path: parent(selected) ? `${parent(selected)}/${e.key}` : e.key, name: e.name }))
-  }, [lists, selected, entry])
+  /** Shows a file, and opens all that leads to it. */
+  const show = async (path: string, found?: rom.Entry) => {
+    setSelected(path)
+    setReading(true)
+    const around = lists[rom.parent(path)] ?? []
+    const entry = found ?? around.find((e) => e.key === rom.last(path))
+    const open = new Set(opened)
+    for (let at = path; at; at = rom.parent(at)) {
+      const within = rom.parent(at)
+      if (within) open.add(within)
+      const folders = lists[within]?.find((e) => e.key === rom.last(at))?.name.split("/").slice(0, -1) ?? []
+      folders.forEach((_, i) => open.add(`${within}|${folders.slice(0, i + 1).join("/")}/`))
+    }
+    setOpened(open)
+    if (entry?.holds) await load(path)
+  }
+
+  // What leads to the file that is shown.
+  const trail = selected.split("/").filter(Boolean).map((_, i, keys) => {
+    const path = keys.slice(0, i + 1).join("/")
+    return { path, name: lists[rom.parent(path)]?.find((e) => e.key === keys[i])?.name ?? keys[i] }
+  })
 
   if (!game) return <Landing onFile={openFile} onSample={openSample} error={error} busy={busy} over={over} inserted={inserted} />
 
   const files = lists[""].length > 0
   return (
     <div className="flex h-full flex-col">
-      <header className="flex items-center gap-3 bg-[#a5dbad] px-4 py-2 text-[#1d1a26]">
-        <img src={mark} alt="" className="pixelated h-[42px] w-[33px]" />
-        <img src={wordmark} alt="cartnip" className="hidden h-9 sm:block" />
-        <button
-          type="button"
-          className="min-w-0 flex-1 truncate rounded px-2 py-2 text-left outline-none hover:underline focus-visible:ring-2 focus-visible:ring-[#1d1a26]"
-          onClick={() => {
-            setSelected("")
-            setReading(true)
-          }}
-        >
-          {game.name}
+      <header className="flex h-16 shrink-0 items-center gap-3 border-b px-4">
+        <button type="button" aria-label="Show the game" className="flex shrink-0 items-center gap-2 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50" onClick={() => show("")}>
+          <img src={mark} alt="" className="pixelated h-[42px] w-[33px]" />
+          <img src={wordmark} alt="cartnip" className="hidden h-8 lg:block dark:hidden" />
+          <img src={wordmarkDark} alt="cartnip" className="hidden h-8 dark:lg:block" />
         </button>
-        <Button className="h-10" onClick={() => {
+        <nav aria-label="Where this file is" className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto text-sm whitespace-nowrap">
+          {[{ path: "", name: game.name }, ...trail].map((at, i) => (
+            <Fragment key={at.path}>
+              {i > 0 && <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />}
+              <button
+                type="button"
+                aria-current={at.path === selected ? "page" : undefined}
+                className="rounded-md px-2 py-1.5 text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current]:font-medium aria-[current]:text-foreground"
+                onClick={() => show(at.path)}
+              >
+                {at.name}
+              </button>
+            </Fragment>
+          ))}
+        </nav>
+        <Button
+          variant="outline"
+          className="h-10 px-3.5"
+          onClick={() => {
             setGame(undefined)
             setError("")
             setInserted(false)
-          }}>
-          Open another
+          }}
+        >
+          <span className="sm:hidden">Eject</span>
+          <span className="hidden sm:inline">Open another</span>
         </Button>
       </header>
       <p role="status" className={busy || error ? "bg-accent px-4 py-2 text-sm text-accent-foreground" : "sr-only"}>
@@ -158,8 +182,8 @@ export default function App() {
       </p>
       <div className="flex min-h-0 flex-1">
         {files && (
-          <div className={`w-full shrink-0 border-r md:block md:w-80 lg:w-96 ${reading ? "hidden" : ""}`}>
-            <Tree key={game.id} lists={lists} selected={selected} opened={opened} onRow={onRow} />
+          <div className={`w-full shrink-0 border-r bg-muted/50 md:block md:w-80 lg:w-96 ${reading ? "hidden" : ""}`}>
+            <Tree key={game.id} lists={lists} selected={selected} opened={opened} onRow={onRow} onShow={show} />
           </div>
         )}
         <main className={`min-w-0 flex-1 overflow-y-auto md:block ${files && !reading ? "hidden" : ""}`}>
@@ -168,7 +192,16 @@ export default function App() {
               <ArrowLeft /> Files
             </Button>
           )}
-          <Details key={`${game.id}:${selected}`} path={selected} name={entry?.name ?? game.name} palettes={palettes} onInfo={onInfo} />
+          <Details
+            key={`${game.id}:${selected}`}
+            path={selected}
+            name={entry?.name ?? game.name}
+            entry={entry}
+            around={lists[rom.parent(selected)] ?? []}
+            inside={entry || !selected ? lists[selected] : undefined}
+            onOpen={show}
+            onInfo={onInfo}
+          />
         </main>
       </div>
     </div>

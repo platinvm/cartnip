@@ -1,127 +1,19 @@
-import { type ReactNode, useEffect, useRef, useState } from "react"
-import { ArrowLeft, ArrowRight, Download, Play } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
+import { type ReactNode, useEffect, useState } from "react"
+import { Download, FolderArchive, Play } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Gallery } from "@/components/gallery"
+import { KindIcon } from "@/components/kind-icon"
+import { Pixels } from "@/components/pixels"
+import { Steps } from "@/components/steps"
+import { type Choice, Viewer } from "@/components/viewer"
+import { useAnswer } from "@/lib/use-answer"
 import * as rom from "@/lib/rom"
-
-/** An answer of cartnip, asked again when the key changes. An old one is never shown for a new key. */
-function useAnswer<T>(key: string, ask: () => Promise<T>) {
-  const [state, setState] = useState<{ key: string; value?: T; error?: string }>({ key: "" })
-  const latest = useRef(ask)
-  latest.current = ask
-  useEffect(() => {
-    let current = true
-    latest.current().then(
-      (value) => current && setState({ key, value }),
-      (e: Error) => current && setState({ key, error: e.message })
-    )
-    return () => void (current = false)
-  }, [key])
-  return state.key === key ? state : { key }
-}
-
-function Section({ title, actions, children }: { title: string; actions?: ReactNode; children: ReactNode }) {
-  return (
-    <section className="border-t pt-5">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-heading text-xl">{title}</h2>
-        <div className="flex flex-wrap items-center gap-2">{actions}</div>
-      </div>
-      {children}
-    </section>
-  )
-}
+import { MOST_FILES, Zip } from "@/lib/zip"
 
 function Problem({ children }: { children: ReactNode }) {
   return <p className="text-sm text-destructive">{children}</p>
-}
-
-/** Arrows to go through a number of things. */
-function Steps({ at, count, name, onChange }: { at: number; count: number; name: string; onChange: (at: number) => void }) {
-  return (
-    <>
-      <Button variant="outline" size="icon" aria-label={`Previous ${name}`} disabled={at === 0} onClick={() => onChange(at - 1)}>
-        <ArrowLeft />
-      </Button>
-      <span className="text-sm tabular-nums">
-        {at + 1} of {count}
-      </span>
-      <Button variant="outline" size="icon" aria-label={`Next ${name}`} disabled={at + 1 >= count} onClick={() => onChange(at + 1)}>
-        <ArrowRight />
-      </Button>
-    </>
-  )
-}
-
-export interface PaletteChoice {
-  path: string
-  name: string
-}
-
-function Picture({ path, info, name, palettes }: { path: string; info: rom.Info; name: string; palettes: PaletteChoice[] }) {
-  const [index, setIndex] = useState(0)
-  const [palette, setPalette] = useState(palettes[0]?.path ?? "")
-  const canvas = useRef<HTMLCanvasElement>(null)
-  const { value, error } = useAnswer(`${path}:${index}:${palette}`, () => rom.image(path, index, palette))
-  useEffect(() => {
-    if (!value || !canvas.current) return
-    canvas.current.width = value.width
-    canvas.current.height = value.height
-    canvas.current.getContext("2d")!.putImageData(value, 0, 0)
-  }, [value])
-  // The largest whole number of times that the picture fits.
-  const scale = value ? Math.max(1, Math.min(16, Math.floor(512 / Math.max(value.width, value.height)))) : 1
-
-  return (
-    <Section
-      title={info.images.length > 1 ? "Pictures" : "Picture"}
-      actions={
-        <>
-          {info.images.length > 1 && <Steps at={index} count={info.images.length} name="picture" onChange={setIndex} />}
-          <Button
-            variant="outline"
-            disabled={!value}
-            onClick={() => canvas.current!.toBlob((b) => b && rom.save(b, `${name}-${index}.png`))}
-          >
-            <Download /> PNG
-          </Button>
-        </>
-      }
-    >
-      {info.kind === "ncgr" && (
-        <label className="mb-3 flex flex-wrap items-center gap-2 text-sm">
-          Colours from
-          <select
-            id="palette"
-            className="h-9 max-w-full min-w-0 rounded-md border border-input bg-background px-2"
-            value={palette}
-            onChange={(e) => setPalette(e.target.value)}
-          >
-            <option value="">none (greys)</option>
-            {palettes.map((p) => (
-              <option key={p.path} value={p.path}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      {error ? (
-        <Problem>{error}</Problem>
-      ) : (
-        <div className="max-h-[32rem] overflow-auto">
-          <canvas
-            ref={canvas}
-            role="img"
-            aria-label={info.images[index]}
-            className="checks pixelated block max-w-none"
-            style={value && { width: value.width * scale, height: value.height * scale }}
-          />
-        </div>
-      )}
-      {info.images.length > 1 && <p className="mt-2 text-sm text-muted-foreground">{info.images[index]}</p>}
-    </Section>
-  )
 }
 
 function Sounds({ path, count, name }: { path: string; count: number; name: string }) {
@@ -140,7 +32,8 @@ function Sounds({ path, count, name }: { path: string; count: number; name: stri
   const pages = Math.ceil(count / 60)
   const first = page * 60
   return (
-    <Section title="Sounds" actions={pages > 1 && <Steps at={page} count={pages} name="page of sounds" onChange={setPage} />}>
+    <section aria-label="Sounds">
+      <div className="mb-3 flex justify-end">{pages > 1 && <Steps at={page} count={pages} name="page of sounds" onChange={setPage} />}</div>
       <div className="flex flex-wrap gap-2">
         {Array.from({ length: Math.min(60, count - first) }, (_, i) => first + i).map((i) => (
           <Button key={i} variant={playing?.index === i ? "default" : "secondary"} className="h-10 min-w-16 tabular-nums" onClick={() => play(i)}>
@@ -160,14 +53,14 @@ function Sounds({ path, count, name }: { path: string; count: number; name: stri
           </Button>
         </div>
       )}
-    </Section>
+    </section>
   )
 }
 
 function Messages({ path }: { path: string }) {
   const { value, error } = useAnswer(path, () => rom.text(path))
   return (
-    <Section title="Messages">
+    <section aria-label="Messages" className="rounded-xl border bg-card p-5">
       {error && <Problem>{error}</Problem>}
       <dl className="max-h-[32rem] space-y-3 overflow-auto">
         {value?.slice(0, 500).map(([label, text], i) => (
@@ -178,11 +71,11 @@ function Messages({ path }: { path: string }) {
         ))}
       </dl>
       {value && value.length > 500 && <p className="mt-2 text-sm text-muted-foreground">The first 500 of {value.length} messages.</p>}
-    </Section>
+    </section>
   )
 }
 
-const PAGE = 256
+const PAGE = 512
 
 function Hex({ path, size }: { path: string; size: number }) {
   const [page, setPage] = useState(0)
@@ -191,83 +84,188 @@ function Hex({ path, size }: { path: string; size: number }) {
   const lines = []
   for (let at = 0; data && at < data.length; at += 16) {
     const row = [...data.subarray(at, at + 16)]
-    const hex = row.map((b) => b.toString(16).padStart(2, "0")).join(" ")
-    const ascii = row.map((b) => (b >= 32 && b < 127 ? String.fromCharCode(b) : ".")).join("")
-    lines.push(`${(page * PAGE + at).toString(16).padStart(8, "0")}  ${hex.padEnd(47)}  ${ascii}`)
+    lines.push({
+      at: (page * PAGE + at).toString(16).padStart(8, "0"),
+      hex: row.map((b) => b.toString(16).padStart(2, "0")).join(" ").padEnd(47),
+      text: row.map((b) => (b >= 32 && b < 127 ? String.fromCharCode(b) : ".")).join(""),
+    })
   }
-  const pages = Math.ceil(size / PAGE)
+  const pages = Math.max(1, Math.ceil(size / PAGE))
   return (
-    <Section title="Bytes" actions={pages > 1 && <Steps at={page} count={pages} name="page of bytes" onChange={setPage} />}>
+    <section aria-label="Bytes" className="overflow-hidden rounded-xl border bg-card">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b px-3 py-1.5">
+        <form
+          className="flex items-center gap-2 text-sm"
+          onSubmit={(e) => {
+            e.preventDefault()
+            const offset = parseInt(String(new FormData(e.currentTarget).get("offset")), 16)
+            if (offset >= 0) setPage(Math.min(pages - 1, Math.floor(offset / PAGE)))
+          }}
+        >
+          <label htmlFor="offset" className="text-muted-foreground">
+            Go to
+          </label>
+          <Input id="offset" name="offset" className="h-9 w-28 font-mono" placeholder="0x1F00" autoComplete="off" />
+        </form>
+        {pages > 1 && <Steps at={page} count={pages} name="page of bytes" onChange={setPage} />}
+      </div>
       {error && <Problem>{error}</Problem>}
-      <pre className="overflow-x-auto rounded-md bg-muted p-3 font-mono text-[13px] leading-5">
-        {lines.join("\n") || (size ? " " : "This file is empty.")}
+      {size === 0 && <p className="p-4 text-sm text-muted-foreground">This file is empty.</p>}
+      <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-5">
+        {lines.map((l) => (
+          <div key={l.at}>
+            <span className="text-muted-foreground select-none">{l.at}</span>
+            {"  "}
+            {l.hex}
+            {"  "}
+            <span className="text-[#2f7d4a] dark:text-[#8fd6a0]">{l.text}</span>
+          </div>
+        ))}
       </pre>
-    </Section>
+    </section>
   )
 }
+
+/** The most that is put in one ZIP file, as all of it is in memory. */
+const LARGEST_ZIP = 1 << 30
 
 interface Props {
   path: string
   name: string
-  palettes: PaletteChoice[]
+  entry?: rom.Entry
+  /** The files beside it, and those inside it once they are known. */
+  around: rom.Entry[]
+  inside?: rom.Entry[]
+  onOpen: (path: string, entry: rom.Entry) => void
   /** Called with what the file turned out to be. */
   onInfo: (path: string, info: rom.Info) => void
 }
 
-export function Details({ path, name, palettes, onInfo }: Props) {
+export function Details({ path, name, entry, around, inside, onOpen, onInfo }: Props) {
   const { value: info, error } = useAnswer(`info:${path}`, () => rom.info(path))
   const [saving, setSaving] = useState("")
+  const [failed, setFailed] = useState("")
   useEffect(() => {
     if (info) onInfo(path, info)
   }, [path, info, onInfo])
 
-  const download = async () => {
+  const beside = (kind: string): Choice[] =>
+    entry ? rom.partners(around, entry, kind).slice(0, 200).map((e) => ({ path: rom.join(rom.parent(path), e.key), name: e.name })) : []
+
+  const run = async (work: () => Promise<void>) => {
+    setFailed("")
     setSaving("Reading…")
     try {
-      rom.save(await rom.whole(path, info!.size), name)
-      setSaving("")
+      await work()
     } catch (e) {
-      setSaving((e as Error).message)
+      setFailed((e as Error).message)
     }
+    setSaving("")
   }
+  const download = () => run(async () => rom.save(await rom.whole(path, info!.size), name))
+  const downloadAll = () =>
+    run(async () => {
+      if (inside!.length > MOST_FILES) throw new Error("These are too many files for one ZIP file.")
+      const zip = new Zip()
+      let total = 0
+      for (const [i, file] of inside!.entries()) {
+        const at = rom.join(path, file.key)
+        const { size } = await rom.info(at)
+        total += size
+        if (total > LARGEST_ZIP) throw new Error("This is more than 1 GiB. Open a smaller archive inside, and save that.")
+        zip.add(file.name, await (await rom.whole(at, size)).arrayBuffer())
+        if (i % 20 === 0) setSaving(`${i + 1} of ${inside!.length}`)
+      }
+      rom.save(zip.finish(), `${rom.last(name)}.zip`)
+    })
+
+  const fields = info?.fields.filter(([, value]) => value.trim()) ?? []
+
+  // The icon of a game goes beside its name.
+  const icon = info && ["nds", "ncsd", "ncch", "smdh"].includes(info.kind) && info.images.length > 0
+  const { value: cover } = useAnswer(icon ? `icon:${path}` : "", async () => (icon ? rom.image(path, 0) : undefined))
+  const pictures = info && !icon && info.images.length > 0
+  const views = info
+    ? [
+        inside?.length && { id: "contents", label: "Contents" },
+        pictures && { id: "picture", label: info.images.length > 1 ? "Pictures" : "Picture" },
+        info.sounds > 0 && { id: "sounds", label: "Sounds" },
+        info.text && { id: "messages", label: "Messages" },
+        { id: "bytes", label: "Bytes" },
+      ].filter((v) => !!v)
+    : []
+
   return (
-    <article className="space-y-6 p-4 md:p-8">
-      <header className="space-y-3">
-        <h1 className="font-heading text-3xl leading-tight [overflow-wrap:anywhere]">{name}</h1>
-        {error && <Problem>{error}</Problem>}
+    <article className="mx-auto max-w-6xl space-y-6 p-4 md:p-8">
+      <header className="flex flex-wrap items-start gap-4">
+        {cover ? (
+          <Pixels data={cover.pixels} label="Icon" className="size-16 rounded-xl border bg-card" />
+        ) : (
+          <span className="grid size-16 place-items-center rounded-xl border bg-card">
+            <KindIcon kind={info?.kind ?? entry?.kind ?? ""} className="size-7" />
+          </span>
+        )}
+        <div className="min-w-0 flex-1 basis-60">
+          <h1 className="font-heading text-2xl leading-tight [overflow-wrap:anywhere] md:text-3xl">{rom.last(name)}</h1>
+          {info && (
+            <p className="mt-1 text-sm text-muted-foreground">
+              {rom.describe(info.kind)}, {rom.size(info.size)}
+              {info.packed && ` (${rom.size(info.packedSize)} compressed with ${info.packed})`}
+            </p>
+          )}
+        </div>
         {info && (
           <div className="flex flex-wrap items-center gap-2">
-            <Badge>{rom.describe(info.kind)}</Badge>
-            <Badge variant="secondary">{rom.size(info.size)}</Badge>
-            {info.packed && (
-              <Badge variant="secondary">
-                {info.packed}, {rom.size(info.packedSize)} compressed
-              </Badge>
-            )}
             {path && (
-              <Button variant="outline" onClick={download} disabled={saving === "Reading…"}>
-                <Download /> {info.packed ? "Save decompressed" : "Save file"}
+              <Button variant="outline" className="h-10 px-3.5" onClick={download} disabled={!!saving}>
+                <Download /> Save
               </Button>
             )}
-            {saving && <span className="text-sm text-muted-foreground">{saving}</span>}
+            {path && inside && inside.length > 0 && (
+              <Button variant="outline" className="h-10 px-3.5" onClick={downloadAll} disabled={!!saving}>
+                <FolderArchive /> Save all as ZIP
+              </Button>
+            )}
+            <span role="status" className="text-sm tabular-nums text-muted-foreground">
+              {saving}
+            </span>
           </div>
         )}
-        {info?.problem && <Problem>Not all of this file could be read: {info.problem}.</Problem>}
       </header>
-      {info && info.fields.length > 0 && (
-        <dl className="grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-6 gap-y-2">
-          {info.fields.map(([label, value]) => (
-            <div key={label} className="contents">
-              <dt className="text-muted-foreground">{label}</dt>
-              <dd className="whitespace-pre-line [overflow-wrap:anywhere]">{value || "–"}</dd>
+      {(error || failed) && <Problem>{error || failed}</Problem>}
+      {info?.problem && <Problem>Not all of this file could be read: {info.problem}.</Problem>}
+      {fields.length > 0 && (
+        <dl className={fields.length < 4 ? "flex flex-wrap gap-x-10 gap-y-3" : "grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl border bg-card p-5 sm:grid-cols-3 lg:grid-cols-4"}>
+          {fields.map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-sm text-muted-foreground">{label}</dt>
+              <dd className="whitespace-pre-line [overflow-wrap:anywhere]">{value}</dd>
             </div>
           ))}
         </dl>
       )}
-      {info && info.images.length > 0 && <Picture path={path} info={info} name={name} palettes={palettes} />}
-      {info && info.sounds > 0 && <Sounds path={path} count={info.sounds} name={name} />}
-      {info?.text && <Messages path={path} />}
-      {info && <Hex path={path} size={info.size} />}
+      {info && (
+        <Tabs key={views[0].id} defaultValue={views[0].id} className="gap-5">
+          <TabsList className="h-10! max-w-full overflow-x-auto">
+            {views.map((v) => (
+              <TabsTrigger key={v.id} value={v.id} className="px-4">
+                {v.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          <TabsContent value="contents">{inside && <Gallery within={path} list={inside} onOpen={onOpen} />}</TabsContent>
+          <TabsContent value="picture">
+            {pictures && <Viewer path={path} name={name} info={info} palettes={beside("nclr")} tiles={beside("ncgr")} />}
+          </TabsContent>
+          <TabsContent value="sounds">
+            <Sounds path={path} count={info.sounds} name={rom.last(name)} />
+          </TabsContent>
+          <TabsContent value="messages">{info.text && <Messages path={path} />}</TabsContent>
+          <TabsContent value="bytes">
+            <Hex path={path} size={info.size} />
+          </TabsContent>
+        </Tabs>
+      )}
     </article>
   )
 }

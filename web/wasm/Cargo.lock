@@ -343,10 +343,11 @@ dependencies = [
 
 [[package]]
 name = "cartnip-ncer"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "cartnip-core",
  "cartnip-nitro",
+ "cartnip-tiles",
 ]
 
 [[package]]
@@ -586,7 +587,7 @@ dependencies = [
 
 [[package]]
 name = "cartnip-tiles"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "cartnip-bgr555",
  "cartnip-core",

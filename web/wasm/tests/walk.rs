@@ -36,7 +36,8 @@ fn keys(list: &str) -> Vec<String> {
 }
 
 /// Asks everything about a file and those inside. Gives how many there were, and the errors.
-fn walk(rom: &Rom, path: &str, depth: usize, errors: &mut Vec<String>) -> usize {
+/// `tiles` is the path of an NCGR beside it, or nothing.
+fn walk(rom: &Rom, path: &str, tiles: &str, depth: usize, errors: &mut Vec<String>) -> usize {
     let mut ask = |request: String| match answer(rom, &request) {
         Ok(out) => out,
         Err(e) => {
@@ -46,7 +47,12 @@ fn walk(rom: &Rom, path: &str, depth: usize, errors: &mut Vec<String>) -> usize 
     };
     let info = String::from_utf8(ask(format!("info\n{path}"))).unwrap();
     if !info.contains("\"images\":[]") {
-        ask(format!("image\n{path}\n0\n"));
+        // Without the tiles of another file, some have no picture.
+        if !tiles.is_empty() || !(info.contains("\"ncer\"") || info.contains("\"nscr\"")) {
+            for layout in ["", "rows", "sprite"] {
+                ask(format!("image\n{path}\n0\n\n{tiles}\n{layout}\n3"));
+            }
+        }
     }
     if !info.contains("\"sounds\":0") {
         ask(format!("audio\n{path}\n0"));
@@ -58,13 +64,21 @@ fn walk(rom: &Rom, path: &str, depth: usize, errors: &mut Vec<String>) -> usize 
     let mut count = 1;
     if info.contains("\"holds\":true") && depth < 8 {
         let list = String::from_utf8(ask(format!("list\n{path}"))).unwrap();
-        for key in keys(&list) {
-            let inside = if path.is_empty() {
+        let tiles = list
+            .split('}')
+            .find(|e| e.contains("\"kind\":\"ncgr\""))
+            .map(|e| keys(&format!("{e}}}"))[0].clone());
+        let within = |key: String| {
+            if path.is_empty() {
                 key
             } else {
                 format!("{path}/{key}")
-            };
-            count += walk(rom, &inside, depth + 1, errors);
+            }
+        };
+        let tiles = tiles.map(within).unwrap_or_default();
+        for key in keys(&list) {
+            let inside = within(key);
+            count += walk(rom, &inside, &tiles, depth + 1, errors);
         }
     }
     count
@@ -77,7 +91,7 @@ fn every_file_opens() {
             panic!("{name} is missing")
         };
         let mut errors = Vec::new();
-        let count = walk(&rom(data), "", 0, &mut errors);
+        let count = walk(&rom(data), "", "", 0, &mut errors);
         println!("{name}: {count} files");
         assert!(count > 1, "{name}");
         assert!(errors.is_empty(), "{name}: {errors:#?}");
@@ -96,7 +110,7 @@ fn damaged_roms_give_errors_only() {
                 bad[at] ^= 1 << (seed % 8);
             }
             bad.truncate(good.len() - seed * good.len() / 200);
-            walk(&rom(bad), "", 0, &mut Vec::new());
+            walk(&rom(bad), "", "", 0, &mut Vec::new());
         }
     }
 }
@@ -130,7 +144,7 @@ fn real_games_open() {
         let top = answer(&rom, "list\n").unwrap().len();
         let first = start.elapsed();
         let mut errors = Vec::new();
-        let count = walk(&rom, "", 0, &mut errors);
+        let count = walk(&rom, "", "", 0, &mut errors);
         let name = path.file_name().unwrap().to_string_lossy().into_owned();
         println!(
             "{name}: {count} files, {top} bytes of list in {first:?}, all in {:?}",

@@ -14,11 +14,13 @@ use cartnip::{
     gba_save,
     msbt::{MsbtExt, Part},
     ncch::NcchExt,
-    ncgr::NcgrExt,
+    ncer::NcerExt,
+    ncgr::{Ncgr, NcgrExt},
     nclr::NclrExt,
     ncsd::NcsdExt,
     nds::{Cpu, Language, NdsExt},
     nsbtx::NsbtxExt,
+    nscr::NscrExt,
     planar::Planar,
     smdh::{self, SmdhExt},
     strm::StrmExt,
@@ -64,7 +66,10 @@ fn path_is_gba(rom: &Rom, path: &str) -> bool {
 }
 
 fn text(bytes: &[u8]) -> String {
-    String::from_utf8_lossy(bytes).into_owned()
+    // Short texts are filled up with zeros.
+    String::from_utf8_lossy(bytes)
+        .trim_end_matches('\0')
+        .to_owned()
 }
 
 fn yes(value: bool) -> String {
@@ -186,6 +191,21 @@ fn describe(
             fields.push(("Colours", g.depth().colors().to_string()));
             images.push("tiles".into());
         }
+        "ncer" => {
+            let sprites = data.as_ncer()?;
+            fields.push(("Sprites", sprites.len().to_string()));
+            for i in 0..sprites.len() {
+                images.push(format!(
+                    "sprite {i}, of {} pieces",
+                    sprites.get(i)?.objects().count()
+                ));
+            }
+        }
+        "nscr" => {
+            let screen = data.as_nscr()?;
+            fields.push(("Size", format!("{} × {}", screen.width(), screen.height())));
+            images.push("screen".into());
+        }
         "nclr" => {
             fields.push(("Colours", data.as_nclr()?.colors().len().to_string()));
             images.push("palette".into());
@@ -228,13 +248,133 @@ fn describe(
     Ok(())
 }
 
-/// A width and a height as 32-bit numbers, and the pixels as red, green, blue and alpha.
+/// A width, a height and a flag as 32-bit numbers, and the pixels as red, green, blue and alpha.
 fn picture(width: usize, height: usize, rgba: &[u8]) -> Vec<u8> {
-    let mut out = Vec::with_capacity(rgba.len() + 8);
-    out.extend_from_slice(&(width as u32).to_le_bytes());
-    out.extend_from_slice(&(height as u32).to_le_bytes());
+    let mut out = Vec::with_capacity(rgba.len() + 12);
+    for number in [width as u32, height as u32, 0] {
+        out.extend_from_slice(&number.to_le_bytes());
+    }
     out.extend_from_slice(rgba);
     out
+}
+
+/// How to show a picture, for those that need more than their own file.
+#[derive(Default)]
+pub struct Look<'a> {
+    /// The path of an NCLR, for the colours.
+    pub palette: Option<&'a str>,
+    /// The path of an NCGR, for what only says where tiles go.
+    pub tiles: Option<&'a str>,
+    /// Whether the tiles are in the order of a sprite. Without it, the order that looks right.
+    pub sprite: Option<bool>,
+    /// Which 16 of the colours, for tiles that have as many.
+    pub bank: usize,
+}
+
+impl Look<'_> {
+    /// The colours from the chosen ones on, or greys.
+    fn colors(&self, rom: &Rom, depth: Depth) -> Result<Vec<u8>> {
+        let Some(path) = self.palette else {
+            // Every bank has the same greys.
+            return Ok(greys(depth.colors()).repeat(256 / depth.colors()));
+        };
+        let all = rom
+            .open(path)?
+            .data
+            .as_nclr()?
+            .colors()
+            .into_inner()
+            .read_all()?
+            .into_owned();
+        let skip = if depth == Depth::Bpp4 {
+            self.bank * 32
+        } else {
+            0
+        };
+        Ok(all.get(skip..).unwrap_or_default().to_vec())
+    }
+
+    fn open_tiles(&self, rom: &Rom) -> Result<Ncgr<Blob>> {
+        let path = self
+            .tiles
+            .ok_or(Error::Invalid("it needs the tiles of an NCGR"))?;
+        let tiles = rom.open(path)?.data.as_ncgr()?;
+        if tiles.is_linear() {
+            return Err(Error::Unsupported("these tiles are stored as one picture"));
+        }
+        Ok(tiles)
+    }
+}
+
+/// The order of the tiles of a picture that the console draws as several objects: one object after another, each at
+/// most 64 by 64 pixels. `None` if the size is not one that is made of whole objects.
+fn sprite_order(columns: usize, rows: usize) -> Option<Vec<usize>> {
+    let parts = |size: usize| {
+        let whole = (0..size / 8).map(|i| (i * 8, 8));
+        whole
+            .chain((size % 8 == 4).then_some((size / 8 * 8, 4)))
+            .collect::<Vec<_>>()
+    };
+    if columns % 4 != 0 || rows % 4 != 0 || columns * rows == 0 {
+        return None;
+    }
+    let mut order = Vec::with_capacity(columns * rows);
+    for (top, height) in parts(rows) {
+        for &(left, width) in &parts(columns) {
+            for y in top..top + height {
+                order.extend((left..left + width).map(|x| y * columns + x));
+            }
+        }
+    }
+    Some(order)
+}
+
+/// Puts tile `i` of an image where `order` says.
+fn arrange(image: &IndexedImage, order: &[usize]) -> IndexedImage {
+    let columns = image.width / 8;
+    let mut out = IndexedImage {
+        pixels: vec![0; image.pixels.len()],
+        ..*image
+    };
+    for (from, &to) in order.iter().enumerate() {
+        for row in 0..8 {
+            let at = |tile: usize| (tile / columns * 8 + row) * image.width + tile % columns * 8;
+            out.pixels[at(to)..][..8].copy_from_slice(&image.pixels[at(from)..][..8]);
+        }
+    }
+    out
+}
+
+/// How many pixels differ from their neighbour in the next tile. Tiles that belong together differ less.
+fn seams(image: &IndexedImage) -> usize {
+    let at = |x: usize, y: usize| image.pixels[y * image.width + x];
+    let upright = (8..image.width)
+        .step_by(8)
+        .flat_map(|x| (0..image.height).map(move |y| (x, y)));
+    let level = (8..image.height)
+        .step_by(8)
+        .flat_map(|y| (0..image.width).map(move |x| (x, y)));
+    upright.filter(|&(x, y)| at(x, y) != at(x - 1, y)).count()
+        + level.filter(|&(x, y)| at(x, y) != at(x, y - 1)).count()
+}
+
+/// The tiles of an NCGR as a picture, and whether they were put in the order of a sprite.
+fn tiles(g: &Ncgr<Blob>, sprite: Option<bool>) -> Result<(IndexedImage, bool)> {
+    let columns = g.size_in_tiles().map_or(32, |(w, _)| usize::from(w).max(1));
+    let image = g.to_image(columns)?;
+    if g.is_linear() || sprite == Some(false) {
+        return Ok((image, false));
+    }
+    let Some(order) = sprite_order(image.width / 8, image.height / 8) else {
+        return Ok((image, false));
+    };
+    let arranged = arrange(&image, &order);
+    let better = sprite.unwrap_or_else(|| seams(&arranged) * 10 < seams(&image) * 9);
+    Ok(if better {
+        (arranged, true)
+    } else {
+        (image, false)
+    })
 }
 
 /// Shades of grey in place of a palette, from dark to light.
@@ -255,8 +395,8 @@ fn indexed(image: &IndexedImage, palette: &[u8]) -> Result<Vec<u8>> {
     ))
 }
 
-/// Picture `index` of a file. `palette` is the path of an NCLR for those that have no colours.
-pub fn image(rom: &Rom, path: &str, index: usize, palette: Option<&str>) -> Result<Vec<u8>> {
+/// Picture `index` of a file.
+pub fn image(rom: &Rom, path: &str, index: usize, look: &Look) -> Result<Vec<u8>> {
     let file = rom.open(path)?;
     let data = file.data;
     match file.kind {
@@ -290,20 +430,60 @@ pub fn image(rom: &Rom, path: &str, index: usize, palette: Option<&str>) -> Resu
         "smdh" => smdh_icon(&data),
         "ncgr" => {
             let g = data.as_ncgr()?;
-            let columns = g.size_in_tiles().map_or(32, |(w, _)| usize::from(w).max(1));
-            let image = g.to_image(columns)?;
-            let colors = match palette {
-                Some(path) => rom
-                    .open(path)?
-                    .data
-                    .as_nclr()?
-                    .colors()
-                    .into_inner()
-                    .read_all()?
-                    .into_owned(),
-                None => greys(g.depth().colors()),
+            let (image, sprite) = tiles(&g, look.sprite)?;
+            let mut out = indexed(&image, &look.colors(rom, g.depth())?)?;
+            out[8] = sprite.into();
+            Ok(out)
+        }
+        "ncer" => {
+            let g = look.open_tiles(rom)?;
+            let sprites = data.as_ncer()?;
+            let (image, _) = sprites
+                .get(index)?
+                .to_image(&g.tiles(), sprites.tile_step())?;
+            if image.pixels.is_empty() {
+                return Err(NOTHING);
+            }
+            indexed(&image, &look.colors(rom, g.depth())?)
+        }
+        "nscr" => {
+            let g = look.open_tiles(rom)?;
+            let (source, screen) = (g.tiles(), data.as_nscr()?);
+            let (columns, rows) = (
+                usize::from(screen.width()) / 8,
+                usize::from(screen.height()) / 8,
+            );
+            // The largest that the console has.
+            if columns.max(rows) > 128 {
+                return Err(Error::Unsupported("a screen of more than 1024 pixels"));
+            }
+            let count = (columns * rows).min(screen.len());
+            let mut image = IndexedImage {
+                width: columns * 8,
+                height: rows * 8,
+                pixels: vec![0; columns * rows * 64],
             };
-            indexed(&image, &colors)
+            for i in 0..count {
+                let entry = screen.get(i)?;
+                let Ok(tile) = source.get(entry.tile().into()) else {
+                    continue;
+                };
+                let bank = if g.depth() == Depth::Bpp4 {
+                    entry.palette() << 4
+                } else {
+                    0
+                };
+                for (p, &color) in entry
+                    .apply(&tile)
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, &color)| color != 0)
+                {
+                    let (x, y) = (i % columns * 8 + p % 8, i / columns * 8 + p / 8);
+                    image.pixels[y * image.width + x] = bank | color;
+                }
+            }
+            indexed(&image, &look.colors(rom, g.depth())?)
         }
         "nclr" => {
             let colors = data.as_nclr()?.colors();
@@ -412,4 +592,46 @@ pub fn messages(rom: &Rom, path: &str) -> Result<String> {
         out.push(json::array([json::string(label), json::string(&line)]));
     }
     Ok(json::array(out))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_sprite_of_96_pixels_is_four_objects() {
+        let order = sprite_order(12, 12).unwrap();
+        // The first tile of each: 64 x 64, 32 x 64, 64 x 32 and 32 x 32 pixels.
+        assert_eq!(
+            [order[0], order[64], order[96], order[128]],
+            [0, 8, 96, 104]
+        );
+        let mut all = order.clone();
+        all.sort();
+        assert!(all.into_iter().eq(0..144));
+        assert_eq!(sprite_order(8, 8).unwrap(), (0..64).collect::<Vec<_>>());
+        assert_eq!(sprite_order(13, 12), None);
+    }
+
+    #[test]
+    fn the_order_that_looks_right_is_found() {
+        // A disc, once as rows and once cut into objects.
+        let pixels = (0..96 * 96)
+            .map(|i| u8::from((i % 96 - 48i32).pow(2) + (i / 96 - 48).pow(2) < 1600))
+            .collect();
+        let whole = IndexedImage {
+            width: 96,
+            height: 96,
+            pixels,
+        };
+        let order = sprite_order(12, 12).unwrap();
+        let mut back = vec![0; 144];
+        order
+            .iter()
+            .enumerate()
+            .for_each(|(from, &to)| back[to] = from);
+        let cut = arrange(&whole, &back);
+        assert_eq!(arrange(&cut, &order), whole);
+        assert!(seams(&whole) * 10 < seams(&cut) * 9);
+    }
 }
