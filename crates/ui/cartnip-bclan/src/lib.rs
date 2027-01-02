@@ -18,12 +18,13 @@
 //! Compared with the CLAN reader of Switch-Toolbox (KillzXGaming, commit `cadd6f7`) on the fixtures and on
 //! every animation of one game (see the pull request). Not read: what lies between the fields of a
 //! `pat1` and its name, and the entries for user data (target 2), which are refused. The meaning
-//! of the target of a curve, which depends on the tag, is not given by name. Big-endian files are refused.
+//! of the target of a curve, which depends on the tag, is not given by name. Big-endian files are refused, and so
+//! are animation and texture names of 4096 bytes or more.
 //!
 //! [`cartnip-bclyt`]: https://docs.rs/cartnip-bclyt
 #![no_std]
 
-use cartnip_core::{le, trim_zero, Bytes, Confidence, Error, Format, Probe, Result};
+use cartnip_core::{le, trim_zero, until_zero, Bytes, Confidence, Error, Format, Probe, Result};
 
 /// The size of the header, where the sections start.
 const HEADER: u64 = 0x14;
@@ -112,18 +113,13 @@ fn section_at<B: Bytes>(src: &B, at: u64) -> Result<([u8; 4], B, u64)> {
     Ok(([raw[0], raw[1], raw[2], raw[3]], whole, size))
 }
 
-/// The bytes at `at` up to the zero that ends them. Reads one byte at a time up to that zero, and
-/// copies nothing.
+/// The bytes at `at` up to the zero that ends them.
 fn text_at<B: Bytes>(src: &B, at: u64) -> Result<B> {
-    let mut end = at;
-    loop {
-        match src.u8_at(end) {
-            Ok(0) => break,
-            Ok(_) => end += 1,
-            Err(_) => return Err(Error::Invalid("name has no end")),
-        }
+    const NO_END: Error = Error::Invalid("name has no end");
+    if at >= src.size() {
+        return Err(NO_END);
     }
-    src.slice(at, end - at)
+    until_zero(&src.slice_from(at)?)?.ok_or(NO_END)
 }
 
 /// `offset + index * size`, which cannot pass 2^64 for 32-bit offsets and 16-bit indexes.
