@@ -47,7 +47,8 @@ is at most `Likely`. Use `Confidence::from_magic` or `Confidence::unmarked`, or 
 ## Shared code
 
 What more than one crate needs lives in `cartnip-core`, not in a copy: `ext_trait!` (the `as_xxx`
-method on bytes), `probe_by_magic!`, `trim_zero` (zero-padded text), `be` next to `le` (fixed-size
+method on bytes), `probe_by_magic!`, `trim_zero` (zero-padded text),
+`until_zero` (text that ends at a zero, of a bounded length), `be` next to `le` (fixed-size
 reads in either byte order), and `pcm` (widening of raw samples).
 
 ## Public types that may grow
