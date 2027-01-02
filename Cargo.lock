@@ -103,7 +103,7 @@ dependencies = [
 
 [[package]]
 name = "cartnip-bclan"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cartnip-core",
 ]
@@ -186,11 +186,11 @@ dependencies = [
 
 [[package]]
 name = "cartnip-core"
-version = "0.2.0"
+version = "0.2.1"
 
 [[package]]
 name = "cartnip-cro"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cartnip-core",
 ]
@@ -320,7 +320,7 @@ dependencies = [
 
 [[package]]
 name = "cartnip-nanr"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cartnip-core",
  "cartnip-nitro",
@@ -529,7 +529,7 @@ dependencies = [
 
 [[package]]
 name = "cartnip-sdat"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "cartnip-core",
 ]

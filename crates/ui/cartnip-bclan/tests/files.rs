@@ -444,3 +444,69 @@ fn names_without_an_end_are_errors_for_every_index() {
         );
     }
 }
+
+/// Counts the bytes that are read.
+#[derive(Debug)]
+struct Counting {
+    data: Vec<u8>,
+    read: std::cell::Cell<u64>,
+}
+
+impl cartnip_core::Source for Counting {
+    fn size(&self) -> u64 {
+        self.data.len() as u64
+    }
+    fn read_at(&self, offset: u64, buf: &mut [u8]) -> cartnip_core::Result<()> {
+        self.read.set(self.read.get() + buf.len() as u64);
+        self.data.read_at(offset, buf)
+    }
+}
+
+/// A file with `count` names that are all the same text of `len` bytes.
+fn long_names(count: u32, len: usize) -> Vec<u8> {
+    let text = [&vec![b'n'; len][..], b"\0\0\0\0"].concat();
+    let mut data = b"CLAN\xFF\xFE\x14\0\0\0\x02\x02".to_vec();
+    let size = 0x14 + count * 4 + text.len() as u32;
+    for word in [
+        0x14 + size,
+        1,
+        u32::from_le_bytes(*b"pai1"),
+        size,
+        0,
+        count,
+        0,
+    ] {
+        data.extend(word.to_le_bytes());
+    }
+    for _ in 0..count {
+        data.extend((count * 4).to_le_bytes());
+    }
+    data.extend(text);
+    data
+}
+
+#[test]
+fn names_are_looked_for_in_a_bounded_part_of_the_file() {
+    const COUNT: u32 = 2000;
+    let source = Counting {
+        data: long_names(COUNT, 1 << 20),
+        read: Default::default(),
+    };
+    let view = cartnip_core::View::new(&source);
+    let list = view.as_bclan().unwrap().animation().unwrap().unwrap();
+    source.read.set(0);
+    for i in 0..COUNT as usize {
+        assert_eq!(
+            list.texture(i).unwrap_err(),
+            Error::Unsupported("text is too long")
+        );
+    }
+    // The limit, and a little for the offsets of each.
+    assert!(source.read.get() <= u64::from(COUNT) * (0x1000 + 64));
+    // One byte less than the limit is a name.
+    let data = long_names(1, 4095);
+    let view = &data[..];
+    let list = view.as_bclan().unwrap().animation().unwrap().unwrap();
+    let i = 0;
+    assert_eq!(list.texture(i).unwrap().len(), 4095);
+}

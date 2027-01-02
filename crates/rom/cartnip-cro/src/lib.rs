@@ -22,10 +22,10 @@
 //! tree and the static tables (only their bounds are checked, and no real file has static patches or
 //! static anonymous symbols), named and indexed imports (no real file has them, and only the loader
 //! reads them), and the patch kinds other than 2 and 3. The hashes are not checked. Damaged and cut
-//! files give errors, and nothing is allocated for them.
+//! files give errors, and nothing is allocated for them. Names of 4096 bytes or more are refused.
 #![no_std]
 
-use cartnip_core::{le, Bytes, Error, Format, Result};
+use cartnip_core::{le, until_zero, Bytes, Error, Format, Result};
 
 /// An address in a module: a segment and an offset in it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -226,14 +226,7 @@ impl<B: Bytes> Cro<B> {
     /// The text ending at the first zero from `offset` on, in the file.
     fn text(&self, offset: u32) -> Result<B> {
         let rest = self.src.slice_from(offset.into())?;
-        let mut len = 0;
-        while len < rest.size() {
-            if rest.u8_at(len)? == 0 {
-                return rest.slice(0, len);
-            }
-            len += 1;
-        }
-        Err(Error::Invalid("text without an end"))
+        until_zero(&rest)?.ok_or(Error::Invalid("text without an end"))
     }
 
     /// The name of the module, as in the header.

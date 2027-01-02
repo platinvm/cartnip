@@ -415,3 +415,72 @@ fn a_cut_file_is_an_error_and_not_certain() {
         assert_eq!(cartnip_cro::Cro::probe(&file), Confidence::Certain);
     }
 }
+
+/// Counts the bytes that are read.
+#[derive(Debug)]
+struct Counting {
+    data: Vec<u8>,
+    read: std::cell::Cell<u64>,
+}
+
+impl cartnip_core::Source for Counting {
+    fn size(&self) -> u64 {
+        self.data.len() as u64
+    }
+    fn read_at(&self, offset: u64, buf: &mut [u8]) -> cartnip_core::Result<()> {
+        self.read.set(self.read.get() + buf.len() as u64);
+        self.data.read_at(offset, buf)
+    }
+}
+
+/// A file with `count` names that are all the same text of `len` bytes.
+fn long_names(count: u32, len: usize) -> Vec<u8> {
+    let text = [&vec![b'n'; len][..], b"\0\0\0\0"].concat();
+    let mut data = vec![0; 0x138];
+    data[0x80..0x84].copy_from_slice(b"CRO0");
+    let strings = 0x138 + count * 8;
+    for _ in 0..count {
+        data.extend(strings.to_le_bytes());
+        data.extend([0; 4]);
+    }
+    data.extend(&text);
+    let size = data.len() as u32;
+    // The module itself has no name: a zero in the header.
+    for (at, value) in [
+        (0x84, 0),
+        (0x90, size),
+        (0xD0, 0x138),
+        (0xD4, count),
+        (0xE0, strings),
+        (0xE4, text.len() as u32),
+    ] {
+        put32(&mut data, at, value);
+    }
+    data
+}
+
+#[test]
+fn names_are_looked_for_in_a_bounded_part_of_the_file() {
+    const COUNT: u32 = 2000;
+    let source = Counting {
+        data: long_names(COUNT, 1 << 20),
+        read: Default::default(),
+    };
+    let view = cartnip_core::View::new(&source);
+    let list = view.as_cro().unwrap();
+    source.read.set(0);
+    for i in 0..COUNT as usize {
+        assert_eq!(
+            list.named_export(i).unwrap_err(),
+            Error::Unsupported("text is too long")
+        );
+    }
+    // The limit, and a little for the offsets of each.
+    assert!(source.read.get() <= u64::from(COUNT) * (0x1000 + 64));
+    // One byte less than the limit is a name.
+    let data = long_names(1, 4095);
+    let view = &data[..];
+    let list = view.as_cro().unwrap();
+    let i = 0;
+    assert_eq!(list.named_export(i).unwrap().name.len(), 4095);
+}

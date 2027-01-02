@@ -237,6 +237,42 @@ pub fn trim_zero(text: &[u8]) -> &[u8] {
     &text[..text.iter().position(|&b| b == 0).unwrap_or(text.len())]
 }
 
+/// The most bytes that [`until_zero`] looks at: a longer text is refused.
+pub const MAX_TEXT: u64 = 0x1000;
+
+/// The bytes of `src` before the first zero, or `None` if `src` ends without one.
+///
+/// Looks at no more than [`MAX_TEXT`] bytes, as many offsets of a damaged file can point into the
+/// same long text, and fails with [`Error::Unsupported`] if the zero is not among them. Reads in
+/// small steps, so that a name in a file on disk costs one or two reads, and allocates nothing.
+///
+/// ```
+/// use cartnip_core::until_zero;
+///
+/// assert_eq!(until_zero(&&b"name\0rest"[..])?, Some(&b"name"[..]));
+/// assert_eq!(until_zero(&&b"name"[..])?, None);
+/// assert!(until_zero(&&[b'a'; 5000][..]).is_err());
+/// # Ok::<(), cartnip_core::Error>(())
+/// ```
+pub fn until_zero<B: Bytes>(src: &B) -> Result<Option<B>> {
+    let size = src.size();
+    let end = size.min(MAX_TEXT);
+    let mut buf = [0; 64];
+    let mut at = 0;
+    while at < end {
+        let step = &mut buf[..(end - at).min(64) as usize];
+        src.read_at(at, step)?;
+        if let Some(zero) = step.iter().position(|&b| b == 0) {
+            return src.slice(0, at + zero as u64).map(Some);
+        }
+        at += step.len() as u64;
+    }
+    if size > MAX_TEXT {
+        return Err(Error::Unsupported("text is too long"));
+    }
+    Ok(None)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -274,6 +310,27 @@ mod tests {
         );
         assert_eq!(Confidence::unmarked(true), Confidence::Likely);
         assert_eq!(Confidence::unmarked(false), Confidence::No);
+    }
+
+    #[test]
+    fn text_up_to_a_zero_is_bounded() {
+        // The zero at every place around the steps of 64 bytes and the limit.
+        for len in (0..200).chain(4090..4100) {
+            let mut data = alloc::vec![b'a'; len];
+            let open = if len > 4096 {
+                Err(Error::Unsupported("text is too long"))
+            } else {
+                Ok(None)
+            };
+            assert_eq!(until_zero(&&data[..]), open, "{len}");
+            data.extend(b"\0rest\0");
+            let closed = if len > 4095 {
+                Err(Error::Unsupported("text is too long"))
+            } else {
+                Ok(Some(&data[..len]))
+            };
+            assert_eq!(until_zero(&&data[..]), closed, "{len}");
+        }
     }
 
     #[test]

@@ -13,10 +13,11 @@
 //! multi-cell ones), the two words at 0x28 of `KNBA` (a pointer for some files, zero in others), and the
 //! marker after each duration (0xBEEF in every file; it is not checked). Nds4j reads an `index` result as
 //! 4 bytes long, but in the real files results are 2 bytes apart and the last one ends the pool, which
-//! is how they are read here. Damaged and cut files give errors, and nothing is allocated for them.
+//! is how they are read here. Damaged and cut files give errors, and nothing is allocated for them. Names of
+//! 4096 bytes or more are refused.
 #![no_std]
 
-use cartnip_core::{le, Bytes, Error, Format, Result};
+use cartnip_core::{le, until_zero, Bytes, Error, Format, Result};
 use cartnip_nitro::NitroFile;
 
 /// What each frame of an animation has besides its cell.
@@ -168,11 +169,8 @@ impl<B: Bytes> Nanr<B> {
         }
         let start = u64::from(labels.u32_at(index as u64 * 4)?) + u64::from(self.count) * 4;
         let rest = labels.slice_from(start)?;
-        let mut len = 0;
-        while len < rest.size() && rest.u8_at(len)? != 0 {
-            len += 1;
-        }
-        rest.slice(0, len).map(Some)
+        // The last name may end with the section instead of a zero.
+        Ok(Some(until_zero(&rest)?.unwrap_or(rest)))
     }
 }
 
