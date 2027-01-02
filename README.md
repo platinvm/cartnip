@@ -17,6 +17,7 @@ Not goals:
 - **Writing files**, at least until reading them is settled.
 - **Emulation, or converting to other formats.** These crates are meant as a base for such tools.
 
+What exists, how well each format was checked and what is missing is in the [roadmap](ROADMAP.md).
 See also the [design ideas](docs/design.md) and [how work gets in](CONTRIBUTING.md).
 
 Not affiliated with or endorsed by Nintendo. No game data, keys or Nintendo code will be included.

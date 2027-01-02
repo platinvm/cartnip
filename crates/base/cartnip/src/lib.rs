@@ -102,7 +102,9 @@
 //! and sound, and a 3DS title and cartridge image down to icon, code and sound. Nothing was tried
 //! on real files.
 //!
-//! Missing: `ncer`, `pica200`, `bclim`, `garc` and `darc` have no crate yet.
+//! Missing: only 34 of the crates of this repository have a feature here so far. The others (for example
+//! `ncer`, `garc`, `pica200`, `bclim`, `cgfx`, `sseq`, `msbt` or `gb`) are used by their own crate name.
+//! The roadmap of the repository lists every crate and what was checked for it.
 #![no_std]
 
 #[cfg(feature = "bcstm")]

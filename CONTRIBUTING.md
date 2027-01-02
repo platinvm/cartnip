@@ -2,7 +2,8 @@
 
 `main` is the trunk. What is on it may be incomplete, but it has been verified and approved.
 
-1. Take the next crate from the [roadmap](ROADMAP.md).
+1. Take the next format marked *not started* in the [roadmap](ROADMAP.md), and update its row when
+   the crate is merged.
 2. Start a short branch from `main`, named `feature/<crate>`. If the crate needs others that are not
    merged yet, merge their branches into it.
 3. Build it in small commits that each pass their tests. [docs/design.md](docs/design.md) says what
@@ -33,8 +34,10 @@ Crates that expose types of a crate with a breaking change need a breaking versi
 
 ## Test files
 
-`tools/make_fixtures.py` writes `testdata/`. The files of each crate are written by their own module,
-`tools/fixtures/<crate>.py`: a new crate adds one and edits no shared file. The script finds it by
+`tools/make_fixtures.py` writes `testdata/`. The files of each crate are written by a module of their
+own in `tools/fixtures/`, named after the crate (`lz10.py`) or, when several crates read the same files,
+after the family (`ds_graphics.py` for `ncgr`, `nclr` and `nscr`; `spica.py` for `bch` and `cgfx`): a new
+crate adds one and edits no shared file. The script finds it by
 itself. `python3 tools/make_fixtures.py <name>` runs only that module, and the comments at the top of
 each module name the reference tools it needs. Modules that start with `_` are helpers, and
 `tools/fixtures/common.py` holds what all share. A module that needs names from another imports it,

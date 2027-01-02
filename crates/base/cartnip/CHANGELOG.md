@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+
+Documentation only: the note about missing crates was out of date (`ncer`, `garc`, `darc`, `pica200` and
+`bclim` exist); it now says that only some crates have a feature.
+
 ## 0.3.0
 
 Breaking, because the crates it re-exports have breaking changes: see their changelogs.
