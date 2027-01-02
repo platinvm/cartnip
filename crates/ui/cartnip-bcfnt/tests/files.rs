@@ -310,6 +310,13 @@ fn what_is_refused_and_what_is_invalid() {
     let mut data = base.to_vec();
     data[finf + 7] = 9;
     assert_eq!(data.as_bcfnt().err(), Some(Error::Invalid("encoding")));
+    // 0 is UTF-8 in the NintendoWare format; none of the references knows it.
+    data[finf + 7] = 0;
+    assert_eq!(data.as_bcfnt().unwrap().encoding(), Encoding::Utf8);
+    for (code, expected) in [(2, Encoding::ShiftJis), (3, Encoding::Cp1252)] {
+        data[finf + 7] = code;
+        assert_eq!(data.as_bcfnt().unwrap().encoding(), expected);
+    }
     let mut data = base.to_vec();
     data[tglp + 0xA] = 14;
     assert_eq!(data.as_bcfnt().err(), Some(Error::Invalid("sheet format")));
@@ -327,6 +334,28 @@ fn what_is_refused_and_what_is_invalid() {
     assert_eq!(
         data.as_bcfnt().err(),
         Some(Error::Invalid("empty cell or sheet"))
+    );
+    // More cells than the sheet has room for, in columns, in rows, and with the border counted:
+    // 4 columns of 12 (+1) need 52 pixels, 4 rows of 14 (+1) need 60, and the sheet is 64.
+    for (at, value, ok) in [
+        (0xC, 0xFFFF_u16, false),
+        (0xC, 4, true),
+        (0xC, 5, false),
+        (0xE, 4, true),
+        (0xE, 5, false),
+        (0xE, 0xFFFF, false),
+    ] {
+        let mut data = base.to_vec();
+        data[tglp + at..tglp + at + 2].copy_from_slice(&value.to_le_bytes());
+        let expected = (!ok).then_some(Error::Invalid("cells do not fit the sheet"));
+        assert_eq!(data.as_bcfnt().err(), expected, "{at:#x} = {value}");
+    }
+    let mut data = base.to_vec();
+    data[tglp] = 16; // 4 columns of 17 (+1) do not fit 64 pixels
+    data[tglp + 0x10..tglp + 0x12].copy_from_slice(&64u16.to_le_bytes());
+    assert_eq!(
+        data.as_bcfnt().err(),
+        Some(Error::Invalid("cells do not fit the sheet"))
     );
     let mut data = base.to_vec();
     data[4..6].copy_from_slice(&[0xFE, 0xFF]);
@@ -368,4 +397,38 @@ fn extreme_values_in_several_fields_give_errors_not_overflows() {
             let _ = font.sheet(glyph);
         }
     }
+}
+
+/// Glyph 0xFFFF means that there is none, for every kind of map, as in libctru. The three maps of
+/// the first file are a direct one (codes 0x20 to 0x2F), a table (0x30 to 0x3F) and a scan.
+#[test]
+fn a_map_that_gives_the_glyph_0xffff_maps_nothing() {
+    let base = FILES[0].1;
+    let mut maps = Vec::new();
+    let mut at = u32::from_le_bytes(base[MAPS..MAPS + 4].try_into().unwrap()) as usize;
+    while at != 0 {
+        maps.push(at);
+        at = u32::from_le_bytes(base[at + 8..at + 12].try_into().unwrap()) as usize;
+    }
+    let [direct, table, scan] = maps[..] else {
+        panic!("three maps")
+    };
+    let put = |data: &mut Vec<u8>, at: usize, value: u16| {
+        data[at..at + 2].copy_from_slice(&value.to_le_bytes());
+    };
+    // Direct: the offset makes the first code 0xFFFF, and the next one is past the numbers.
+    let mut data = base.to_vec();
+    put(&mut data, direct + 12, 0xFFFF);
+    let font = data.as_bcfnt().unwrap();
+    assert_eq!(font.glyph_index(0x20), Ok(None));
+    assert_eq!(font.glyph_index(0x21), Err(Error::Invalid("glyph index")));
+    let mut data = base.to_vec();
+    put(&mut data, table + 12, 0xFFFF);
+    let font = data.as_bcfnt().unwrap();
+    assert_eq!(font.glyph_index(0x30), Ok(None));
+    assert!(font.glyph_index(0x31).unwrap().is_some());
+    let mut data = base.to_vec();
+    let code = u16::from_le_bytes([data[scan + 14], data[scan + 15]]);
+    put(&mut data, scan + 16, 0xFFFF);
+    assert_eq!(data.as_bcfnt().unwrap().glyph_index(code.into()), Ok(None));
 }

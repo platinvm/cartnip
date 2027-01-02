@@ -25,6 +25,9 @@ use cartnip_core::{le, Bytes, Confidence, Error, Format, Probe, Result};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum Encoding {
+    /// UTF-8. The references (3dsfont, libctru) have no such code, so this is from the
+    /// NintendoWare font format alone and was not tried on any file.
+    Utf8,
     /// UTF-16 code units.
     Unicode,
     /// Shift JIS.
@@ -215,6 +218,7 @@ impl<B: Bytes> Format<B> for Bcfnt<B> {
             _ => return Err(Error::Invalid("font type")),
         }
         let encoding = match raw[7] {
+            0 => Encoding::Utf8,
             1 => Encoding::Unicode,
             2 => Encoding::ShiftJis,
             3 => Encoding::Cp1252,
@@ -228,6 +232,13 @@ impl<B: Bytes> Format<B> for Bcfnt<B> {
         let sheet_dims = [le::u16(&t, 0x10), le::u16(&t, 0x12)];
         if t[0] == 0 || t[1] == 0 || columns == 0 || rows == 0 || sheet_dims.contains(&0) {
             return Err(Error::Invalid("empty cell or sheet"));
+        }
+        // The cells, each with a line of border on its right and below, must fit the sheet.
+        let grid = |count: u16, cell: u8| u32::from(count) * (u32::from(cell) + 1);
+        if grid(columns, t[0]) > u32::from(sheet_dims[0])
+            || grid(rows, t[1]) > u32::from(sheet_dims[1])
+        {
+            return Err(Error::Invalid("cells do not fit the sheet"));
         }
         let sheet_size = le::u32(&t, 4);
         let pixels = u64::from(sheet_dims[0]) * u64::from(sheet_dims[1]);
@@ -435,9 +446,10 @@ impl<B: Bytes> Bcfnt<B> {
             match le::u16(&raw, 4) {
                 0 => {
                     let glyph = u32::from(map.u16_at(12)?) + u32::from(code - first);
+                    // 0xFFFF is "no glyph" here as in the other methods (libctru does the same).
                     return match u16::try_from(glyph) {
-                        Ok(glyph) if glyph != u16::MAX => Ok(Some(glyph)),
-                        _ => Err(Error::Invalid("glyph index")),
+                        Ok(glyph) => Ok((glyph != u16::MAX).then_some(glyph)),
+                        Err(_) => Err(Error::Invalid("glyph index")),
                     };
                 }
                 1 => {
@@ -453,7 +465,8 @@ impl<B: Bytes> Bcfnt<B> {
                     for i in 0..count {
                         let pair: [u8; 4] = map.array_at(14 + i * 4)?;
                         if le::u16(&pair, 0) == code {
-                            return Ok(Some(le::u16(&pair, 2)));
+                            let glyph = le::u16(&pair, 2);
+                            return Ok((glyph != u16::MAX).then_some(glyph));
                         }
                     }
                 }
